@@ -623,5 +623,23 @@
         "set-values"
       ]
     ]
+  },
+  {
+    "id": "intermittent-demand",
+    "title": "intermittent-demand forecasting and stock: rates by Croston, SBA and TSB, count quantiles (Poisson, negative binomial) and a bootstrap of the unit's own history, set against exponential smoothing with a normal curve and months of cover; judged by the share of windows whose sales the stock covers, and by the stock each needs for the same share",
+    "when": "many units (spare parts, consumables) with counts per period, mostly zero, and a stock to set for a lead time",
+    "questions": [
+      5
+    ],
+    "needs": [
+      [
+        "fleet",
+        "several-units"
+      ],
+      [
+        "slow",
+        "events-only"
+      ]
+    ]
   }
 ]

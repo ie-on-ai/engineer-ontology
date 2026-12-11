@@ -18,7 +18,7 @@ Since the 19th-century Industrial Revolution, **equipment** has been the physica
 |---|---|
 | `ea/`, `onto/`, `books/`, `frame/` | Zero-LLM Rust CLI tools (`ea`, `onto`) and shared libraries |
 | `workbench/ontology.json` | Declarative Data Catalog & Knowledge Graph manifest (`lists` + `uses` edge rules) |
-| `workbench/lists/` | 10 controlled vocabulary JSON files (12 typed lists: domains, equipment, machine parts, signals, data shapes, 39 methods, hypothesis kinds, hold-back rules, failure/pitfall tags) |
+| `workbench/lists/` | 10 controlled vocabulary JSON files (12 typed lists: domains, equipment, machine parts, signals, data shapes, 40 methods, hypothesis kinds, hold-back rules, failure/pitfall tags) |
 | `workbench/datasets/` | 20 public dataset manifests (`shape` ticks, signal context, `publish.decision: "yes"`) |
 | `workbench/cases/` | 20 closed cases: 5 full cards with `case.json`, `tags.json`, `card.json`, scripts, and reports, and 15 carried as experience only (`case.json`, `tags.json`, verdicts; no data). How to read them: [`workbench/docs/casebook.md`](workbench/docs/casebook.md) |
 | `workbench/rules/` | 44 analytical rules in 3 files, distilled from the 20 cases |
@@ -53,7 +53,7 @@ The casebook answers the questions an engineer asks before an analysis. Your dat
 | Your question | Ask | What you get |
 |---|---|---|
 | My pump leaks. Has anyone studied a leak? | `ea like --root workbench --machine centrifugal-pump --fails leak` | The closed cases on the same machine kind, then in its group, then with the same failure on any machine (here 3), each with its data, methods and verdicts |
-| My data are one machine read every second, with a normal period and the fault times. Which methods fit? | Copy any record in `workbench/datasets/` to `my-machine.json` and set its `shape` to `["one-unit", "seconds", "normal-period", "fault-times"]`. Then `ea methods --root workbench --for my-machine` | The methods, of the 39, that such data allow (here 5), each with when to use it and the cases that used it |
+| My data are one machine read every second, with a normal period and the fault times. Which methods fit? | Copy any record in `workbench/datasets/` to `my-machine.json` and set its `shape` to `["one-unit", "seconds", "normal-period", "fault-times"]`. Then `ea methods --root workbench --for my-machine` | The methods, of the 40, that such data allow (here 5), each with when to use it and the cases that used it |
 | Which closed cases had data like mine? | `ea like --root workbench --record my-machine` | The cases ranked by the ticks they share with your data, and the ticks no closed case has |
 | I plan to forecast a degradation path. What went wrong for others? | `ea lessons --root workbench --method path-forecast` | What the reviews caught with that method on any machine, and the rules that came of it (here 38 lessons in 4 cases) |
 | Can a battery's end of life be warned of early? | `ea hypotheses --root workbench --machine battery-cell` | Each hypothesis tested on battery cells, with its verdict (here 19) |
@@ -73,7 +73,7 @@ cargo test
 cargo run --quiet --bin ea -- check --root workbench
 cargo run --quiet --bin onto -- check --root workbench
 
-# 3. Ask which of the 39 methods fit a dataset's shape (Algorithm Selection Guide)
+# 3. Ask which of the 40 methods fit a dataset's shape (Algorithm Selection Guide)
 cargo run --quiet --bin ea -- methods --root workbench --for uci-secom
 
 # 4. Find nearest closed cases & cross-machine pitfalls (Hypothesis & Verification Guide)

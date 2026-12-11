@@ -148,6 +148,10 @@
       {
         "id": "tractor",
         "title": "farm tractor"
+      },
+      {
+        "id": "car",
+        "title": "car"
       }
     ]
   }
