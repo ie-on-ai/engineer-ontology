@@ -126,11 +126,19 @@ pub fn run(root: &Path, given: &str) -> ExitCode {
 }
 
 /// Whether a program of that name is an executable file in a folder of `PATH`.
+#[cfg(unix)]
 fn on_path(program: &str) -> bool {
     use std::os::unix::fs::PermissionsExt;
     let folders = std::env::var_os("PATH").unwrap_or_default();
     std::env::split_paths(&folders)
         .any(|folder| std::fs::metadata(folder.join(program)).is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0))
+}
+
+/// Whether `<program>.exe` is a file in a folder of `PATH`: the file `Command` runs on Windows.
+#[cfg(windows)]
+fn on_path(program: &str) -> bool {
+    let folders = std::env::var_os("PATH").unwrap_or_default();
+    std::env::split_paths(&folders).any(|folder| folder.join(format!("{program}.exe")).is_file())
 }
 
 /// Prints `out`, then `not reproduced`. The exit code is 1.

@@ -189,6 +189,7 @@ fn a_broken_declaration_stops_the_write() {
     assert_eq!(onto(&t.root, &["write"]), (1, "ontology.json: prefix: missing\n".into(), String::new()));
 }
 
+#[cfg(unix)]
 #[test]
 fn a_failed_write_is_said() {
     use std::os::unix::fs::PermissionsExt;

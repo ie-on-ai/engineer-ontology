@@ -67,9 +67,8 @@ impl RunLine {
 /// The scratch of the repository at `root`. Nothing is created.
 pub fn of(root: &Path) -> Result<Scratch, String> {
     const UNKNOWN: &str = "the scratch folder is not known: set XDG_CACHE_HOME or HOME";
-    use std::os::unix::ffi::OsStrExt;
     let canonical = root.canonicalize().map_err(|e| format!("the root cannot be read ({})", e.kind()))?;
-    let digest = <sha2::Sha256 as sha2::Digest>::digest(canonical.as_os_str().as_bytes());
+    let digest = <sha2::Sha256 as sha2::Digest>::digest(path_bytes(&canonical));
     let key = crate::hash::hex(&digest)[..16].to_string();
     let xdg = std::env::var_os("XDG_CACHE_HOME").map(PathBuf::from).filter(|path| path.is_absolute());
     let (base, from_xdg) = match xdg {
@@ -80,6 +79,20 @@ pub fn of(root: &Path) -> Result<Scratch, String> {
         },
     };
     Ok(Scratch { dir: base.join("ea").join(key), from_xdg })
+}
+
+/// The bytes of a path that its key is made from: the path's own bytes on Unix, and on Windows
+/// its UTF-16 units, low byte first.
+#[cfg(unix)]
+fn path_bytes(path: &Path) -> Vec<u8> {
+    use std::os::unix::ffi::OsStrExt;
+    path.as_os_str().as_bytes().to_vec()
+}
+
+#[cfg(windows)]
+fn path_bytes(path: &Path) -> Vec<u8> {
+    use std::os::windows::ffi::OsStrExt;
+    path.as_os_str().encode_wide().flat_map(u16::to_le_bytes).collect()
 }
 
 impl Scratch {

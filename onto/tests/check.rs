@@ -174,6 +174,7 @@ fn a_blank_value_is_blank() {
     assert!(lines.iter().all(|l| !l.starts_with("cards/01.json: family: \"")), "{lines:#?}");
 }
 
+#[cfg(unix)]
 #[test]
 fn a_linked_list_file_is_not_followed() {
     let t = copy_of("track");

@@ -118,8 +118,11 @@ pub fn bench(fixture: &str) -> Bench {
     fs::create_dir_all(tools.join("cache")).unwrap();
     let rscript = tools.join("bin/Rscript");
     fs::write(&rscript, STAND_IN_RSCRIPT).unwrap();
-    use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(&rscript, fs::Permissions::from_mode(0o755)).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&rscript, fs::Permissions::from_mode(0o755)).unwrap();
+    }
     Bench { books, tools: Scratch { root: tools } }
 }
 
@@ -165,9 +168,18 @@ impl Bench {
     /// characters of the SHA-256 of the copy's canonical path.
     pub fn scratch_dir(&self) -> PathBuf {
         use sha2::{Digest, Sha256};
-        use std::os::unix::ffi::OsStrExt;
         let canonical = self.books.root.canonicalize().unwrap();
-        let digest = Sha256::digest(canonical.as_os_str().as_bytes());
+        #[cfg(unix)]
+        let bytes = {
+            use std::os::unix::ffi::OsStrExt;
+            canonical.as_os_str().as_bytes().to_vec()
+        };
+        #[cfg(windows)]
+        let bytes: Vec<u8> = {
+            use std::os::windows::ffi::OsStrExt;
+            canonical.as_os_str().encode_wide().flat_map(u16::to_le_bytes).collect()
+        };
+        let digest = Sha256::digest(&bytes);
         let key: String = digest.iter().map(|b| format!("{b:02x}")).collect::<String>()[..16].to_string();
         self.tools.root.join("cache/ea").join(key)
     }

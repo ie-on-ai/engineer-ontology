@@ -165,9 +165,69 @@ The casebook answers the questions an engineer asks before an analysis. Your dat
 
 The ticks a record can take are in `workbench/lists/data-shape.json`, and the machine kinds and failures are in `workbench/lists/equipment.json` and `workbench/lists/goes-wrong.json`. An AI agent can take the same steps with the skill in [`skills/equipment-analysis/`](skills/equipment-analysis/SKILL.md).
 
+## Install
+
+Every system needs the same three things:
+- **Rust 1.89 or later, with `cargo`**;
+- **a C compiler**, for `onto`, which builds SQLite into itself, so no system SQLite is needed;
+- **`git`**, to clone this repository.
+
+Everything else comes from crates.io, at the versions in `Cargo.lock`, on the first build.
+
+### macOS
+
+```sh
+xcode-select --install                                            # the C compiler and git
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust and cargo, through rustup; then open a new shell
+```
+
+A package manager's Rust works as well, if it is 1.89 or later: check with `rustc --version`. Tested on 11 December 2026 on an Apple M5 Max with Rust 1.100 from MacPorts: the build, all 753 tests, and both checks.
+
+### Linux
+
+```sh
+sudo apt install build-essential git curl                         # Debian, Ubuntu; elsewhere gcc, git and curl from the distribution
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust and cargo, through rustup; then open a new shell
+```
+
+A distribution's own Rust package can be older than 1.89: check with `rustc --version`.
+
+Tested on 11 December 2026 with Rust 1.89 on Debian 12 (arm64, in a container, as an ordinary user): the build, all 753 tests, and `ea check` and `onto check` on `workbench/`.
+
+### Windows
+
+The programs build on Windows itself. That has been checked by compiling every program and test for Windows (Rust 1.89, target `x86_64-pc-windows-gnu`, 11 December 2026), not by running them there.
+
+1. Install [Git for Windows](https://git-scm.com) and Rust with [rustup](https://rustup.rs). rustup's installer offers the Visual Studio Build Tools it needs, which also give the C compiler.
+2. In PowerShell:
+
+```powershell
+git clone https://github.com/ie-on-ai/engineer-ontology.git
+cd engineer-ontology
+cargo build --release --locked                    # ea.exe and onto.exe, in target\release\
+.\target\release\ea.exe check --root workbench
+.\target\release\onto.exe check --root workbench
+$env:HOME = $env:USERPROFILE                      # for this session: see the first point below
+```
+
+- `ea run`, `ea compare` and `ea reproduce` keep a scratch folder under `HOME` (or `XDG_CACHE_HOME`), which Windows does not set; the last line above sets it for the session. `ea reproduce` also needs `Rscript.exe` in a folder on `PATH`.
+- `cargo test` and `ea/demo/loop.sh` have been run only on macOS and Linux: run them in WSL.
+
+**WSL** runs Linux inside Windows and takes the Linux steps as they are. In PowerShell, as administrator:
+
+```powershell
+wsl --install                                     # installs WSL with Ubuntu; restart when it asks
+```
+
+Then open Ubuntu and follow the Linux steps there. Keep the clone in Linux's own files (`~/engineer-ontology`), not under `/mnt/c`.
+
+### On your PATH
+
+`cargo install --path ea --locked` and `cargo install --path onto --locked` put `ea` and `onto` in cargo's `bin` folder (`~/.cargo/bin` by default), on every system.
+
 ## 5-Minute Quick Start
 
-Requires Rust (`cargo`). From a fresh clone with an empty cargo cache, the steps below and the demo above took 36 seconds in all on an Apple M5 Max (11 December 2026); 31 of them were the first `cargo test`, which downloads, builds and runs all 753 tests.
+Requires Rust 1.89 or later with `cargo`: see [Install](#install). From a fresh clone with an empty cargo cache, the steps below and the demo above took 36 seconds in all on an Apple M5 Max (11 December 2026); 31 of them were the first `cargo test`, which downloads, builds and runs all 753 tests.
 
 ```sh
 # 1. Build and verify all unit & integration tests

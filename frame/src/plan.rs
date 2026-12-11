@@ -93,8 +93,11 @@ mod tests {
         for rel in ["a.md", "b.txt", "docs/one.md", "docs/deep/two.md", "docs/superpowers/plan.md", "other/three.md"] {
             touch(&root, rel);
         }
-        std::os::unix::fs::symlink(root.join("docs/one.md"), root.join("docs/link.md")).unwrap();
-        std::os::unix::fs::symlink(root.join("docs/deep"), root.join("docs/linkdir")).unwrap();
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(root.join("docs/one.md"), root.join("docs/link.md")).unwrap();
+            std::os::unix::fs::symlink(root.join("docs/deep"), root.join("docs/linkdir")).unwrap();
+        }
         assert_eq!(documents(&root, &["docs/superpowers"]), ["a.md", "docs/deep/two.md", "docs/one.md"]);
         assert_eq!(documents(&root, &[]), ["a.md", "docs/deep/two.md", "docs/one.md", "docs/superpowers/plan.md"]);
         assert_eq!(documents(&root, &["docs/deep", "docs/superpowers"]), ["a.md", "docs/one.md"]);
@@ -103,14 +106,21 @@ mod tests {
 
     #[test]
     fn write_atomic_replaces_the_text_keeps_permissions_and_leaves_nothing_behind() {
-        use std::os::unix::fs::PermissionsExt;
         let root = scratch("atomic");
         let target = root.join("t.md");
         fs::write(&target, "old\n").unwrap();
-        fs::set_permissions(&target, fs::Permissions::from_mode(0o640)).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&target, fs::Permissions::from_mode(0o640)).unwrap();
+        }
         write_atomic(&target, "new\n", ".tag").unwrap();
         assert_eq!(fs::read_to_string(&target).unwrap(), "new\n");
-        assert_eq!(fs::metadata(&target).unwrap().permissions().mode() & 0o777, 0o640);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(fs::metadata(&target).unwrap().permissions().mode() & 0o777, 0o640);
+        }
         let names: Vec<String> = fs::read_dir(&root).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
         assert_eq!(names, ["t.md"]);
         write_atomic(&root.join("fresh.md"), "z", ".tag").unwrap();
