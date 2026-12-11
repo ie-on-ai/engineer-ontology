@@ -1,0 +1,135 @@
+{
+  "name": "kelmarsh-wind-farm",
+  "title": "Kelmarsh wind farm data (Cubico), Zenodo version of 2025-08-12: six Senvion MM92 turbines (2.05 MW, 92 m rotor) in Northamptonshire, UK; 10-minute SCADA and status logs by year, 2016 to 2024; static turbine data with coordinates; signal mapping; grid meter and PMU data",
+  "provider": "Cubico Sustainable Investments Ltd (Plumley and Takeuchi), via Zenodo",
+  "source_page": "https://zenodo.org/records/16807551",
+  "rel_path": "files/zenodo/kelmarsh-wind-farm/16807551/Kelmarsh_WT_static.csv",
+  "sha256": "a249919471580244d41a547e407ef371d45f2d5347a59bc23cf3c980f607ee93",
+  "bytes": 807,
+  "retrieved_at": "2026-11-30",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the Zenodo record (record JSON in docs/). The data is provided as is; the author asks, as a favour and not a condition, to hear where, how and why it is used. Nothing is redistributed from this repo.",
+  "citation": "Plumley, C., & Takeuchi, R. (2025). Kelmarsh wind farm data [Data set]. Zenodo. https://doi.org/10.5281/zenodo.16807551. Released by Cubico Sustainable Investments Ltd under CC BY 4.0.",
+  "guidebook_rel_path": null,
+  "all_files": [
+    {
+      "name": "Kelmarsh_12.3MW_6xSenvion_MM92.kmz",
+      "bytes": 38358,
+      "sha256": "a92882dea17d993b78d033b41cf1983898fce13a095be8c43595f9712e45b7fc",
+      "md5_from_source": "9b40d215744e437f96786a4da2d2845d",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_Grid_Meter_4458.zip",
+      "bytes": 1723178,
+      "sha256": "069c39eae791ae236d3078ba02a0cf495edd6b0ed66c97c4eb80a808fd22a6b7",
+      "md5_from_source": "2696caad88ea08ac22e5fa00da9c3c46",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_PMU_2023_2024_5968.zip",
+      "bytes": 42468224,
+      "sha256": "61f3045fd1cbc30034bf4e31344366b5b698e14cadd8550f605ce57dab54244a",
+      "md5_from_source": "de6c2c9d66a28ec30995839ac3516097",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_PMU_4459.zip",
+      "bytes": 100032358,
+      "sha256": "53d51cbd9d11bc0cd1dedc7436c33effbf392fbe3139e46a3a29eaa01f24e0ea",
+      "md5_from_source": "10b5caa4ac9c65de60d186efe8bdc8f7",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2016_3082.zip",
+      "bytes": 97915553,
+      "sha256": "4e8a73aeb823aeb21a2c7829f14434e44eea523f1d7f9be0177ff1b76e3ded27",
+      "md5_from_source": "ca8efbb6dbcfae3516583937eb5b5402",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2017_3083.zip",
+      "bytes": 174604722,
+      "sha256": "528c942caec09bf02a25651cb13b6ecb13d4a09d287b2bb546f10adc614a14e3",
+      "md5_from_source": "c78263ee52ee0e48e2cb4bbaa1ba211a",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2018_3084.zip",
+      "bytes": 262157463,
+      "sha256": "38be7dd50b7f5dfe5642df33117482b06c12602153af7566a9acaa2cfcf85cd7",
+      "md5_from_source": "972e5280172216a5fe76dcab19c741b0",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2019_3085.zip",
+      "bytes": 311269947,
+      "sha256": "c2f11578b9a1678be198fd7883a7dfe1b923c5b0565f806bdda5dd9d0097f4dc",
+      "md5_from_source": "14348a1572b722e1be10e53cd145c39a",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2020_3086.zip",
+      "bytes": 473677799,
+      "sha256": "1cf3ad08aaed0952055b3668e39f73bbea8e09654d28b104ad2c4041b256452a",
+      "md5_from_source": "e189e02da98f32e74acc72e8559ef0db",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2021_4456.zip",
+      "bytes": 467454435,
+      "sha256": "9b9aed27db92ede492d83d59083c2d4463d74716746606adcb08b2b3bb393ea6",
+      "md5_from_source": "4e0ef3d65f067fd3d8f3d30e79ab01ae",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2022_4457.zip",
+      "bytes": 485620228,
+      "sha256": "c897b1178f1a12e18b1b718c9eada52b58775a1345945265014817be3b2be79b",
+      "md5_from_source": "b695d2b21cd5a236b2e690e0a43df5ab",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2023_5961.zip",
+      "bytes": 716099870,
+      "sha256": "3321f24015551546dfecc6686fa462571c8d3e717ed135b14aa73fcea494afb7",
+      "md5_from_source": "685d9589347d1866f6f2cfe45b9af4f4",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_SCADA_2024_5962.zip",
+      "bytes": 704598245,
+      "sha256": "fb82710eb635e2de79d4cf9453c3560a7f0576be41251941f2d4ddfa8a2937df",
+      "md5_from_source": "e9e3318f5b393d8596ff1801f8da0414",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_WT_dataSignalMapping.csv",
+      "bytes": 3150,
+      "sha256": "2dad8552ba4d45d59b9a778c68025b8c3614179d48dfb938c3af07c90ebd06af",
+      "md5_from_source": "ca8fe399ab15ae7111d3214c632efd36",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Kelmarsh_WT_static.csv",
+      "bytes": 807,
+      "sha256": "a249919471580244d41a547e407ef371d45f2d5347a59bc23cf3c980f607ee93",
+      "md5_from_source": "af3a038f0f7fddfc1608ad0bfc8cf5ba",
+      "md5_matches_source": true
+    }
+  ],
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-10",
+    "note": "open data under CC-BY-4.0; cards and figures cite the source"
+  },
+  "shape": [
+    "several-units",
+    "shared-clock",
+    "stops-or-states",
+    "alarms",
+    "maintenance-record",
+    "slow"
+  ]
+}

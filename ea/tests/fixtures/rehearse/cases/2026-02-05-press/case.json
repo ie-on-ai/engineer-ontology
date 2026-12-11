@@ -1,0 +1,17 @@
+{
+  "id": "2026-02-05-press",
+  "title": "Made-up case press",
+  "question": 2,
+  "status": "done",
+  "dataset": "press-one",
+  "context": {
+    "equipment": "A made-up press."
+  },
+  "inferred": [],
+  "hypotheses": [],
+  "tests": [],
+  "verdicts": [],
+  "findings": [],
+  "actions": [],
+  "open_items": []
+}

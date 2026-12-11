@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,supported,0.02104,"F1 0.9841 for the model, 0.9631 for the rule; the model at least the rule on 14 of 14 turbines"

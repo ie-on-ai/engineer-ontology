@@ -1,0 +1,28 @@
+{
+  "name": "hust-lfp-cells",
+  "title": "HUST LFP cells, 77 cells cycled to end of life (Mendeley Data nsc7hnsg4s, version 2)",
+  "provider": "Mendeley Data record nsc7hnsg4s; dataset for a paper on real-time personalized health status prediction of lithium-ion batteries",
+  "source_page": "https://data.mendeley.com/datasets/nsc7hnsg4s/2",
+  "rel_path": "files/mendeley/hust-lfp-nsc7hnsg4s/v2/our_data.zip",
+  "sha256": "071d24617153693b0d29059568525e620f6af6512acc9d00c98c7adcf15125db",
+  "bytes": 1188136932,
+  "retrieved_at": "2026-11-28",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated in the Mendeley record. Give credit. Nothing is redistributed from this repo.",
+  "citation": "Mendeley Data, doi:10.17632/nsc7hnsg4s.2",
+  "guidebook_rel_path": null,
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-08",
+    "note": "open data under CC-BY-4.0; cards and figures cite the source"
+  },
+  "shape": [
+    "several-units",
+    "repeated-runs",
+    "run-to-failure",
+    "condition-readings",
+    "row-per-run",
+    "set-values"
+  ]
+}

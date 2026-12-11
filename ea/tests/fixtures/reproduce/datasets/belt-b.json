@@ -1,0 +1,20 @@
+{
+  "name": "belt-b",
+  "title": "Belt runs, one file a run",
+  "source_page": "https://example.org/belt-b",
+  "download_url": "https://example.org/files/belt-b-index.csv",
+  "rel_path": "files/example/belt-b/belt-b-index.csv",
+  "bytes": 11,
+  "sha256": "94e2f1e4f76abed7de1711bfde12af4b1c2810a0638e8aa2233c65597b25afa2",
+  "retrieved_at": "2026-03-02",
+  "citation": "Someone (2026). Belt runs. Example Archive.",
+  "terms": "CC BY 4.0",
+  "all_files": [
+    {"name": "belt-b-run-7-worn.csv", "bytes": 17, "sha256": "236a82c2a37f59e542b74ded18a2b52f96cf1567e9c1e891c7f95716888c5d94",
+     "source_url": "https://example.org/files/belt-b-run-7-worn.csv"}
+  ],
+  "listing_holds_outcome": true,
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {"decision": "yes", "date": "2026-03-02", "note": "made up"}
+}

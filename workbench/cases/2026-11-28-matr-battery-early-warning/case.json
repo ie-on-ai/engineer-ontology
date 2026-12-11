@@ -1,0 +1,333 @@
+{
+  "id": "2026-11-28-matr-battery-early-warning",
+  "title": "LFP cells cycled to end of life (MATR fast-charge data): how early do open forecasting models warn that capacity will reach its limit, and do they beat a straight line?",
+  "question": 5,
+  "status": "done",
+  "dataset": "matr-fast-charge-2017-05-12",
+  "context": {
+    "equipment": "Commercial lithium iron phosphate / graphite cells (A123 APR18650M1A, 1.1 Ah nominal, 3.3 V) in a 48-channel battery cycler with a temperature chamber, at Stanford and MIT for Toyota Research Institute. Three batch files: matr-fast-charge-2017-05-12, -2017-06-30 and -2018-04-12.",
+    "process": "Each cycle: a fast charge to 80% state of charge by a one- or two-step policy (about 8 to 13 minutes, set per cell), then to full, a short rest, an internal-resistance pulse, and a 4C discharge to 2.0 V. Cycled until the discharge capacity reaches 80% of nominal (0.88 Ah); the 2017-06-30 batch ran on to about 0.825 Ah.",
+    "data_reach": {
+      "collected": "Per cell and cycle: discharge and charge capacity, internal resistance, average, minimum and maximum temperature, charge time and cycle number (the struct's summary). 140 cell files, 135 cells once five cells resumed in a second batch are joined. Lives of the known cells 148 to 2,237 cycles (out/census-known-summary.csv).",
+      "how": "MATLAB v7.3 structs published by the source, read with h5py in the case's pinned Python environment (py/uv.lock). Barcode and channel are MATLAB string objects, decoded and checked against the source's batch pages (out/census-cells-against-pages.csv).",
+      "misses": "No time stamps in the per-cycle summary, so durations are in cycles. Cycle 1 is left out of the 2017-05-12 struct. In two batches the test stopped on the cycle that reached the limit, and that cycle is not in the file. Lab cycling under a fixed plan, not cells in service."
+    },
+    "limits": [
+      {
+        "signal": "discharge capacity (QDischarge)",
+        "kind": "specification",
+        "note": "End of life at 80% of nominal capacity, 0.88 Ah, as the batch pages state ('We cycle to 80% of nominal capacity (0.88 Ah)'). The source's own cycle_life follows it: equal to this case's reading for all 63 known cells with a life (out/census-known-summary.csv)."
+      },
+      {
+        "signal": "last recorded discharge capacity of a stopped test",
+        "kind": "baseline",
+        "note": "Below 0.89 Ah: the test stopped at the limit; above: stopped early, no life. Set on the known half, where cells stopped at the limit end at 0.8800 to 0.8821 Ah and the four stopped early at 0.913 to 0.974 Ah (out/census-known-eol.csv)."
+      }
+    ],
+    "events": [
+      {
+        "source": "end of life per cell (the capacity reaching 0.88 Ah)",
+        "status": "covered for every cell that reached it; known half read, held-back half not read"
+      },
+      {
+        "source": "batch-page notes (stops, restarts, faulty thermocouples, a possibly defective cell)",
+        "status": "covered; all read before the split (out/seen-before-split.csv)"
+      },
+      {
+        "source": "times of day, operator actions, chamber temperature",
+        "status": "not covered by the summary"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "In 2017-05-12 and 2018-04-12 the test stopped on the cycle that reached the limit; that cycle is not recorded, and the source's cycle_life is the cycle after the last recorded one",
+      "basis": "known half: no recorded capacity below 0.88 Ah in those batches, last capacities 0.8800 to 0.8821 Ah, and the source's life equal to the last cycle plus one for all 42 such cells (out/census-known-eol.csv)"
+    },
+    {
+      "meaning": "The source's cycle_life of a cell stopped early is the stop, not an end of life",
+      "basis": "two batch-1 cells the page calls terminated before 80% carry a cycle_life with last capacities of 0.913 and 0.961 Ah (out/census-known-eol.csv)"
+    },
+    {
+      "meaning": "Six policies in the 2017-06-30 file are cut short (e.g. '80%)-3.6C' for 3.6C(80%)-3.6C); the page's policy is used",
+      "basis": "each is the start or the end of the page's policy for the same channel (out/census-policies-cut-short.csv)"
+    },
+    {
+      "meaning": "A single cycle that reads far above the nominal 1.1 Ah (1.49 to 2.88 Ah) is a counting fault, not real capacity",
+      "basis": "four cells, one such cycle each; the charge capacity of the same cycle is inflated too, and the cycles either side read as usual (out/after-cycles-above-nominal.csv); not documented by the source"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A straight line through the last 100 cycles warns in time for most cells.",
+      "prediction_if_true": "On the held-back cells with an end of life, 85% or more get the line's warning 20 to 100 cycles before end of life.",
+      "prediction_if_false": "70% or fewer are warned in time: the line warns late, misses, or warns too early on many cells.",
+      "decision_rule": "Share of held-back cells with an end of life whose class for the line is 'in time'. Supported at 0.85 or more; rejected at 0.70 or less; otherwise cannot tell. Fewer than 30 such cells: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The open forecasting models give more notice than the straight line.",
+      "prediction_if_true": "Cell by cell, a model's first warning comes earlier than the line's: the median over the four models of each model's median extra notice is 20 cycles or more.",
+      "prediction_if_false": "The models' warnings come no earlier than the line's: that median is 0 or less.",
+      "decision_rule": "For each of Chronos-2, TimesFM 2.5, TiRex-2 and Toto 2.0 (22m): the median over held-back cells of its lead minus the line's lead, on cells where both issued a warning that was not early. The deciding number is the median of the four. Supported at +20 cycles or more; rejected at 0 or less; otherwise cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The open forecasting models rarely warn too early.",
+      "prediction_if_true": "The median over the four models of the share of held-back cells with an early warning (more than 100 cycles before end of life) is 0.10 or less.",
+      "prediction_if_false": "That median is 0.20 or more: one cell in five or more would be replaced, or the warning doubted, too soon.",
+      "decision_rule": "For each model, the share of held-back cells with an end of life whose class is 'early'; the deciding number is the median of the four. Supported at 0.10 or less; rejected at 0.20 or more; otherwise cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "On cells from another lab (HUST), a straight line through the last 100 cycles warns in time for most cells (H1 on HUST).",
+      "prediction_if_true": "85% or more of the held-back HUST cells get the line's warning 20 to 100 cycles before end of life.",
+      "prediction_if_false": "70% or fewer are warned in time.",
+      "decision_rule": "Share of cells whose class for the line is 'in time'. Supported at 0.85 or more; rejected at 0.70 or less; otherwise cannot tell. Judged on the 50 held-back HUST cells that reach end of life (end of life read by matr_life on capacity in Ah); fewer than 30 such cells: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "On HUST cells, the open forecasting models give more notice than the straight line (H2 on HUST).",
+      "prediction_if_true": "The median over the four models of each model's median extra notice over the line is 20 cycles or more.",
+      "prediction_if_false": "That median is 0 or less.",
+      "decision_rule": "For each of the four models, the median over cells of its lead minus the line's lead, on cells where both issued a warning that was not early; the deciding number is the median of the four. Supported at +20 or more; rejected at 0 or less; otherwise cannot tell. Judged on the 50 held-back HUST cells that reach end of life (end of life read by matr_life on capacity in Ah); fewer than 30 such cells: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "On HUST cells, the open forecasting models rarely warn too early (H3 on HUST).",
+      "prediction_if_true": "The median over the four models of the share of cells warned early is 0.10 or less.",
+      "prediction_if_false": "That median is 0.20 or more.",
+      "decision_rule": "For each model, the share of cells whose class is 'early'; the deciding number is the median of the four. Supported at 0.10 or less; rejected at 0.20 or more; otherwise cannot tell. Judged on the 50 held-back HUST cells that reach end of life (end of life read by matr_life on capacity in Ah); fewer than 30 such cells: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H7",
+      "statement": "TiRex-2 warns in time on nearly every cell (picked on MATR, where it was in time on all 128 cells).",
+      "prediction_if_true": "TiRex-2 warns in time on 90% or more of the held-back HUST cells.",
+      "prediction_if_false": "75% or fewer are warned in time by TiRex-2.",
+      "decision_rule": "TiRex-2's share of cells in time. Supported at 0.90 or more; rejected at 0.75 or less; otherwise cannot tell. Judged on the 50 held-back HUST cells that reach end of life (end of life read by matr_life on capacity in Ah); fewer than 30 such cells: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H8",
+      "statement": "A quadratic through the last 100 cycles gives as much notice as the open forecasting models (MATR finding F4 restated).",
+      "prediction_if_true": "The quadratic's median extra notice over the line is no more than 10 cycles (one evaluation step) below the models' median of four.",
+      "prediction_if_false": "It is 20 cycles or more below.",
+      "decision_rule": "The quadratic's median extra notice over the line (cells where both warned and neither early) minus the median of the four models' median extra notice. Supported at -10 or more; rejected at -20 or less; otherwise cannot tell. Judged on the 50 held-back HUST cells that reach end of life (end of life read by matr_life on capacity in Ah); fewer than 30 such cells: cannot tell.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-notice-against-line.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-summary.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/50-hust-tests.R",
+      "output": "out/hust-test-deciding.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/50-hust-tests.R",
+      "output": "out/hust-test-notice-against-line.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/50-hust-tests.R",
+      "output": "out/hust-test-summary.csv"
+    },
+    {
+      "id": "T7",
+      "hypothesis": "H7",
+      "script": "scripts/50-hust-tests.R",
+      "output": "out/hust-test-summary.csv"
+    },
+    {
+      "id": "T8",
+      "hypothesis": "H8",
+      "script": "scripts/50-hust-tests.R",
+      "output": "out/hust-test-notice-against-line.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 0.923,
+      "deciding_text": "the straight line warned in time on 60 of 65 held-back cells with an end of life (0.923; supported >= 0.85, rejected <= 0.70)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 25,
+      "deciding_text": "median over the four models of the median extra notice over the line: +25 cycles (chronos2 +30, timesfm25 +0, tirex2 +20, toto2-22m +40; supported >= +20, rejected <= 0)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "supported",
+      "deciding_number": 0.062,
+      "deciding_text": "median over the four models of the share of 65 cells warned early: 0.062 (chronos2 15, timesfm25 0, tirex2 0, toto2-22m 8; supported <= 0.10, rejected >= 0.20)",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 1,
+      "deciding_text": "the straight line warned in time on 50 of 50 held-back HUST cells with an end of life (1.000; supported >= 0.85, rejected <= 0.70)",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "rejected",
+      "deciding_number": 0,
+      "deciding_text": "median over the four models of the median extra notice over the line: +0 cycles (chronos2 +0, timesfm25 +0, tirex2 -20, toto2-22m +0; supported >= +20, rejected <= 0)",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "supported",
+      "deciding_number": 0.02,
+      "deciding_text": "median over the four models of the share of 50 cells warned early: 0.020 (chronos2 1, timesfm25 1, tirex2 21, toto2-22m 1; supported <= 0.10, rejected >= 0.20)",
+      "test": "T6"
+    },
+    {
+      "hypothesis": "H7",
+      "verdict": "rejected",
+      "deciding_number": 0.42,
+      "deciding_text": "TiRex-2 warned in time on 21 of 50 cells (0.420; early 21, late 6, missed 2; supported >= 0.90, rejected <= 0.75)",
+      "test": "T7"
+    },
+    {
+      "hypothesis": "H8",
+      "verdict": "supported",
+      "deciding_number": 0,
+      "deciding_text": "the quadratic's median extra notice over the line +0 minus the models' +0 = +0 cycles (supported >= -10, rejected <= -20)",
+      "test": "T8"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "A straight line through the last 100 cycles warned in time (20 to 100 cycles before end of life) on 60 of 65 held-back cells, median notice 43 cycles. By batch: 20 of 20, 23 of 23, and 17 of 22 in 2017-06-30, where all 5 late warnings fell (median notice 28.5 cycles); that batch alone would be 'cannot tell'. Which of its differences (shortest lives, cycling past the limit, its policies) matters was not tested. The last value carried forward missed every cell.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": "out/test-summary.csv, out/test-summary-by-batch.csv, out/after-leads-by-batch.csv"
+    },
+    {
+      "id": "F2",
+      "statement": "Three of the four open models warned earlier than the line, cell by cell: Toto 2.0 +40, Chronos-2 +30, TiRex-2 +20 cycles; TimesFM 2.5 0. TiRex-2 warned in time on all 65 held-back and all 63 known cells (median notice 58), the only method with no early and no late warning in either MATR half; on the HUST cells it was not (F7).",
+      "tests": [
+        "T2"
+      ],
+      "evidence": "out/test-notice-against-line.csv, out/test-summary.csv, out/rehearsal-summary.csv"
+    },
+    {
+      "id": "F3",
+      "statement": "Chronos-2 warned early on 15 of 65 held-back cells (0.231, past H3's rejection line on its own) and Toto 2.0 on 8; TimesFM 2.5 and TiRex-2 on none. Every early warning came 103 to 158 cycles before end of life, 3 to 58 cycles beyond the 100-cycle horizon that draws the line between early and in time: warnings a little too soon, not alarms far off. H3 was supported on the median of the four.",
+      "tests": [
+        "T3"
+      ],
+      "evidence": "out/test-summary.csv, out/after-early-leads.csv"
+    },
+    {
+      "id": "F4",
+      "statement": "Described after the tests: a quadratic through the same last 100 cycles, scored by the same rule, gave +30 cycles over the line on both halves (held back: 55 in time, 10 early, 0 late), as much as the models. Whether the extra notice comes from following the bend or from leaning down too far was not separated. One bad cycle (2.88 Ah) made it warn 580 cycles before end of life; the models were not thrown by it. Not tested.",
+      "tests": [
+        "T2"
+      ],
+      "evidence": "out/after-quadratic.csv, out/after-quadratic-early.csv, out/after-cycles-above-nominal.csv"
+    },
+    {
+      "id": "F5",
+      "statement": "On 50 held-back cells from another lab (HUST) the straight line warned in time on all 50, median notice 84 cycles; across both labs' held-back cells it was in time on 110 of 115. Described after the tests: on HUST 80% of its warnings came 80 or more cycles ahead, against 3.1% on MATR.",
+      "tests": [
+        "T4"
+      ],
+      "evidence": "out/hust-test-summary.csv, out/after-hust-two-labs.csv, out/after-hust-line-notice.csv"
+    },
+    {
+      "id": "F6",
+      "statement": "On the HUST cells no method gave more notice than the line at the median: 0 for Chronos-2, TimesFM 2.5, Toto 2.0 and the quadratic, -20 for TiRex-2; on a 10-cycle grid, TimesFM 2.5 for one gave a step more on 21 of 49 cells and less on 1. The MATR result of +25 did not carry over, within an in-time window that left room for +20 on only a fifth of the cells. HUST cells start higher, live longer and bend far less before end of life; which difference matters was not tested.",
+      "tests": [
+        "T5",
+        "T6",
+        "T8"
+      ],
+      "evidence": "out/hust-test-notice-against-line.csv, out/hust-compare-summary.csv, out/after-hust-odd-cells.csv"
+    },
+    {
+      "id": "F7",
+      "statement": "TiRex-2, in time on every MATR cell, was in time on 21 of 50 HUST cells: early on 21, late on 6, missed 2 (29 of 50 even if its 8 early warnings within one step of the horizon counted in time). Described after the tests: its misfires follow the cell's life (Spearman -0.824 between its notice and life), and life goes partly with protocol group; life, group and protocol are not separated, and why was not tested.",
+      "tests": [
+        "T7"
+      ],
+      "evidence": "out/hust-test-summary.csv, out/after-hust-tirex-by-life.csv, out/after-hust-tirex-lead-life.csv"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F5",
+      "action": "For a part that wears toward a set limit, start with a straight line through its recent history: across two labs it warned in time on 110 of 115 held-back cells; its five late warnings were all in one batch with short lives."
+    },
+    {
+      "id": "A2",
+      "finding": "F6",
+      "action": "Judge a forecasting model on the parts it will watch, against the line, before relying on it: three models added 20 to 40 cycles of notice in one lab and none at the median in the other, and the best model in one lab (TiRex-2) was the worst in the other."
+    },
+    {
+      "id": "A3",
+      "finding": "F3",
+      "action": "Allow for early warnings and look at how early they are: Chronos-2 and Toto 2.0 on MATR and TiRex-2 on HUST warned early on 12% to 42% of cells, each at most 58 cycles beyond the 100-cycle horizon."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Why did the models help in one lab and not the other?",
+      "why_data_cannot_answer": "MATR and HUST differ in the bend before end of life, in life, in starting capacity, in discharge protocols and in lab; two labs cannot separate these."
+    },
+    {
+      "item": "Why does TiRex-2's notice fall with the cell's life?",
+      "why_data_cannot_answer": "Both datasets' outcomes are now read; trying other history lengths on them would be fitted after the fact, so a fair test needs a third set of cells."
+    },
+    {
+      "item": "Did any of the four models see these cells in pretraining?",
+      "why_data_cannot_answer": "The cells carry no trace of what a model was trained on. The published training-data lists of Chronos-2, TiRex-2 and Toto 2.0 name no battery data; TimesFM 2.5's names corpora but not every series (fitness note, Pretraining data). Absence from a list is not proof."
+    },
+    {
+      "item": "How would the methods do on cells in service, with rests and varying loads?",
+      "why_data_cannot_answer": "Every cell here followed one fixed plan in a temperature chamber; the record holds no such use."
+    },
+    {
+      "item": "How much notice is that in days?",
+      "why_data_cannot_answer": "The per-cycle summary has no clock times; 'about three months' assumes one charge a day."
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"number": 2, "title": "How far a dual value holds", "status": "released", "family": "lp", "tools": ["solver-a"], "folder": "examples/02-range", "follows": ["01"], "teaches": ["dual-value", "range"], "checks": [{"id": "c1", "step": "check", "passed": true}]}

@@ -1,0 +1,272 @@
+{
+  "id": "2026-12-03-hill-of-towie-wake-steering",
+  "title": "Wake steering at Hill of Towie: does switching the Dynamic Yaw controller on raise the farm's output? A switchback experiment",
+  "question": 4,
+  "status": "done",
+  "dataset": "hill-of-towie-wind-farm",
+  "context": {
+    "equipment": "Hill of Towie wind farm, Scotland: 21 Siemens SWT-2.3-VS-82 turbines (2.3 MW, 82 m rotor, 59 m hub), with RES's Dynamic Yaw wind farm controller switched on and off every 50 minutes from January to April 2026.",
+    "process": "When on, the controller sets the yaw of 13 or 14 turbines from a wind direction it estimates from many turbines (collective yaw) and turns 8 of them off the wind in a few sectors to steer their wakes away from the turbines behind; when off, each turbine follows its own vane.",
+    "data_reach": {
+      "collected": "Ten-minute power, wind speed and power setpoint of all 21 turbines (2026.zip), and the controller's toggle, commanded steering offset, yaw target and measured yaw (fastlog), January to April 2026; known to February, held back from March.",
+      "how": "Logged by the turbines' Siemens SCADA and by the Dynamic Yaw controller, published by RES on behalf of TRIG on Zenodo (CC BY 4.0); members fetched alone from the archives by byte ranges.",
+      "misses": "The free wind (no reference outside the farm was fetched); which turbines the source calls test turbines (the yaw target names 13 or 14, differently in time from the description); why turbines were curtailed."
+    },
+    "limits": [
+      {
+        "signal": "power",
+        "kind": "none",
+        "note": "Rated power 2,300 kW is the setpoint that marks a turbine as not curtailed; no other limit applies."
+      }
+    ],
+    "events": [
+      {
+        "source": "the toggle",
+        "status": "covered: every switch on all 21 turbines (out/census-schedule.csv)"
+      },
+      {
+        "source": "curtailment",
+        "status": "covered as setpoints under rated (out/census-setpoint.csv); reasons not recorded"
+      },
+      {
+        "source": "stops",
+        "status": "not read as such; a block counts only with the setpoint at rated"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "Which turbines the controller drove, and from when",
+      "basis": "the yaw target holds a value with the toggle on and none with it off (out/census-controlled.csv); this differs from the source's description of dates and turbines"
+    },
+    {
+      "meaning": "The commanded offset is computed whether the controller applies it or not",
+      "basis": "its share of time not zero is alike with the toggle on and off (out/census-offset-by-toggle.csv)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The steered rotors turn by the offset commanded (E1).",
+      "prediction_if_true": "Slope -1.3 to -0.6.",
+      "prediction_if_false": "Slope -0.3 or above.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option wk.open_held); triplets of 50-minute blocks as in scripts/03-unit.R (the first ten minutes of each block not judged; a turbine counts in a block with power, setpoint 2,300 kW and no quality flag in all four judged periods; a group counts with half of its turbines and at least three counting in all three blocks); the driven sets from the yaw target (out/census-controlled-sets.csv). Bootstrap over held days, 2,000 draws, seed 20261203; the number under the group rule of four in five given beside the verdict. Number: over the judged ten-minute periods of the on blocks of steering triplets with a commanded offset of 2 degrees or more (T02, T03, T05, T11, T14, the steered turbines with the consensus wind direction), the slope through zero of the turbine's misalignment (measured yaw less its consensus wind direction) less the mean misalignment of the off blocks' judged periods, against the commanded offset (wk_h1, scripts/05-measures.R). Supported: -1.3 to -0.6. Rejected: -0.3 or above. Cannot tell: otherwise, or under 50 periods. Each turbine's slope and each offset sign beside the verdict. Rehearsal: -0.85 (January -0.89, February -0.83); each turbine -0.77 to -1.00; T05 turned under 2 degrees in 23 of 27 periods with a negative offset (out/rehearsal-numbers.csv, out/rehearsal-h1-turbines.csv, out/rehearsal-h1-sign.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The farm makes more power with the controller on (E4).",
+      "prediction_if_true": "Gain +0.5% or more, bootstrap 5th percentile above 0.",
+      "prediction_if_false": "Bootstrap 95th percentile under +0.5%.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option wk.open_held); triplets of 50-minute blocks as in scripts/03-unit.R (the first ten minutes of each block not judged; a turbine counts in a block with power, setpoint 2,300 kW and no quality flag in all four judged periods; a group counts with half of its turbines and at least three counting in all three blocks); the driven sets from the yaw target (out/census-controlled-sets.csv). Bootstrap over held days, 2,000 draws, seed 20261203; the number under the group rule of four in five given beside the verdict. Number: exp of the mean over triplets of the farm's estimate (log power on less the mean log of the two off blocks), less 1 (wk_farm). Supported: +0.5% or more with the 5th percentile above 0. Rejected: the 95th percentile under +0.5% (the data rule out a gain worth having). Cannot tell: otherwise, or under 150 triplets. The rival (one state against the same state 100 minutes away) beside. Rehearsal: -2.68% (January -1.10%, February -4.34%), bootstrap -4.44% to -0.79%; the rival +1.55% (out/rehearsal-numbers.csv, out/rehearsal-bootstrap.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The turbines the controller drives make more power against those it does not with the controller on (E4, through the driven turbines).",
+      "prediction_if_true": "Gain +0.5% or more, bootstrap 5th percentile above 0.",
+      "prediction_if_false": "Bootstrap 95th percentile under +0.5%.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option wk.open_held); triplets of 50-minute blocks as in scripts/03-unit.R (the first ten minutes of each block not judged; a turbine counts in a block with power, setpoint 2,300 kW and no quality flag in all four judged periods; a group counts with half of its turbines and at least three counting in all three blocks); the driven sets from the yaw target (out/census-controlled-sets.csv). Bootstrap over held days, 2,000 draws, seed 20261203; the number under the group rule of four in five given beside the verdict. Number: as H2, of the log ratio of the driven to the not-driven turbines' power, every triplet (wk_ctl_unc). Lines and minimum as H2. Each turbine's own estimate against the not-driven beside. Rehearsal: +0.03% (January -0.52%, February +0.60%), bootstrap -0.47% to +0.58%; the rival +0.21%; +0.23% under four in five (out/rehearsal-group-rule.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "With no steering commanded, the driven turbines still make more against the others with the controller on (E5, collective yaw alone).",
+      "prediction_if_true": "Gain +0.5% or more, bootstrap 5th percentile above 0.",
+      "prediction_if_false": "Bootstrap 95th percentile under +0.5%.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option wk.open_held); triplets of 50-minute blocks as in scripts/03-unit.R (the first ten minutes of each block not judged; a turbine counts in a block with power, setpoint 2,300 kW and no quality flag in all four judged periods; a group counts with half of its turbines and at least three counting in all three blocks); the driven sets from the yaw target (out/census-controlled-sets.csv). Bootstrap over held days, 2,000 draws, seed 20261203; the number under the group rule of four in five given beside the verdict. Number: as H3, over quiet triplets (no steered turbine commanded an offset in any of the twelve judged periods; wk_ctl_unc_quiet). Lines as H2; cannot tell under 50 triplets. Rehearsal: +0.27% (January +0.75%, February -0.13%), bootstrap -0.79% to +1.40%; the rival +0.13%.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "A steered turbine makes less power while steered (E2).",
+      "prediction_if_true": "Gain -1% or less, bootstrap 95th percentile under 0.",
+      "prediction_if_false": "Bootstrap 5th percentile above -1%.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option wk.open_held); triplets of 50-minute blocks as in scripts/03-unit.R (the first ten minutes of each block not judged; a turbine counts in a block with power, setpoint 2,300 kW and no quality flag in all four judged periods; a group counts with half of its turbines and at least three counting in all three blocks); the driven sets from the yaw target (out/census-controlled-sets.csv). Bootstrap over held days, 2,000 draws, seed 20261203; the number under the group rule of four in five given beside the verdict. Number: over steering cases (a steered turbine commanded an offset in half or more of the twelve judged periods and of the on block's four), its estimate against the not-driven turbines less its own mean estimate in quiet triplets; exp(mean) - 1 (wk_steer). Supported: -1% or less with the 95th percentile under 0. Rejected: the 5th percentile above -1% (the data rule out a 1% loss). Cannot tell: otherwise, or under 20 cases. Each turbine beside. Rehearsal: -1.63% over 46 cases (January +0.67%, February -4.02%), bootstrap -5.46% to +2.96% (out/rehearsal-h56-turbines.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "The turbines in a steered turbine's wake make more power while it is steered (E3).",
+      "prediction_if_true": "Gain +1% or more, bootstrap 5th percentile above 0.",
+      "prediction_if_false": "Bootstrap 95th percentile under +1%.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option wk.open_held); triplets of 50-minute blocks as in scripts/03-unit.R (the first ten minutes of each block not judged; a turbine counts in a block with power, setpoint 2,300 kW and no quality flag in all four judged periods; a group counts with half of its turbines and at least three counting in all three blocks); the driven sets from the yaw target (out/census-controlled-sets.csv). Bootstrap over held days, 2,000 draws, seed 20261203; the number under the group rule of four in five given beside the verdict. Number: as H5 for each turbine within 10 rotor diameters (820 m) and 20 degrees of where the wind blows from a steered turbine in its steering cases (the on block's consensus wind direction of nine turbines). Supported: +1% or more with the 5th percentile above 0. Rejected: the 95th percentile under +1%. Cannot tell: otherwise, or under 20 cases. Rehearsal: +1.16% over 50 cases (January -1.34%, February +4.09%), bootstrap -6.74% to +10.29%.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/test-h1-turbines.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-test.R",
+      "output": "out/test-h56-turbines.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/20-test.R",
+      "output": "out/test-h56-turbines.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": -0.9194,
+      "deciding_text": "slope over 175 held periods of 50 steering cases (out/test-h1-turbines.csv for each turbine)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 0.03367,
+      "deciding_text": "farm gain over 389 held triplets; held-day bootstrap +0.68% to +6.23%; the rival +3.16%",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.00112,
+      "deciding_text": "driven against not driven over 380 held triplets; bootstrap -0.53% to +0.77%; the rival +0.19%",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.00739,
+      "deciding_text": "the same over 67 quiet held triplets; bootstrap -1.18% to +2.75%",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.01764,
+      "deciding_text": "steered turbines over 32 held steering cases; bootstrap -3.27% to +7.31%",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.05768,
+      "deciding_text": "turbines in a steered wake over 33 held cases; bootstrap -1.97% to +12.56%",
+      "test": "T6"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "The controller does move the rotors: while it was on, the steered turbines turned off the wind by eight to nine tenths of the offset it commanded (H1: slope -0.92 through zero, -0.85 with an intercept, held). T05 did not turn for 23 of 27 negative offsets in January and February, T03 for 11 of 17 in March and April.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": [
+        "out/test-h1-turbines.csv",
+        "out/review-h1.csv",
+        "out/after-offset-sign.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "No change in power from the controller could be shown: the turbines it drives made 0.11% more against those it does not with it on (bootstrap -0.53% to +0.77%; H3), 0.74% with no steering commanded (H4); the steered turbines and those in their wakes were too few to tell (H5, H6). The mirror estimate agrees (-0.07%). RES's own analysis of the whole campaign finds +0.56% from collective control, +1.32% in steering events and +0.7% in all, its 90% interval reaching zero; with RES's reference turbines this case's estimate is +0.89% on the known months (described after the tests).",
+      "tests": [
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-mirror.csv",
+        "out/review-floor.csv",
+        "out/after-companion-results.csv",
+        "out/after-companion-reference.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "The whole farm's power moved by 2% to 3% between on and off blocks, one way in January and February and the other in March and April, and the turbines the controller never drives moved as much (described after the tests). The design cannot tell the wind between blocks from an effect of the controller on the whole farm; H2's 'supported' is that movement, read as cannot tell.",
+      "tests": [
+        "T2"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/test-rival.csv",
+        "out/after-farm-energy.csv",
+        "out/after-driven-energy.csv",
+        "out/review-mirror.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F3",
+      "action": "Judge a wind farm controller tested on and off in blocks by the turbines it drives against those it does not, with a reference the controller cannot reach (a LiDAR upwind), and against an estimate of the same shape centred on off blocks; never by the farm's total alone."
+    },
+    {
+      "id": "A2",
+      "finding": "F2",
+      "action": "Work out the smallest effect the design can show before the test: here the held bootstrap was 5.6 points wide for the farm and 1.3 points for the driven turbines, against an expected gain under 1%; two months are not enough."
+    },
+    {
+      "id": "A4",
+      "finding": "F2",
+      "action": "Choose the reference turbines before the test by their own steadiness against one another, and keep out those in a steered turbine's wake, as the source's own analysis did: that choice moved the estimate from +0.03% to +0.89% on the known months."
+    },
+    {
+      "id": "A3",
+      "finding": "F1",
+      "action": "Check why some negative steering offsets were not executed (T05 in January and February, T03 in March and April): a yaw limit, a sector the turbine may not enter, or a fault."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Whether the controller raises the farm's output.",
+      "why_data_cannot_answer": "H2's rule was badly built: its bootstrap was several times wider than the gain expected, and the farm's estimate moved with something other than the controller. New hypothesis: the driven turbines' energy against a reference outside the wakes, judged against an estimate of the same shape centred on off blocks, with the smallest detectable effect worked out first, on a period not yet read; none with the controller toggled is left in this record."
+    },
+    {
+      "item": "Whether wake steering itself pays.",
+      "why_data_cannot_answer": "33 held cases of steering, too few; needs a longer campaign or more steering hours."
+    },
+    {
+      "item": "What a missing yaw target means.",
+      "why_data_cannot_answer": "With the toggle on, a driven turbine's target held a value 53% to 98% of the time by week; whether the controller let go of the turbine or only did not log is not documented."
+    },
+    {
+      "item": "How much the 5% power floor shapes H3.",
+      "why_data_cannot_answer": "+0.11% with it, +1.05% without on the held days; the floor is a choice of mine, not a specification."
+    },
+    {
+      "item": "Why some negative offsets were not executed.",
+      "why_data_cannot_answer": "The logs hold the command and the yaw, not the reason."
+    },
+    {
+      "item": "Which reference turbines are fit.",
+      "why_data_cannot_answer": "With RES's references (T01, T13, T18, chosen by their drift and quality, T07 left out for T03's wake) the known estimate is +0.89% instead of +0.03%; this case's rule took every not-driven turbine. New hypothesis: references chosen on the known months by their drift against one another and out of every steered wake, fixed before the test, give the driven turbines a gain of half a percent or more; on a campaign not yet read."
+    }
+  ]
+}

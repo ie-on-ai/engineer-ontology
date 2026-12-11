@@ -1,0 +1,4 @@
+what,value
+random ten-fold score: rank correlation with test time (known),-0.677
+"time alone (earlier means fail), known",0.694
+"random ten-fold score, AUC within weeks (fails-weighted)",0.487

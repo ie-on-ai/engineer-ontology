@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,cannot_tell,0.601,"MAE farm_constant 5.64, own_constant 5.04; difference 0.60, bootstrap over turbines -0.29 to 1.83 (33 turbine-years)"

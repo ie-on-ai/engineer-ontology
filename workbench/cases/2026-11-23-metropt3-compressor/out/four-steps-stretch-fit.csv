@@ -1,0 +1,2 @@
+stretches_fitted,over_10_minutes,slope_p25,slope_median,slope_p75,r2_undefined_flat,r2_p25,r2_median,share_r2_over_0.95,pressure_start_median,pressure_end_median,current_start_median,current_end_median,seconds_median
+10808,169,0.0153,0.0167,0.018,1,0.986,0.99,0.932,8.27,10.12,5.81,6.18,109

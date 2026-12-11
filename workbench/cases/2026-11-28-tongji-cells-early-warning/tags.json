@@ -1,0 +1,45 @@
+{
+  "short": "Tongji/KIT battery cells",
+  "data": "130 nickel-rich lab cells of three types in 11 conditions, from a third lab",
+  "questions": [
+    5
+  ],
+  "machine": "battery-cell",
+  "part": "nickel-rich cells in climate chambers",
+  "goes_wrong": [
+    "fade"
+  ],
+  "faults_from": [
+    "grown-in-test"
+  ],
+  "hold_back": [
+    "by-unit"
+  ],
+  "methods": [
+    "path-forecast"
+  ],
+  "method_notes": {},
+  "hypotheses": {
+    "H1": "warns",
+    "H2": "beats",
+    "H3": "quiet",
+    "H4": "carries",
+    "H5": "beats",
+    "H6": "carries"
+  },
+  "review": [
+    "H5 sits one cell from rejection, and the 5 cells too short to warn decide that; on the 49 cells that could be warned it is -0.163, verdict stays cannot tell",
+    "The in-time window's far edge equals the horizon, so a method that warns one point too soon is counted early (the boundary effect behind F1 and F2)",
+    "The 15 held-back cells that stopped above 0.80 are outside every share, so the false-alarm figures come from cells that failed",
+    "E2 was marked supported as tested; only its prediction was tested, its cause is not separated from temperature",
+    "The checkpoint's holding about double for the blend's long cycles was wrong: they hold 1.10 to 1.49 times the 5 valid cycles before them"
+  ],
+  "rules_added": [],
+  "rules_extended": [
+    "false-alarms-per-machine",
+    "right-denominator",
+    "can-it-refute",
+    "census-the-data",
+    "compare-the-measures-before-judging-elsewhere"
+  ]
+}

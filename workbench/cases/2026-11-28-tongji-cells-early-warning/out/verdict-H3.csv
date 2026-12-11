@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,supported,0.028,"share warned early: models chronos2 0.019, timesfm25 0.000, tirex2 0.037, toto2-22m 0.037; median 0.028 over 54 cells (supported <= 0.10, rejected >= 0.20)"

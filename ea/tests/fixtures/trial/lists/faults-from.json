@@ -1,0 +1,4 @@
+[
+  {"id": "in-service", "title": "in service", "means": "the faults happened while the machine did its work"},
+  {"id": "none", "title": "none", "means": "the data holds no fault"}
+]

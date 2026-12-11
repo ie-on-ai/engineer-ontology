@@ -1,0 +1,268 @@
+{
+  "id": "2026-12-03-penmanshiel-states",
+  "title": "Penmanshiel wind farm: is each turbine running, read as hidden states from its signals and as a Markov chain of its logged states",
+  "question": 1,
+  "status": "done",
+  "dataset": "penmanshiel-wind-farm",
+  "context": {
+    "equipment": "Fourteen Senvion MM82 wind turbines (2,050 kW rated, 82 m rotor) at Penmanshiel, Scottish Borders",
+    "process": "Each turbine waits in calm wind, runs between about 3.5 and 13 m/s with its blades near 0 degrees, pitches its blades to hold rated power above that, and is stopped (blades feathered) for faults, maintenance, requests, too much wind or ice",
+    "data_reach": {
+      "collected": "Ten-minute means of power, wind speed, rotor speed and blade A's pitch (and 359 other columns, not used), and each turbine's status log, for 2021 (known) and 2022 (held back)",
+      "how": "Exported by the owner's secondary SCADA system (Greenbyte) in August 2023: ten-minute files on a clock, status rows on change",
+      "misses": "No work orders or comments in 2021; calm idling has no stop row; stops of a minute or two leave the ten-minute means nearly unchanged"
+    },
+    "limits": [
+      {
+        "signal": "rotor speed and wind speed",
+        "kind": "baseline",
+        "note": "The threshold rule's 0.5 rpm and 3.5 m/s come from the census of the known year (out/census-kinds.csv); the judged set's 3.5 m/s line was moved to 3.0 and 4.0 m/s in review (out/review-wind-line.csv). No specification or control limit is used."
+      }
+    ],
+    "events": [
+      {
+        "source": "stop rows of the status log",
+        "status": "covered, 2021 and 2022 (out/census-status.csv)"
+      },
+      {
+        "source": "warnings and notes",
+        "status": "logged as events, not states (out/census-status-messages.csv)"
+      },
+      {
+        "source": "maintenance work orders",
+        "status": "not in the data"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "The ten-minute stamp is the period's start",
+      "basis": "rotor speed under 0.5 rpm in 93.8% of the periods a stop row covers whole with the stamp read as the start, 89.1% to 91.1% under the other readings (out/census-alignment.csv)"
+    },
+    {
+      "meaning": "Stop rows are states; warnings and notes are events",
+      "basis": "stop rows carry an end and almost never overlap (5 of 2,710; out/census-stop-overlap.csv); 161,246 of 186,493 other rows have no end (out/census-status.csv)"
+    },
+    {
+      "meaning": "A still rotor in wind of 3.5 m/s or more is a logged stop",
+      "basis": "122 such periods with no stop row in the known year (out/census-kinds.csv)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A model that never sees the log reads the log's stops from the four signals when there is wind to run (E1, E2).",
+      "prediction_if_true": "Pooled F1 0.90 or more; 0.85 or more on at least 12 of the 14 turbines.",
+      "prediction_if_false": "Pooled F1 under 0.80.",
+      "decision_rule": "Judging set: the held year 2022, all 14 turbines. The model: 8 states, spread floor 0.05 of each signal's scale, fitted on all of 2021 from 4 k-means++ starts (the best by log-likelihood; out/model-states.csv, out/model-starts.csv), its states mapped to stopped on 2021's log (a state is stopped when over half of the 2021 periods it holds are logged stops), 2022 decoded with the fit unchanged (Viterbi). Scored on the periods with all four signals present and wind of 3.5 m/s or more; a logged stop is a period with stop rows covering 300 s or more of it. Supported: pooled F1 0.90 or more and F1 0.85 or more on at least 12 of 14 turbines. Rejected: pooled F1 under 0.80, or F1 0.85 or more on fewer than 8 turbines. Cannot tell otherwise. Rehearsal (fitted January to June 2021, judged July to December): 0.964, lowest turbine 0.906.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "Memory helps: the model reads stops better than the same states read one period at a time (E3).",
+      "prediction_if_true": "Pooled F1 0.005 or more above the same states with no memory; higher on at least 11 of 14 turbines.",
+      "prediction_if_false": "A gain under 0.002, or higher on 7 turbines or fewer.",
+      "decision_rule": "Judging set: the held year 2022, all 14 turbines. The model: 8 states, spread floor 0.05 of each signal's scale, fitted on all of 2021 from 4 k-means++ starts (the best by log-likelihood; out/model-states.csv, out/model-starts.csv), its states mapped to stopped on 2021's log (a state is stopped when over half of the 2021 periods it holds are logged stops), 2022 decoded with the fit unchanged (Viterbi). Scored on the periods with all four signals present and wind of 3.5 m/s or more; a logged stop is a period with stop rows covering 300 s or more of it. No memory: the same fit's states and signals, each period alone, weighted by the shares the chain settles to. Supported: pooled F1 gain 0.005 or more and the model higher on at least 11 of 14 turbines. Rejected: gain under 0.002, or higher on 7 or fewer. Cannot tell otherwise. Rehearsal: gain 0.0001, higher on 6 of 14.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The model, which never sees the log, reads stops better than the plainest rule set by looking at the log.",
+      "prediction_if_true": "Pooled F1 0.01 or more above the rule; at least the rule on 11 of 14 turbines.",
+      "prediction_if_false": "Pooled F1 at or below the rule's.",
+      "decision_rule": "Judging set: the held year 2022, all 14 turbines. The model: 8 states, spread floor 0.05 of each signal's scale, fitted on all of 2021 from 4 k-means++ starts (the best by log-likelihood; out/model-states.csv, out/model-starts.csv), its states mapped to stopped on 2021's log (a state is stopped when over half of the 2021 periods it holds are logged stops), 2022 decoded with the fit unchanged (Viterbi). Scored on the periods with all four signals present and wind of 3.5 m/s or more; a logged stop is a period with stop rows covering 300 s or more of it. The rule: stopped when the rotor turns under 0.5 rpm (in the judged periods the wind is 3.5 m/s or more), chosen on January to June 2021 among eight rules (out/rehearsal-rules.csv). Supported: model less rule 0.01 or more in pooled F1 and the model at least the rule on 11 of 14 turbines. Rejected: model less rule 0 or less. Cannot tell otherwise. Rehearsal: +0.031, at least the rule on 14 of 14.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "Stop lengths are not memoryless: forced outages end in the first minutes far more often than a memoryless stop of the same mean would (E4).",
+      "prediction_if_true": "The within-10-minute ratio 3 or more; above 1 on at least 12 of 14 turbines.",
+      "prediction_if_false": "The ratio 1.5 or less.",
+      "decision_rule": "Forced-outage sojourns starting in 2022: one turbine's stop rows of IEC category Forced outage joined across gaps of 60 s or less, durations from their timestamps. The ratio: the share ending within 10 minutes over 1 - exp(-10 min / their mean). Supported: the farm's ratio 3 or more and above 1 on at least 12 of 14 turbines. Rejected: the farm's ratio 1.5 or less. Cannot tell otherwise. Rehearsal: 2021 7.05 (above 1 on 14 of 14; halves 10.3 and 4.9); made-up memoryless sojourns of 2021's count and mean: median 1.00, 95th percentile 1.19.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "Stops cluster: after a restart a turbine stops again within the hour far more often than a memoryless up time of the same mean would (E5).",
+      "prediction_if_true": "The under-1-hour ratio 2 or more; above 1 on at least 12 of 14 turbines.",
+      "prediction_if_false": "The ratio 1.25 or less.",
+      "decision_rule": "Up times in 2022: from the end of one turbine's stop episode (its stop rows of any category joined across gaps of 60 s or less) to the start of its next, both starting in 2022. The ratio: the share under 1 hour over 1 - exp(-1 h / their mean). Supported: the farm's ratio 2 or more and above 1 on at least 12 of 14 turbines. Rejected: 1.25 or less. Cannot tell otherwise. Rehearsal: 2021 13.9 (at least 10.9 on every turbine); made-up memoryless up times: median 1.01, 95th percentile 1.22.",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "Two hidden phases in a stop (a quick reset or a long repair) make the chain fit the next year's forced outages better than one memoryless stop state.",
+      "prediction_if_true": "Two phases score 0.5 nats or more per sojourn above one.",
+      "prediction_if_false": "No gain.",
+      "decision_rule": "Fitted on all of 2021's forced-outage sojourns (out/model-sojourns.csv): one phase, an exponential of their mean; two phases, a mixture of two exponentials by EM. Judged: the mean log-likelihood per 2022 forced-outage sojourn (durations in minutes), two phases less one. Supported: 0.5 or more. Rejected: 0 or less. Cannot tell otherwise, or if the two-phase fit did not converge. Rehearsal (fitted on January to June, judged on July to December 2021): +1.66; made-up memoryless sojourns: median 0, 95th percentile 0.001.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/test-states-pooled.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/test-states-turbines.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-test.R",
+      "output": "out/test-states-turbines.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-test.R",
+      "output": "out/test-memory-turbines.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-test.R",
+      "output": "out/test-memory-turbines.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 0.98411,
+      "deciding_text": "pooled F1 0.984 over 618545 judged periods; 14 of 14 turbines at 0.85 or more (lowest 0.962)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "rejected",
+      "deciding_number": 0.0001,
+      "deciding_text": "F1 0.9841 with memory, 0.9840 without; higher on 3 of 14 turbines",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "supported",
+      "deciding_number": 0.02104,
+      "deciding_text": "F1 0.9841 for the model, 0.9631 for the rule; the model at least the rule on 14 of 14 turbines",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 17.034,
+      "deciding_text": "731 forced-outage sojourns: 61.1% ended within 10 minutes against 3.6% for a memoryless stop of their mean (273.5 minutes); above 1 on 14 of 14 turbines",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "supported",
+      "deciding_number": 16.1733,
+      "deciding_text": "2984 up times: 40.9% under 1 hour against 2.5% for a memoryless up time of their mean (39.1 hours); above 1 on 14 of 14 turbines",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "supported",
+      "deciding_number": 3.05856,
+      "deciding_text": "mean log-likelihood per sojourn -4.324 with two phases, -7.382 with one (nats, durations in minutes)",
+      "test": "T6"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "A model fitted without the log reads a turbine's stops from four signals when there is wind to run (H1): F1 0.984 on the held year, every turbine at 0.96 or more; it beat a one-signal rule (H3, +0.021) and matched rules fitted on the same signals with the log (found in review); its stopped state was named by the 2021 log. In calm, a feathered turbine waiting for wind and a stopped one look the same.",
+      "tests": [
+        "T1",
+        "T3"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/test-states-pooled.csv",
+        "out/review-rivals.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "Memory did not help where every signal is present (H2 rejected on that set: 22 calls of 618,545 differ), and decided almost everything where one is missing (found in review: recall 97.9% against 15.0%).",
+      "tests": [
+        "T2"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-memory.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "A turbine's stops are not memoryless (H4): 61% of forced outages end within 10 minutes, 17 times a memoryless stop of the same mean. Short gaps between stops are common (H5: 41% under an hour, 16 times the memoryless share) and bunch on stormy days (found in review).",
+      "tests": [
+        "T4",
+        "T5"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-bursts.csv"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "A heavy-tailed stop fits the next year's forced outages far better than a memoryless one (H6: +3.06 nats per sojourn with two phases; a lognormal +3.41, found in review), but repairs of more than a day are still understated by more than threefold (described after the tests).",
+      "tests": [
+        "T6"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-tails.csv",
+        "out/after-tail.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F4",
+      "action": "Do not model a turbine's stop and run as a plain Markov chain with one memoryless stop state: give the stop a heavy-tailed or phase-type length, check multi-day repairs separately, and carry the year's own stop rate."
+    },
+    {
+      "id": "A2",
+      "finding": "F3",
+      "action": "Before reading short gaps between stops as memory, see whether they bunch on a few days: a rate that varies with the weather gives the same pattern."
+    },
+    {
+      "id": "A3",
+      "finding": "F2",
+      "action": "To read stops from signals where the log is doubtful, use a model with memory to carry stops across gaps in the data; where every signal is present, a rule fitted on the four signals does as well."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Whether a third phase fits multi-day repairs.",
+      "why_data_cannot_answer": "Two phases understate them by more than threefold. New hypothesis: a three-phase stop fitted on one year scores better than two phases and a lognormal on the next year's forced outages over a day, on a farm and year not read."
+    },
+    {
+      "item": "Whether memory reads stops through missing signals better than no memory, by a rule fixed in advance.",
+      "why_data_cannot_answer": "Found in review, not judged. New hypothesis: in a held year's periods with a signal missing, the model's F1 is 0.3 or more above the same states with no memory, on a farm not read."
+    },
+    {
+      "item": "Whether short up times are memory or weather.",
+      "why_data_cannot_answer": "New hypothesis: within days of like wind, up times under an hour are no more common than a memoryless up time of that day's mean gives."
+    },
+    {
+      "item": "What the 140 still-rotor periods in wind with no stop row are.",
+      "why_data_cannot_answer": "A log that missed a stop, or a turbine waiting with its rotor held; the data cannot tell."
+    }
+  ]
+}

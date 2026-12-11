@@ -1,0 +1,32 @@
+{
+  "short": "Chronos-3 & Timestral vs Chronos-2 on 169 frozen held-back battery cells",
+  "data": "MATR 65 + HUST 50 + Tongji 54 held-back cells; the frozen 2026-11-28 splits, manifests and warning rule reused verbatim",
+  "questions": [5],
+  "machine": "battery-cell",
+  "part": "LFP and NCM/NCA 18650 cells in a cycler",
+  "goes_wrong": ["fade"],
+  "faults_from": ["grown-in-test"],
+  "hold_back": ["by-unit", "another-source"],
+  "methods": ["path-forecast"],
+  "method_notes": {
+    "path-forecast": "Frozen-rule replication on 169 held-back cells across three labs: Chronos-3 tiny (25M) first pooled in-time (156/169 = 0.923) but not per-lab first; path-model inverse scaling on MATR/Tongji/pooled (tiny > small > base), not HUST; the min-head configuration (which also disables symmetric averaging and context upsampling) rescues base (+0.138 MATR in-time) and small (Tongji 0.704 to 0.870); pooled base loses to Timestral (-0.065), Tongji-driven while base wins MATR; cross_learning=False mandatory on Chronos-3; deciding deltas from integer counts."
+  },
+  "hypotheses": {
+    "H1": "beats",
+    "H2": "quiet",
+    "H3": "carries",
+    "H4": "beats",
+    "H5": "beats"
+  },
+  "review": [
+    "Deciding deltas were computed from 3-decimal rounded shares; fixed to integer counts (H3 Tongji -0.203 to -0.204, H4 +0.139 to +0.138 and -0.061 to -0.062; no verdict moved)",
+    "H4's aggregation='min' also disables symmetric averaging, trend differencing and context upsampling: a configuration comparison, not an isolated aggregation ablation",
+    "The pooled table drops quad (no MATR score): 12 methods pooled, 13 per lab; tiny is #1 pooled in-time but not per-lab #1 (HUST line 1.000; Tongji chronos2/small-min/timestral 0.870 against tiny 0.852)",
+    "Inverse scaling holds for path models on MATR/Tongji/pooled only; on HUST small equals base, and the -min variants break the size order",
+    "H5's pooled rejection is Tongji-driven; base wins MATR (0.738 against 0.723)",
+    "Timestral 'no padding' corrected: equal-length batches are patch-padded to a multiple of patch size 32 with masked zeros",
+    "False-alarm columns exist only for the six new models; no new-vs-baseline false-alarm comparison is available from this case's outputs",
+    "The early-lead description output was promised in the script header but missing; added as out/after-early-leads.csv"
+  ],
+  "rules_added": ["deciding-deltas-from-counts", "an-option-may-switch-others"]
+}

@@ -1,0 +1,5 @@
+failure,first_day,judgeable_days_in_the_3_before,warned,alerts_in_the_14_days_before,earliest_alert_days_ahead,alert_on_first_day
+1,2020-04-18,3,FALSE,1,6,TRUE
+2,2020-05-29,3,FALSE,5,11,FALSE
+3,2020-06-05,3,FALSE,2,14,TRUE
+4,2020-07-15,2,FALSE,0,,TRUE

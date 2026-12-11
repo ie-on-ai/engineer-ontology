@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H1,cannot_tell,0.6479,"within-farm AUC of the peer score 0.648 over 42 anomaly and 46 normal files (supported >= 0.70, rejected <= 0.55)"

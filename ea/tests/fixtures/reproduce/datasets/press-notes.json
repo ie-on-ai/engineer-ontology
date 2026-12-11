@@ -1,0 +1,15 @@
+{
+  "name": "press-notes",
+  "title": "Press notes, written by hand",
+  "source_page": "https://example.org/press-notes",
+  "download_url": "https://example.org/files/press-notes.csv",
+  "rel_path": "files/example/press-notes/press-notes.csv",
+  "bytes": 13,
+  "retrieved_at": "2026-03-04",
+  "citation": "Someone (2026). Press notes. Example Archive.",
+  "terms": "CC BY 4.0",
+  "all_files_note": "the rest are described on the source page",
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {"decision": "yes", "date": "2026-03-04", "note": "made up"}
+}

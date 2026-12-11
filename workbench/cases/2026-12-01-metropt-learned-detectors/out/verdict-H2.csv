@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,rejected,5,autoencoder state: detected 5 of 5 failures; false alerts on 112 of 168 quiet days (0.667)

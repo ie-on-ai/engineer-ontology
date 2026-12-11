@@ -1,0 +1,43 @@
+{
+  "short": "UCI hydraulic rig",
+  "data": "one hydraulic test rig, 2,205 load cycles of 60 s, four components set to known states",
+  "questions": [
+    2
+  ],
+  "machine": "hydraulic-rig",
+  "part": "pump, switching valve, cooler and accumulator",
+  "goes_wrong": [
+    "leak",
+    "lag-or-sticking",
+    "loss-of-cooling"
+  ],
+  "faults_from": [
+    "made"
+  ],
+  "hold_back": [
+    "by-run"
+  ],
+  "methods": [
+    "own-baseline"
+  ],
+  "method_notes": {},
+  "hypotheses": {
+    "H1": "shows",
+    "H2": "shows",
+    "H3": "quiet",
+    "H4": "shows"
+  },
+  "review": [
+    "H3 decides on a median of four, so \"rejected\" says nothing about the pump's watch, at 3.7 times its nominal rate; each watch is reported beside it",
+    "H3's statement carries a cause (the other settings) that its rule, which measures a flag rate only, cannot test; E5 is now \"not tested as stated\"",
+    "The H3 rehearsal could not predict the test, since its reference was half the size of the test's",
+    "A false F1: four sensors do not sort every pair of cycles; FS1 has 12 of 38,728 pairs out of order, hidden by an AUC rounded to 3 decimals",
+    "H1 and H2 checked against the best rival reading on the held-back cycles: 6.82 and 32.08, both still passing"
+  ],
+  "rules_added": [
+    "a-baseline-spans-the-record"
+  ],
+  "rules_extended": [
+    "a-ramp-has-a-steady-rate"
+  ]
+}

@@ -1,0 +1,5 @@
+reset_after,output_off_within_3_rows,resets
+a run,FALSE,36
+a run,TRUE,50
+a short stretch,FALSE,43
+a short stretch,TRUE,148

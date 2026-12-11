@@ -1,0 +1,296 @@
+{
+  "id": "2026-12-01-metropt-learned-detectors",
+  "title": "A metro train's compressor (MetroPT, Porto): do learned anomaly detectors, fitted on 2020, catch the 2022 failures with fewer false alerts than a rule?",
+  "question": 5,
+  "status": "done",
+  "dataset": "metropt-2022-jan-jun",
+  "context": {
+    "equipment": "The air production unit of an operating metro train in Porto: an electric motor and a screw compressor filling the train's air tanks (brakes, suspension, doors)",
+    "process": "Short loads that fill the tanks to about 10 bar, a fixed run-on without load, and rests while the train uses air; logged at 1 Hz on board",
+    "data_reach": {
+      "collected": "15 signals (pressures, oil temperature, motor current, switch states): 2020-02-01 to 2020-09-01 at every tenth reading (MetroPT-3, known); 2022-01-01 to 2022-06-02 and 2022-04-28 to 2022-07-28 at 1 Hz (two Zenodo files, held back), with a flowmeter and GPS not used",
+      "how": "MetroPT project (INESC TEC, University of Porto, Metro do Porto); UCI (2020) and Zenodo (2022), CC BY 4.0; data paper Veloso et al. 2022, Scientific Data",
+      "misses": "Passenger load, route and ambient temperature; repairs after the 2022 failures; failures nobody reported; which train the April-to-July 2022 file comes from"
+    },
+    "limits": [
+      {
+        "signal": "all",
+        "kind": "none",
+        "note": "No limit from a specification or the operator; each detector's line is the 99th percentile of its scores on the last fifth of its 2020 fit hours; the rule's line is its 168-hour median + 3 MAD"
+      }
+    ],
+    "events": [
+      {
+        "source": "2020 failure reports",
+        "status": "four air leaks, three with maintenance dates (events-2020.csv, from the 2020 case)"
+      },
+      {
+        "source": "2022 failure reports",
+        "status": "three air leaks and two oil leaks: the data paper's Table 2 (January-to-June file) and the Zenodo record (April-to-July file); no repairs given (events-2022.csv)"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "The two 2022 files are two units' records, not one",
+      "basis": "on 2022-05-10, where both cover the same seconds, tank pressure is identical in 0.001 of them, correlates at most 0.142 over clock shifts of up to 3 hours, and the load state agrees in 0.793 of seconds against 0.782 by chance (out/hold-back-overlap.csv)"
+    },
+    {
+      "meaning": "The state from the motor current, and the first reading under load as the motor spinning up",
+      "basis": "carried over from the 2020 case, where they were checked against the intake and outlet-valve signals"
+    },
+    {
+      "meaning": "The run-on without load after a load is set by a timer",
+      "basis": "411 s at the median with an interquartile range of 9.5 s over 2020 (out/census-inputs.csv); not documented"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The isolation forest with the state, fitted on 2020, detects the 2022 failures with few false alerts.",
+      "prediction_if_true": "4 or 5 of 5 detected, false alerts on at most 10% of quiet days.",
+      "prediction_if_false": "2 or fewer detected, or false alerts on more than 25% of quiet days.",
+      "decision_rule": "Number: failures detected of 5, and the false-alert share. Fit: every detector on all 2020 fit hours (usable, more than 7 days from a reported failure or its maintenance, not on a day with 40% or more of its time under load), its line the 99th percentile of its scores on the last fifth of the fit hours in time order. Judged: each 2022 file on its own reported failures (the files are two units' records), 2022's 1 Hz record thinned to the first reading of every 10-second step; counts pooled over the two files: detections and warnings summed, false-alert share = quiet days with a sustained alert beginning, summed, over quiet days, summed. Hour: a clock hour, usable with at least 30 minutes of record; sustained alert: two usable hours in a row both alerting; detected: a sustained alert touches the reported window; warned 2 h ahead: a sustained alert begins in the 24 hours before the start and both its hours end at least 2 hours before it; quiet day: a usable day more than 7 days from any reported failure of its file, with at least 12 judged hours (scripts/03-detectors.R, scripts/30-test.R). Inputs with the state, phase by phase (scripts/02-features.R). Supported: at least 4 detected and a share of 0.10 or less. Rejected: 2 or fewer, or a share above 0.25. Cannot tell: otherwise. Rehearsal: 4 of 4, 0.039 (split A); 3 of 3, 0.018 (split B) (out/rehearsal-rules.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The autoencoder with the state, fitted on 2020, detects the 2022 failures with few false alerts.",
+      "prediction_if_true": "As H1.",
+      "prediction_if_false": "As H1.",
+      "decision_rule": "Number: as H1, for the autoencoder (py/autoencoder.py). Fit: every detector on all 2020 fit hours (usable, more than 7 days from a reported failure or its maintenance, not on a day with 40% or more of its time under load), its line the 99th percentile of its scores on the last fifth of the fit hours in time order. Judged: each 2022 file on its own reported failures (the files are two units' records), 2022's 1 Hz record thinned to the first reading of every 10-second step; counts pooled over the two files: detections and warnings summed, false-alert share = quiet days with a sustained alert beginning, summed, over quiet days, summed. Hour: a clock hour, usable with at least 30 minutes of record; sustained alert: two usable hours in a row both alerting; detected: a sustained alert touches the reported window; warned 2 h ahead: a sustained alert begins in the 24 hours before the start and both its hours end at least 2 hours before it; quiet day: a usable day more than 7 days from any reported failure of its file, with at least 12 judged hours (scripts/03-detectors.R, scripts/30-test.R). Supported, rejected, cannot tell: as H1. Rehearsal: 4 of 4, 0.026 (A); 2 of 3, 0.109 (B).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The isolation forest with the state beats the rule: as many failures detected, at most half its false alerts.",
+      "prediction_if_true": "A false-alert share at most half the rule's, and at least as many detections.",
+      "prediction_if_false": "A share at least the rule's, or 2 or more fewer detections.",
+      "decision_rule": "Number: the detector's false-alert share over the rule's, and its detections against the rule's. Fit: every detector on all 2020 fit hours (usable, more than 7 days from a reported failure or its maintenance, not on a day with 40% or more of its time under load), its line the 99th percentile of its scores on the last fifth of the fit hours in time order. Judged: each 2022 file on its own reported failures (the files are two units' records), 2022's 1 Hz record thinned to the first reading of every 10-second step; counts pooled over the two files: detections and warnings summed, false-alert share = quiet days with a sustained alert beginning, summed, over quiet days, summed. Hour: a clock hour, usable with at least 30 minutes of record; sustained alert: two usable hours in a row both alerting; detected: a sustained alert touches the reported window; warned 2 h ahead: a sustained alert begins in the 24 hours before the start and both its hours end at least 2 hours before it; quiet day: a usable day more than 7 days from any reported failure of its file, with at least 12 judged hours (scripts/03-detectors.R, scripts/30-test.R). Rival: the 2020 case's hourly watch on the share of time under load (median + 3 x max(MAD, 0.01) of the previous 168 hours, at least 72 of them), run on each 2022 file. Supported: ratio 0.5 or less and detections at least the rule's. Rejected: ratio 1 or more, or detections 2 or more below the rule's. Cannot tell: otherwise. If the rule has no false alert: rejected if the detector has any, otherwise cannot tell. Rehearsal: 0.167 with equal detections (A); 0.108 with equal detections (B).",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "The autoencoder with the state beats the rule.",
+      "prediction_if_true": "As H3.",
+      "prediction_if_false": "As H3.",
+      "decision_rule": "Number and lines: as H3, for the autoencoder. Fit: every detector on all 2020 fit hours (usable, more than 7 days from a reported failure or its maintenance, not on a day with 40% or more of its time under load), its line the 99th percentile of its scores on the last fifth of the fit hours in time order. Judged: each 2022 file on its own reported failures (the files are two units' records), 2022's 1 Hz record thinned to the first reading of every 10-second step; counts pooled over the two files: detections and warnings summed, false-alert share = quiet days with a sustained alert beginning, summed, over quiet days, summed. Hour: a clock hour, usable with at least 30 minutes of record; sustained alert: two usable hours in a row both alerting; detected: a sustained alert touches the reported window; warned 2 h ahead: a sustained alert begins in the 24 hours before the start and both its hours end at least 2 hours before it; quiet day: a usable day more than 7 days from any reported failure of its file, with at least 12 judged hours (scripts/03-detectors.R, scripts/30-test.R). Rival: the 2020 case's hourly watch on the share of time under load (median + 3 x max(MAD, 0.01) of the previous 168 hours, at least 72 of them), run on each 2022 file.  Rehearsal: 0.112 with equal detections (A); 0.653 with one fewer (B).",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "A learned detector warns at least 2 hours ahead of the 2022 failures.",
+      "prediction_if_true": "2 or more of 5 warned 2 h ahead by at least one of the four detectors.",
+      "prediction_if_false": "None warned.",
+      "decision_rule": "Number: the most failures warned 2 h ahead by any one of the four detectors (isolation forest and autoencoder, each with and without the state). Fit: every detector on all 2020 fit hours (usable, more than 7 days from a reported failure or its maintenance, not on a day with 40% or more of its time under load), its line the 99th percentile of its scores on the last fifth of the fit hours in time order. Judged: each 2022 file on its own reported failures (the files are two units' records), 2022's 1 Hz record thinned to the first reading of every 10-second step; counts pooled over the two files: detections and warnings summed, false-alert share = quiet days with a sustained alert beginning, summed, over quiet days, summed. Hour: a clock hour, usable with at least 30 minutes of record; sustained alert: two usable hours in a row both alerting; detected: a sustained alert touches the reported window; warned 2 h ahead: a sustained alert begins in the 24 hours before the start and both its hours end at least 2 hours before it; quiet day: a usable day more than 7 days from any reported failure of its file, with at least 12 judged hours (scripts/03-detectors.R, scripts/30-test.R). Supported: 2 or more. Rejected: 0. Cannot tell: 1. Rehearsal: 1 (A, the autoencoder without the state); 0 (B).",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "Given the state, each detector does better than without it.",
+      "prediction_if_true": "Both detectors better with the state.",
+      "prediction_if_false": "Both worse.",
+      "decision_rule": "Number: per detector, with the state against without, on detections and false-alert days: better = at least as many detections and no more false-alert days, one of them strictly; worse = the reverse. Fit: every detector on all 2020 fit hours (usable, more than 7 days from a reported failure or its maintenance, not on a day with 40% or more of its time under load), its line the 99th percentile of its scores on the last fifth of the fit hours in time order. Judged: each 2022 file on its own reported failures (the files are two units' records), 2022's 1 Hz record thinned to the first reading of every 10-second step; counts pooled over the two files: detections and warnings summed, false-alert share = quiet days with a sustained alert beginning, summed, over quiet days, summed. Hour: a clock hour, usable with at least 30 minutes of record; sustained alert: two usable hours in a row both alerting; detected: a sustained alert touches the reported window; warned 2 h ahead: a sustained alert begins in the 24 hours before the start and both its hours end at least 2 hours before it; quiet day: a usable day more than 7 days from any reported failure of its file, with at least 12 judged hours (scripts/03-detectors.R, scripts/30-test.R). Supported: both detectors better. Rejected: both worse. Cannot tell: otherwise. Inputs without the state: each signal's mean and standard deviation over the hour. Rehearsal: both better (A); the isolation forest equal, the autoencoder worse (B).",
+      "status": "tested"
+    },
+    {
+      "id": "H7",
+      "statement": "The detectors with the state detect both 2022 oil leaks, a failure 2020 never showed.",
+      "prediction_if_true": "All 4 detections (2 detectors x 2 oil leaks).",
+      "prediction_if_false": "None.",
+      "decision_rule": "Number: oil leaks detected by the isolation forest and the autoencoder with the state, of 4. Fit: every detector on all 2020 fit hours (usable, more than 7 days from a reported failure or its maintenance, not on a day with 40% or more of its time under load), its line the 99th percentile of its scores on the last fifth of the fit hours in time order. Judged: each 2022 file on its own reported failures (the files are two units' records), 2022's 1 Hz record thinned to the first reading of every 10-second step; counts pooled over the two files: detections and warnings summed, false-alert share = quiet days with a sustained alert beginning, summed, over quiet days, summed. Hour: a clock hour, usable with at least 30 minutes of record; sustained alert: two usable hours in a row both alerting; detected: a sustained alert touches the reported window; warned 2 h ahead: a sustained alert begins in the 24 hours before the start and both its hours end at least 2 hours before it; quiet day: a usable day more than 7 days from any reported failure of its file, with at least 12 judged hours (scripts/03-detectors.R, scripts/30-test.R). Supported: 4. Rejected: 0. Cannot tell: 1 to 3. The rule's detections of the oil leaks are reported beside it. Rehearsal: none; 2020 has no oil leak.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/30-test.R",
+      "output": "out/test-summary.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/30-test.R",
+      "output": "out/test-summary.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/30-test.R",
+      "output": "out/test-summary.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/30-test.R",
+      "output": "out/test-summary.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/30-test.R",
+      "output": "out/test-by-failure.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/30-test.R",
+      "output": "out/test-summary.csv"
+    },
+    {
+      "id": "T7",
+      "hypothesis": "H7",
+      "script": "scripts/30-test.R",
+      "output": "out/test-by-failure.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "rejected",
+      "deciding_number": 5,
+      "deciding_text": "iforest state: detected 5 of 5 failures; false alerts on 110 of 168 quiet days (0.655)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "rejected",
+      "deciding_number": 5,
+      "deciding_text": "autoencoder state: detected 5 of 5 failures; false alerts on 112 of 168 quiet days (0.667)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "rejected",
+      "deciding_number": 3.294,
+      "deciding_text": "iforest state against the rule: false-alert share 0.655 against 0.199 (ratio 3.294); detected 5 against 3",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "rejected",
+      "deciding_number": 3.354,
+      "deciding_text": "autoencoder state against the rule: false-alert share 0.667 against 0.199 (ratio 3.354); detected 5 against 3",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "supported",
+      "deciding_number": 3,
+      "deciding_text": "most failures warned 2 h ahead by any detector: 3 of 5 (autoencoder blind)",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "cannot_tell",
+      "deciding_number": 0,
+      "deciding_text": "with the state against without: isolation forest mixed or equal, autoencoder worse",
+      "test": "T6"
+    },
+    {
+      "hypothesis": "H7",
+      "verdict": "supported",
+      "deciding_number": 4,
+      "deciding_text": "oil leaks detected by the two detectors with the state: 4 of 4 (isolation forest 2, autoencoder 2; rule 1 of 2)",
+      "test": "T7"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "Fitted on 2020, the learned detectors alerted on every quiet day of one 2022 unit's file, whose four channels read flat or zero, and on almost none of the other's. Pooled, the isolation forest and the autoencoder with the state detected 5 of 5 failures with false alerts on 110 and 112 of 168 quiet days, over three times the rule's 0.199 (H1 to H4 rejected). Found in review: all of those false-alert days are in the January-to-June file (110 of 110), where the pressure, oil-level and flow-pulse switches read zero and the reservoir pressure is flat (correlation -0.078 with the tank pressure, against 1 elsewhere); in the April-to-July file the detectors with the state alerted on 0 and 2 of 58 quiet days and detected both failures, while the rule alerted on 22 of 55.",
+      "tests": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "evidence": [
+        "out/test-summary.csv",
+        "out/after-review-by-file.csv",
+        "out/after-review-channels.csv",
+        "figures/c-moved-inputs.png"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "The warnings and the oil-leak catches are empty in one file and unproven in the other. H5 (3 of 5 warned 2 h ahead, all four detectors alike) and H7 (both oil leaks caught, 4 of 4; the rule 1 of 2) are supported as the rules read. In the January-to-June file they come from alerting in every hour; in the April-to-July file the detectors with the state alerted in 0.103 of the 24 hours before the two failures and in 0 to 0.012 of quiet hours, too late for the 2 h definition, on two failures (found in review).",
+      "tests": [
+        "T5",
+        "T7"
+      ],
+      "evidence": [
+        "out/test-by-failure.csv",
+        "out/after-review-alerting-around.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "Giving the detectors the compressor's state, read phase by phase, made no clear difference in 2022 (H6 cannot tell): the isolation forest did about the same with or without it, the autoencoder worse.",
+      "tests": [
+        "T6"
+      ],
+      "evidence": [
+        "out/test-summary.csv"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "Described after the tests, not a tested verdict: refitted on each 2022 file's own first weeks (878 and 491 hours), no detector alerted on any of 102 quiet days; the isolation forest with the state detected 3 of 5 failures, as many as the rule, which alerted on 16 of those quiet days (0.157). The cuts were chosen with the failure list known, and each refit matched its own file's channels. Fitted on 2020 without the four flat or zero channels, the autoencoder with the state detected 4 of 5 at 0.06 (found in review).",
+      "tests": [
+        "T1"
+      ],
+      "evidence": [
+        "out/after-refit-recent.csv",
+        "out/after-review-without-four.csv",
+        "figures/d-settings.png"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "Fit a learned detector on the unit's own recent normal operation, and refit after maintenance or any change to its sensors; do not carry a fit across units or years."
+    },
+    {
+      "id": "A2",
+      "finding": "F1",
+      "action": "Before using a detector on new data, compare every input with its fit data: four channels reading flat or zero made every hour of one unit's file alarm."
+    },
+    {
+      "id": "A3",
+      "finding": "F2",
+      "action": "Treat these detectors as detectors of a failure under way, not as warnings: nothing warned reliably before a failure in 2020 or 2022."
+    },
+    {
+      "id": "A4",
+      "finding": "F4",
+      "action": "Keep the rule beside a detector: it watches one meaningful quantity, adapts to the last week, and missed only the shortest air leak and one oil leak."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Why four channels (the pressure, oil-level and flow-pulse switches, and the reservoir pressure) read flat or zero in the January-to-June 2022 file.",
+      "why_data_cannot_answer": "No note of a sensor change in the files or the documentation."
+    },
+    {
+      "item": "A detector refitted on recent normal hours beats the rule on false alerts at as many detections: tested blind on a later period.",
+      "why_data_cannot_answer": "Found after the test; 2022's files end in July 2022."
+    },
+    {
+      "item": "Whether the oil leaks show early in the oil temperature.",
+      "why_data_cannot_answer": "Two oil leaks."
+    },
+    {
+      "item": "Which train the April-to-July 2022 file comes from.",
+      "why_data_cannot_answer": "The Zenodo record does not say."
+    },
+    {
+      "item": "Which 2022 file, if either, is the 2020 unit.",
+      "why_data_cannot_answer": "The data paper's January-to-June file has 10,979,547 rows, this one 10,773,588; no unit identifier in the files."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+state,stretches,readings,share_of_readings,median_seconds,median_readings,longest_hours
+off,10401,829000,0.5465,694,71,28.46
+running offloaded,18841,457356,0.3015,396,41,20.5
+under load,12500,230592,0.152,119,13,62.05

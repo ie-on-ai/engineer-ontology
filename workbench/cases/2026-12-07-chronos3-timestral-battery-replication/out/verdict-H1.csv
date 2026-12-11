@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H1,supported,0.169,"MATR share_in_time: chronos3-tiny 0.938 (61/65) vs chronos2 0.769 (50/65), delta +0.169 (supported >= 0.00, rejected <= -0.10)"

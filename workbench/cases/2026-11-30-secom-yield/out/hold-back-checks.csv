@@ -1,0 +1,5 @@
+check,count
+entities,1567
+rows out of time order (time steps back along the rows),0
+rows sharing a time stamp with another,65
+held entities whose time is before the last known one,0

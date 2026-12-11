@@ -1,0 +1,4 @@
+file,side,rows,first,last,days_with_rows,median_step_s,share_step_1s,share_step_10s,backward_steps
+metropt-3 (2020),known,1516948,2020-02-01T00:00:00Z,2020-09-01T03:59:50Z,212,10,0,0.882,0
+metropt-2022-jan-jun,held,10773588,2022-01-01T06:00:00Z,2022-06-02T15:49:53Z,153,1,1,0,0
+metropt-2022-apr-jul,held,7116940,2022-04-28T12:33:29Z,2022-07-28T12:24:34Z,92,1,0.991,0,0

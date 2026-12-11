@@ -1,0 +1,18 @@
+{
+  "methods": [
+    "own-baseline"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "goes_wrong": [
+    "leak",
+    "wear"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hypotheses": {
+    "H1": "shows"
+  }
+}

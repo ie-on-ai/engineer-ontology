@@ -1,0 +1,31 @@
+{
+  "short": "Made-up pump-a",
+  "data": "made-up data",
+  "questions": [
+    2
+  ],
+  "machine": "pump",
+  "part": "a part",
+  "goes_wrong": [
+    "leak"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "own-baseline",
+    "threshold"
+  ],
+  "method_notes": {},
+  "hypotheses": {},
+  "review": [
+    "The baseline week held a repair.",
+    "The threshold was set on the months it judged."
+  ],
+  "rules_added": [
+    "baseline-clean-week"
+  ]
+}

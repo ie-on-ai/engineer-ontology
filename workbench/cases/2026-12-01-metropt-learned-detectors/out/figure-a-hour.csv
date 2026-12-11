@@ -1,0 +1,2 @@
+hour,recorded_s,share_off,share_unloaded,share_load,load_starts,tp3_rise_rate,tp3_fall_rate,TP2_steady,TP3_steady,H1_steady,DV_pressure_steady,Reservoirs_steady,Oil_temperature_steady,Motor_current_steady,current_at_start,tp3_at_start,runon_s,tp3_peak,Oil_temperature_rest,COMP_on,DV_eletric_on,Towers_on,MPG_on,LPS_on,Pressure_switch_on,Oil_level_on,Caudal_impulses_on
+439300,3608,0.7112,0.2284,0.06042,2,0.0206,-0.0008556,9.529,9.18,-0.01494,-0.01871,9.18,54,5.993,5.32,8.042,412,10.05,56.72,0.9396,0.06042,0.9726,0.9396,0,1,1,1

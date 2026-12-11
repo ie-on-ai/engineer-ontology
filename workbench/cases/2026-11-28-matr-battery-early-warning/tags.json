@@ -1,0 +1,51 @@
+{
+  "short": "MATR and HUST battery cells",
+  "data": "135 lab cells cycled to 80% capacity, three batches; then 77 cells from another lab",
+  "questions": [
+    5
+  ],
+  "machine": "battery-cell",
+  "part": "LFP cells in a cycler",
+  "goes_wrong": [
+    "fade"
+  ],
+  "faults_from": [
+    "grown-in-test"
+  ],
+  "hold_back": [
+    "by-unit",
+    "another-source"
+  ],
+  "methods": [
+    "path-forecast"
+  ],
+  "method_notes": {},
+  "hypotheses": {
+    "H1": "warns",
+    "H2": "beats",
+    "H3": "quiet",
+    "H4": "carries",
+    "H5": "carries",
+    "H6": "carries",
+    "H7": "carries",
+    "H8": "beats"
+  },
+  "review": [
+    "H1 is pooled over batches: the line was in time on every cell of two batches but on 17 of 22 (0.77) in 2017-06-30, which alone would be \"cannot tell\"",
+    "\"Early\" is a cliff at the horizon: a warning 103 cycles out counts as early, one at 100 as in time",
+    "The models see up to 1,024 cycles; the line sees 100: \"more notice than a line\" mixes the method with the length of history",
+    "H5 could hardly be supported on HUST: the line already warned a median 84 cycles ahead, so the window left room for +20 on only a fifth of the cells",
+    "TiRex-2's dependence on life is partly a dependence on protocol group; eight of its 21 early warnings were within one step of the horizon"
+  ],
+  "rules_added": [
+    "python-pinned-in-the-case",
+    "a-stop-is-not-a-failure",
+    "a-pooled-number-hides-a-member",
+    "plain-rival-with-the-same-shape"
+  ],
+  "rules_extended": [
+    "can-it-refute",
+    "fix-the-decision-rule",
+    "false-alarms-per-machine"
+  ]
+}

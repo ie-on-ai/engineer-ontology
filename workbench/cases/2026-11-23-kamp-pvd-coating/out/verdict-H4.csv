@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,cannot_tell,0.5,"The rule reads two ways and they disagree: 1 of 2 segments with 4+ runs (would be supported), 1 of 3 segments in all (would not). Undecided. largest level: plateau 150 with 33 runs, 2 jumps, 2 judged segments, 50% of them with rho <= -0.5. Levels with 8+ runs: 150 (33 runs, 2 jumps); 120 (31 runs, 1 jumps); 140 (15 runs, 0 jumps). The file has no product identity, so this speaks of a pattern and names no cause"

@@ -1,0 +1,27 @@
+{
+  "short": "Made-up pump-b",
+  "data": "made-up data",
+  "questions": [
+    2
+  ],
+  "machine": "pump",
+  "part": "a part",
+  "goes_wrong": [
+    "leak"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "own-baseline"
+  ],
+  "method_notes": {},
+  "hypotheses": {},
+  "review": [
+    "The leak count missed the weekend shifts."
+  ],
+  "rules_added": []
+}

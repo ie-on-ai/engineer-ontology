@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,rejected,1,"the hourly watch gives a sustained alert in the 24 hours before 1 of 4 failures; a sustained alert begins on 35 of 132 quiet days (26.5%). failure 1: not warned, earliest sustained alert begins 0.0 h relative to the reported start; failure 2: not warned, earliest sustained alert begins -0.5 h relative to the reported start; failure 3: not warned, earliest sustained alert begins -1.0 h relative to the reported start; failure 4: warned, earliest sustained alert begins -14.5 h relative to the reported start"

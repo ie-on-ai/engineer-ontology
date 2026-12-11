@@ -1,0 +1,159 @@
+#+title: A metro train's compressor (MetroPT, Porto): do learned anomaly detectors, fitted on 2020, catch the 2022 failures with fewer false alerts than a rule?
+#+date: 2026-12-01
+
+# Every number in this document comes from a file under out/. Write the file first.
+# The structured twin of this document is case.json; keep the two in step.
+
+* 1. Context
+** The equipment and the question
+The air production unit of an operating metro train in Porto: an electric motor drives a screw compressor that fills the train's air tanks (brakes, suspension, doors). The MetroPT project logged its signals (pressures, oil temperature, motor current, switch states) once a second from March 2020; the data paper says the logging was continuous to July 2022, on one train's unit. Two periods are public:
+- *2020, February to September* (MetroPT-3, UCI; record =metropt-3=): every tenth reading, with the operator's reports of four air leaks. All of it was read in the case =2026-11-23-metropt3-compressor=: the leaks show while they happen (more time under load), but neither a daily nor an hourly watch on the share of time under load warned before them, and the hourly watch alerted on 26.5% of quiet days.
+- *2022, January to July* (MetroPT and MetroPT2, Zenodo, CC BY 4.0; records =metropt-2022-jan-jun=, =metropt-2022-apr-jul=): two files at 1 Hz, overlapping from 28 April to 30 June, with five reported failures between them: three air leaks and two oil leaks (data paper, Table 2; Zenodo record). Never read by any case.
+
+Question 5, how do we keep it running as usual, asked by the author: can a learned anomaly detector be applied, and does it do better than the rule-based watch? Methods new here: two learned anomaly detectors, an isolation forest and an autoencoder, each fitted on normal hours of 2020 only and given the compressor's state or not. Plain rival: the 2020 case's hourly watch on the share of time under load, judged the same way.
+
+** Hold-back (2026-12-01, before the first look)
+All of 2022 is held back, both files; read only from their header lines and time stamps, and one quiet day's values (=scripts/01-hold-back.R=; =out/hold-back.csv=, =out/hold-back-columns.csv=, =out/hold-back-overlap.csv=):
+| File | Side | Rows | From | To |
+|---|---|---|---|---|
+| metropt-3 (2020) | known | 1,516,948 | 2020-02-01 00:00:00 | 2020-09-01 03:59:50 |
+| metropt-2022-jan-jun | held back | 10,773,588 | 2022-01-01 06:00:00 | 2022-06-02 15:49:53 |
+| metropt-2022-apr-jul | held back | 7,116,940 | 2022-04-28 12:33:29 | 2022-07-28 12:24:34 |
+- The detectors are fitted on 2020 and used on the same kind of unit two years later, so all of 2022 is held back (rules validate-forward-in-time, say-what-a-held-back-set-is). A verdict speaks to this train's unit and one more, in the first half of 2022, judged by detectors two years old.
+- Both 2022 files hold the 2020 file's 15 signals; the flowmeter and GPS are not used.
+- Are the two 2022 files one unit's record (rule held-back-may-be-in-the-known)? On one quiet day, 2022-05-10, 20 days from the nearest reported failure in either list, where both cover the same seconds: tank pressure identical in 0.001 of them, correlating at most 0.142 over clock shifts of up to 3 hours, the load state agreeing in 0.793 of seconds against 0.782 by chance. Two units' records: each file is judged on its own reported failures.
+- Seen before the rules: the 2022 failure lists, printed in the data paper and the Zenodo record. The 2020 census and rehearsal ran before the hold-back was committed, while the 2022 files were still downloading; the hold-back is by whole files and the reader refuses them until the test (=mp_load_held= in =scripts/00-load.R=).
+
+** Background: how it works, in school physics and chemistry
+General knowledge, not shown by this data.
+
+- *The compressor.* An electric motor turns two meshing screws that trap air and squeeze it into the tanks, up to about 10 bar. When the tanks are full the compressor runs on without load for a while, then stops; the brakes, suspension and doors use air, the pressure falls, and at a lower pressure the compressor starts again. So its day is a rhythm of short loads and long rests.
+- *Oil in a screw compressor.* Oil is sprayed between the screws to seal the gaps, carry away the heat of compression and lubricate the bearings. Without enough oil the air is compressed less well and hotter, and the screws wear.
+- *An air leak* lets air escape from the tanks or pipes: the pressure falls faster, the compressor starts sooner and runs longer, and in a large leak it runs under load without stopping.
+- *An oil leak* lowers the oil: the oil and compression run hotter and the tanks fill more slowly, until the compressor is damaged.
+- *A learned detector* (method, not physics) is shown many normal hours and learns what combinations of readings go together; an hour unlike them gets a high score.
+
+What this leads one to expect. (E1) Air leaks show while they happen, as more time under load and shorter rests; they may give no sign before. (E2) Oil leaks show in the oil temperature and in slower filling, which a watch on the time under load may not see but a detector that reads every signal could. (E3) What is normal moves with the seasons (warmer air, hotter oil) and over two years of wear and maintenance, so a detector fitted long before may call ordinary hours unusual. (E4) Read inside the compressor's state (under load, at rest), a leak's long load stands apart from ordinary running; a detector given the state should see it more clearly than one given hour averages.
+
+** Terms
+- *State* of a reading, from the motor current (the 2020 case): off under 1 A, running without load from 1 to 5 A, under load at 5 A or more.
+- *Phases*, each signal read in its context (the four steps): activation (the switch into load), ramp-up (the first reading under load), steady under load, ramp-down (the run-on without load after a load), steady at rest (off, after its first reading).
+- *Hour*: a clock hour; *usable* with at least 30 minutes of record. *Sustained alert*: two usable hours in a row both alerting, dated at its first hour (the 2020 case's H4).
+- *Detected*: a sustained alert touches the reported window. *Warned*: a sustained alert begins in the 24 hours before the reported start, both hours ending before it; *warned 2 h ahead*: both hours end at least 2 hours before it (the operator's stated need, data paper).
+- *Quiet day*: a usable day more than 7 days from any reported window or maintenance date, with at least 12 judged hours. *False-alert share*: quiet days on which a sustained alert begins, over quiet days.
+- *High day*: a day with 40% or more of its recorded time under load (the 2020 case's line); left out of every fit, reported or not.
+- *Line*: a detector's alert threshold, the 99th percentile of its scores on the last fifth of its fit hours (time order).
+- No limit from a specification or the operator applies to any signal.
+** How the data was collected
+An embedded device on the train logged the unit's signals at 1 Hz and sent them to a server every five minutes (data paper). The 2020 file holds every tenth reading (the 2020 case's census); the 2022 files hold every reading, and are thinned to the 2020 file's grain (the first reading of every 10-second step) before any input is computed.
+** What the file really holds (census)
+| What | Count | File |
+|---|---|---|
+| 2020 hours, usable | 4,416 hours from 2020-02-01 to 2020-09-01, 4,215 usable | =out/census-2020-hours.csv= |
+| 2020 fit hours | 2,992 usable hours: 1,064 left out as near a reported failure, 159 on high days | =out/census-2020-fit-hours.csv= |
+| High days in 2020 | 14, of which 9 are not in a reported window | =out/census-2020-high-days.csv= |
+| The inputs, usable 2020 hours | under load a median 10.5% of the hour; tank pressure rising 0.0170 bar/s under load and falling 0.0015 bar/s at rest; 5.58 A at the start of load; a run-on of 411 s (interquartile range 9.5 s) | =out/census-inputs.csv= |
+| Reported failures | 2020: four air leaks; 2022: three air leaks and two oil leaks | =out/census-events.csv= |
+The 2022 files' shape is in the hold-back files.
+** Reach: what the file misses
+- What the train was doing: no passenger load, route or ambient temperature (the 2022 files' GPS is not used).
+- Maintenance in 2022: the reports give the failures only, not the repairs after them.
+- Failures before or after a file's span, and any failure nobody reported (the 2020 case found eight days like the reported leaks with no report).
+** Event census
+- Reported failures: 2020, four air leaks (the 2020 case's =events.csv=, copied as =events-2020.csv=); 2022, three air leaks and two oil leaks (=events-2022.csv=, from the data paper's Table 2 and the Zenodo record).
+- Maintenance: dates for three of the four 2020 leaks; none for 2022.
+- Unreported high days: 9 in 2020 (=out/census-2020-high-days.csv=); left out of the fit, kept in the judging as quiet days, as in the 2020 case.
+** Inferred meanings (not documented)
+- The state from the motor current, and the first reading under load as the motor spinning up: carried over from the 2020 case, where they were checked against the intake and outlet-valve signals.
+- The run-on without load after each load lasts a nearly fixed time (411 s, interquartile range 9.5 s): read as a timer in the unit's control, not documented.
+** Unit of analysis (run, cycle, lot)
+A usable clock hour, scored by each detector from its inputs; alerts are then judged as the 2020 case's hourly watch was (=figures/a-unit.png=). An hour, not a load cycle, so that the detectors and the rule are judged on the same grain; not a day, which the 2020 case showed dilutes a short leak.
+** Checks of that definition
+- The tank pressure's rise rate under load (0.0170 bar/s) and its end-of-load value (10.11 bar) match the 2020 case's four steps, read there per load stretch; they could have differed if the phases were cut wrongly.
+- In split A of the rehearsal, each detector with the state scores the hours inside the four reported leaks above its line (=figures/b-rehearsal.png=).
+
+* 2. Hypotheses, tests and verdicts
+Judged on 2022: the five reported failures (three air leaks, two oil leaks), each file on its own list, and quiet days. Every detector is fitted on 2020, its line at the 99th percentile; the rule runs on each 2022 file. Full rules in =case.json= and =checkpoint.md=; agreed by the author on 2026-12-01 and committed, with the hold-back, before any 2022 value beyond the quiet day was read.
+
+| # | Statement | Deciding number | Supported | Rejected | Rehearsal A / B |
+|---|---|---|---|---|---|
+| H1 | The isolation forest with the state detects the 2022 failures with few false alerts | detected of 5; false-alert share | ≥ 4 and ≤ 0.10 | ≤ 2 or > 0.25 | 4 of 4, 0.039 / 3 of 3, 0.018 |
+| H2 | The autoencoder with the state does the same | as H1 | as H1 | as H1 | 4 of 4, 0.026 / 2 of 3, 0.109 |
+| H3 | The isolation forest with the state beats the rule | false-alert share ÷ the rule's; detections against the rule's | ≤ 0.5 and as many | ≥ 1 or 2 fewer | 0.167 / 0.108 |
+| H4 | The autoencoder with the state beats the rule | as H3 | as H3 | as H3 | 0.112 / 0.653 |
+| H5 | A learned detector warns at least 2 h ahead | most failures warned 2 h ahead by any detector | ≥ 2 | 0 | 1 / 0 |
+| H6 | With the state, each detector is better than without | per detector, detections and false-alert days | both better | both worse | both better / one equal, one worse |
+| H7 | The detectors with the state detect both oil leaks | oil leaks detected, of 4 | 4 | 0 | no oil leak in 2020 |
+
+Rehearsal: =scripts/20-rehearsal.R=, =scripts/22-rehearsal-rules.R=; =out/rehearsal-summary.csv=, =out/rehearsal-by-failure.csv=, =out/rehearsal-rules.csv=; =figures/b-rehearsal.png=.
+
+** Verdicts (=scripts/30-test.R=; evidence =out/test-summary.csv=, =out/test-by-failure.csv=)
+2022 as judged (=out/test-hours.csv=): the January-to-June file 3,143 hours (2,995 usable), the April-to-July file 2,030 (1,955 usable); 168 quiet days for the detectors, 161 for the rule, whose 72-hour start leaves some days with fewer than 12 judged hours.
+
+| # | Verdict | Deciding number |
+|---|---|---|
+| H1 | rejected | isolation forest with the state: detected 5 of 5 failures; false alerts on 110 of 168 quiet days (0.655) |
+| H2 | rejected | autoencoder with the state: detected 5 of 5; false alerts on 112 of 168 quiet days (0.667) |
+| H3 | rejected | isolation forest with the state against the rule: false-alert share 0.655 against 0.199 (ratio 3.294); detected 5 against 3 |
+| H4 | rejected | autoencoder with the state against the rule: 0.667 against 0.199 (ratio 3.354); detected 5 against 3 |
+| H5 | supported | most failures warned 2 h ahead by any detector: 3 of 5 (the autoencoder without the state) |
+| H6 | cannot tell | with the state against without: the isolation forest mixed or equal, the autoencoder worse |
+| H7 | supported | oil leaks detected by the two detectors with the state: 4 of 4; the rule 1 of 2 |
+
+Against expectation for H1 and H3, which I expected supported. Found in review: the pooled numbers average two very different files. In the January-to-June file every detector alerted on all 110 quiet days, and on every hour before and inside each failure, so its detections, H5's warnings and H7's oil-leak catch there are empty. In the April-to-July file the detectors with the state alerted on 0 and 2 of 58 quiet days and detected both failures, against the rule's 22 of 55 (=out/after-review-by-file.csv=). What broke the pooled verdicts is four channels that read flat or zero in the January-to-June file, not two years of drift (E3): the April-to-July file looks like 2020 on those channels (below). H5's "the autoencoder without the state" is the first of a tie: all four detectors warned of 3 of 5.
+
+** Described after the tests (=scripts/31-after.R=, =scripts/32-after-figure.R=)
+- *Where the false alerts come from* (=out/after-alerting-by-month.csv=). Fitted on 2020, the detectors with the state alerted in every usable hour of the January-to-June file, every month (share 1); in the April-to-July file in 0 to 0.125 of hours a month. The rule alerted in 0.02 to 0.212 of judged hours a month across both files.
+- *Two inputs that read differently in the January-to-June file* (=out/after-drift-inputs.csv=, =figures/c-moved-inputs.png=): the reservoir pressure, steady under load, at a median of 1.538 bar there against 9.272 bar in 2020 and 9.205 in the April-to-July file; the pressure switch off (median share on 0) against on (1). Corrected in review: four channels, not two, read flat or zero there (below), and the reservoir pressure is a flat channel, not a rescaled one.
+- *Without those two inputs* (=out/after-without-two-inputs.csv=), the 2020 fit's isolation forest without the state detected 4 of 5 with false alerts on 17 of 168 quiet days (0.101), the isolation forest with the state 4 of 5 at 0.268; the autoencoder with the state still alerted on every quiet day of the January-to-June file. (I first put that down to the steady motor current; untested, and wrong: two more switches read zero there; below.)
+- *Refitted on recent normal hours* (=out/after-refit-recent.csv=, =out/after-refit-recent-by-failure.csv=). Fitted on each 2022 file's own first weeks (878 and 491 hours; cut two weeks before each file's first failure, chosen with the failure list known) and judged on the rest of the file: no detector alerted on any of 102 quiet days. Each refit sits inside one file's own channel state, so it cannot separate recent fitting from matching channels. The isolation forest with the state detected 3 of 5, as many as the rule, which alerted on 16 of those 102 quiet days (0.157); the autoencoder with the state 2 of 5; neither warned 2 h ahead.
+- *The rule* missed the January-to-June file's second air leak (30 minutes long) and its oil leak, and warned of none (=out/test-by-failure.csv=).
+
+** Found in review (=scripts/33-review.R=)
+An independent review reran the case and recomputed every verdict number with its own judging code: all seven reproduce, the judging code does what the checkpoint says, nothing from 2022 reaches a 2020 fit, thinning 2022 to 10 s at other offsets moves no detector's verdict number, and the two 2022 files are two units' records by a second check. It changed the reading:
+
+| Per file (the test's fit) | January to June: detected, false-alert days | April to July: detected, false-alert days |
+|---|---|---|
+| Isolation forest, with the state | 3 of 3, 110 of 110 | 2 of 2, 0 of 58 |
+| Autoencoder, with the state | 3 of 3, 110 of 110 | 2 of 2, 2 of 58 |
+| Isolation forest, without the state | 3 of 3, 110 of 110 | 2 of 2, 0 of 58 |
+| Autoencoder, without the state | 3 of 3, 110 of 110 | 2 of 2, 0 of 58 |
+| Rule: the hourly watch | 1 of 3, 10 of 106 | 2 of 2, 22 of 55 |
+(=out/after-review-by-file.csv=)
+
+- *Four channels read flat or zero in the January-to-June file* (=out/after-review-channels.csv=): the pressure switch, the oil-level switch and the flow-pulse switch are on 0 of the time (median share) against 1 in 2020 and in the April-to-July file; the reservoir pressure sits at a median of 1.591 bar, its hourly mean varies by 0.09 bar against 0.257 in 2020, and it correlates -0.078 with the tank pressure across hours against 1 in 2020 and 1 in the April-to-July file. A dead or disconnected channel reads so; the files do not say.
+- *Without all four* (=out/after-review-without-four.csv=), the 2020 fit's autoencoder with the state detected 4 of 5 with false alerts on 10 of 168 quiet days (0.06; 7 of 110 in the January-to-June file), the isolation forest with the state 3 of 5 at 0.125 (21 of 110 there).
+- *Alerting around the failures* (=out/after-review-alerting-around.csv=): in the January-to-June file every detector alerted in every hour of the 24 before each failure, inside it and on quiet days (shares 1). In the April-to-July file the detectors with the state alerted in 0.103 of the 24 hours before the failures, in 1 of the hours inside them, and in 0 to 0.012 of quiet hours: an alert came in the last hours before both failures, too late for the "2 h ahead" definition, on two failures.
+- *Other lines* (=out/after-review-lines.csv=): at the 99.5th percentile nothing changes. At the 99.9th the isolation forest with the state detected 2 of 5 with false alerts on 8 of 168 quiet days (0.048): H3 would be cannot tell (about a quarter of the rule's false-alert share, one detection fewer) and H7 cannot tell.
+- *Leaving out each failure* (=out/after-review-leave-one-failure.csv=) changes no verdict.
+- *Which file shares a unit with 2020* is not settled: the data paper describes one train's January-to-June file of 10,979,547 rows (data paper), and this file has 10,773,588.
+
+![Channels that read flat or zero](figures/c-moved-inputs.png)
+
+![Settings compared](figures/d-settings.png)
+
+
+* 3. Findings
+- *F1. Fitted on 2020, the learned detectors alerted on every quiet day of one 2022 unit's file, whose four channels read flat or zero, and on almost none of the other's.* Pooled, the isolation forest and the autoencoder with the state detected 5 of 5 failures with false alerts on 110 and 112 of 168 quiet days, over three times the rule's 0.199 (H1 to H4 rejected). Found in review: all of those false-alert days are in the January-to-June file (110 of 110), where the pressure, oil-level and flow-pulse switches read zero and the reservoir pressure is flat; in the April-to-July file the detectors with the state alerted on 0 and 2 of 58 quiet days and detected both failures, while the rule alerted on 22 of 55.
+- *F2. The warnings and the oil-leak catches are empty in one file and unproven in the other.* H5 (3 of 5 warned 2 h ahead, all four detectors alike) and H7 (both oil leaks caught) are supported as the rules read. In the January-to-June file they come from alerting in every hour; in the April-to-July file the detectors with the state alerted in the last hours before both failures (an air leak and an oil leak) and almost never on quiet days, but two failures cannot show it holds (found in review).
+- *F3. Giving the detectors the compressor's state, read phase by phase, made no clear difference in 2022* (H6 cannot tell): the isolation forest did about the same, the autoencoder worse.
+- *F4. Described after the tests: refitted on each unit's own recent normal hours, the detectors raised no false alert on 102 quiet days, and the isolation forest with the state caught as many failures as the rule (3 of 5), which alerted on 0.157 of those days.* Not a tested verdict: the cuts were chosen with the failure list known, and each refit matched its own file's channels.
+
+* 4. Actions and advice
+- *Fit a learned detector on the unit's own recent normal operation* (F1, F4), and refit after maintenance or any change to its sensors; do not carry a fit across units or years.
+- *Before using a detector on new data, compare every input with its fit data* (F1): four channels reading flat or zero made every hour of one unit's file alarm. A range check per input catches that before any alert is believed.
+- *Treat these detectors as detectors, not as warnings* (F2): in 2020 and 2022 alike, nothing warned reliably before a failure.
+- *Keep the rule beside them*: it watches one meaningful quantity, adapts to the last week, and missed only the shortest air leak and one oil leak.
+
+* 5. Open items
+- *Why four channels read flat or zero in the January-to-June file*: the files and the documentation say nothing of a sensor change.
+- *Which 2022 file, if either, is the 2020 unit*: the data paper's row count differs from the file's by 2%.
+- *A detector refitted on recent hours, tested blind*: the refit here is described after the tests; a test would fix its rules first and judge on a later period.
+- *The oil leaks*: whether a refitted detector or a watch on the oil temperature sees them early; two oil leaks are too few to say.
+- *Which train the April-to-July file is*: the Zenodo record does not say.
+
+* 6. About the data itself
+- The two 2022 files on Zenodo are two units' records for their overlap (28 April to 2 June), not one train's (=out/hold-back-overlap.csv=); the data paper describes one train.
+- In the January-to-June file the reservoir pressure reads a flat 1.5 bar or so, uncorrelated with the tank pressure, and the pressure, oil-level and flow-pulse switches are always off, unlike 2020 and the other file.
+- The January-to-June file ends a few hours after its listed oil leak; the April-to-July file's GPS columns are in another order.
+- 2022 is at 1 Hz; MetroPT-3 (2020) holds every tenth reading.

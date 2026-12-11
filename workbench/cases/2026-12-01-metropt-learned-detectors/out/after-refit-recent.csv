@@ -1,0 +1,16 @@
+method,file,fit_hours,failures,detected,warned_2h_ahead,quiet_days,false_alert_days,false_alert_share
+autoencoder blind,apr-jul,491,2,2,0,36,0,0
+autoencoder blind,both,1369,5,2,0,102,0,0
+autoencoder blind,jan-jun,878,3,0,0,66,0,0
+autoencoder state,apr-jul,491,2,2,0,36,0,0
+autoencoder state,both,1369,5,2,0,102,0,0
+autoencoder state,jan-jun,878,3,0,0,66,0,0
+iforest blind,apr-jul,491,2,1,0,36,0,0
+iforest blind,both,1369,5,1,0,102,0,0
+iforest blind,jan-jun,878,3,0,0,66,0,0
+iforest state,apr-jul,491,2,2,0,36,0,0
+iforest state,both,1369,5,3,0,102,0,0
+iforest state,jan-jun,878,3,1,0,66,0,0
+rule: hourly watch,apr-jul,491,2,2,0,36,8,0.222
+rule: hourly watch,both,1369,5,3,0,102,16,0.157
+rule: hourly watch,jan-jun,878,3,1,0,66,8,0.121

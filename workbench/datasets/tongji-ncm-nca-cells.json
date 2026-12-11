@@ -1,0 +1,58 @@
+{
+  "name": "tongji-ncm-nca-cells",
+  "title": "Tongji/KIT cells, 130 commercial 18650 cells (NCA, NCM, NCM+NCA) cycled to 71% of nominal capacity (Zenodo 6405084, version v2)",
+  "provider": "Zhu, Dai, Ehrenberg and others (Tongji University, Karlsruhe Institute of Technology), via Zenodo",
+  "source_page": "https://zenodo.org/records/6405084",
+  "rel_path": "files/zenodo/tongji-ncm-nca-6405084/v2/Dataset_1_NCA_battery.zip",
+  "sha256": "0d58f6f09f4ada76c2c3ab038ce98926ebdba7d18aaa31a9d7bebdccc9a834ac",
+  "bytes": 579629324,
+  "retrieved_at": "2026-11-28",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the Zenodo record. Give credit. Nothing is redistributed from this repo.",
+  "citation": "Zhu, J. et al. (2022). Zenodo, doi:10.5281/zenodo.6405084; Nature Communications 13, 2261, doi:10.1038/s41467-022-29837-w",
+  "guidebook_rel_path": null,
+  "all_files": [
+    {
+      "name": "Dataset_1_NCA_battery.zip",
+      "bytes": 579629324,
+      "sha256": "0d58f6f09f4ada76c2c3ab038ce98926ebdba7d18aaa31a9d7bebdccc9a834ac",
+      "md5_from_source": "cbd6d7eab2a296b52385e025e8d0f42a",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Dataset_2_NCM_battery.zip",
+      "bytes": 737047539,
+      "sha256": "942e1dc6cdaf900be350dd36dcb2b310cc49872775f1650e7b3306667e439d0f",
+      "md5_from_source": "a05c485df92f4af560d1d8d7f659ce1b",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Dataset_3_NCM_NCA_battery.zip",
+      "bytes": 356066478,
+      "sha256": "a82e33ada100f91ab6cf99a654bb9f0572ce48ee7edbc5dad9d0665e7eccfe3a",
+      "md5_from_source": "d11e68e410a638058906af5e2f5f60f3",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Impedance raw data and fitting data.zip",
+      "bytes": 1349129,
+      "sha256": "f0be0e3f4ef7478da13ca0c978aa1716c00f36e19e9cf29e077a3414053eee00",
+      "md5_from_source": "be9a8088847edd6528ce888372b42465",
+      "md5_matches_source": true
+    }
+  ],
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-08",
+    "note": "open data under CC-BY-4.0; cards and figures cite the source"
+  },
+  "shape": [
+    "several-units",
+    "repeated-runs",
+    "run-to-failure",
+    "condition-readings",
+    "still-running",
+    "set-values"
+  ]
+}

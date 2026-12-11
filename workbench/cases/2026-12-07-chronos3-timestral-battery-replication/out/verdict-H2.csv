@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,cannot_tell,0.169,"MATR share_early: chronos3-base 0.169 (11/65) vs chronos2 0.231 (15/65) (supported <= 0.10, rejected >= 0.20)"

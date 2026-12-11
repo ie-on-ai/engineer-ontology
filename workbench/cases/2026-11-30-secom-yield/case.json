@@ -1,0 +1,195 @@
+{
+  "id": "2026-11-30-secom-yield",
+  "title": "A semiconductor line (SECOM): do its process signals tell the entities that fail line test from those that pass, later in production?",
+  "question": 4,
+  "status": "done",
+  "dataset": "uci-secom",
+  "context": {
+    "equipment": "An anonymous semiconductor manufacturing line (SECOM, McCann and Johnston 2008): 590 sensor and process signals per production entity.",
+    "process": "Production entities tested in-house as pass or fail, 1,567 from July to October 2008, 104 fails.",
+    "data_reach": {
+      "collected": "One row of signals per entity with the line test's label and time stamp; known: the first 1,044 by time, held: the last 523.",
+      "how": "The line's monitoring, donated to the UCI repository (CC BY 4.0).",
+      "misses": "What each signal measures and at which step; why an entity failed; any tool, lot or maintenance record."
+    },
+    "limits": [
+      {
+        "signal": "PCA monitor, per-signal limit",
+        "kind": "baseline",
+        "note": "1% limits from the known passing entities (T2 from the F distribution; Q and the per-signal limit from ten folds)."
+      }
+    ],
+    "events": [
+      {
+        "source": "line-test fails",
+        "status": "covered: 77 among the known (out/census-fails.csv)"
+      },
+      {
+        "source": "tools, lots, maintenance",
+        "status": "not recorded"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "The fail share fell over these months; whether the signals drifted with it is not settled",
+      "basis": "weekly fail share from about a fifth to a few per cent (out/census-fails-by-week.csv); the monitor flagged 0.570 of later passes in stand-in B but 0.115 on the held, against 0.070 with no drift (out/after-review-h4-baseline.csv)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The PCA monitor tells later fails from passes (E1).",
+      "prediction_if_true": "AUC 0.62 or more on the held entities.",
+      "prediction_if_false": "0.55 or less.",
+      "decision_rule": "Number: the AUC of the PCA monitor's score (the larger of T2 and Q over their 1% limits; PCA of the known passing entities, components to 70% of the variance, Q's limit from ten folds) between the held fails and passes. Supported at 0.62 or more; rejected at 0.55 or less; otherwise cannot tell. Rehearsal 0.520 and 0.488. Every score fitted on the 1,044 known entities, judging the 523 held; kept signals vary among the known passing entities and are missing in at most half of the known; missing values filled with the passing entities' median (scripts/00-helpers.R).",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The supervised score of the published kind carries to later production (E2).",
+      "prediction_if_true": "AUC 0.62 or more on the held entities.",
+      "prediction_if_false": "0.55 or less.",
+      "decision_rule": "Number: the AUC of the supervised score (the 40 kept signals with the largest Welch t between the known fails and passes; the sum of t times the standardised value) on the held entities. Supported at 0.62 or more; rejected at 0.55 or less; otherwise cannot tell. Rehearsal 0.431 and 0.441. Every score fitted on the 1,044 known entities, judging the 523 held; kept signals vary among the known passing entities and are missing in at most half of the known; missing values filled with the passing entities' median (scripts/00-helpers.R).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "Random cross-validation overstates the supervised score (E3).",
+      "prediction_if_true": "0.642 minus H2's AUC is 0.07 or more.",
+      "prediction_if_false": "0 or less.",
+      "decision_rule": "Number: 0.642, the supervised score's random ten-fold AUC over the known (seed 20261130; 20 seeds gave 0.603 to 0.655; out/rehearsal-validation.csv), minus H2's AUC. Supported at 0.07 or more; rejected at 0 or less; otherwise cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "The line drifts: a model of the known passing entities flags many later passes (E4).",
+      "prediction_if_true": "0.20 or more of the held passing entities flagged.",
+      "prediction_if_false": "0.05 or less.",
+      "decision_rule": "Number: the share of held passing entities whose PCA monitor score exceeds 1. Supported at 0.20 or more; rejected at 0.05 or less; otherwise cannot tell. Rehearsal 0.078 and 0.570. Every score fitted on the 1,044 known entities, judging the 523 held; kept signals vary among the known passing entities and are missing in at most half of the known; missing values filled with the passing entities' median (scripts/00-helpers.R).",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-auc.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-auc.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-auc.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-summary.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "rejected",
+      "deciding_number": 0.546,
+      "deciding_text": "AUC 0.546 of the PCA monitor on 523 held entities (27 fails; redraws 0.437 to 0.656; supported at 0.62 or more, rejected at 0.55 or less)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.6,
+      "deciding_text": "AUC 0.600 of the supervised score on the held entities (redraws 0.480 to 0.711; supported at 0.62 or more, rejected at 0.55 or less)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.042,
+      "deciding_text": "0.642 (random ten-fold over the known) minus 0.600 (held) = 0.042 (supported at 0.07 or more, rejected at 0 or less)",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.115,
+      "deciding_text": "57 of 496 held passing entities flagged by the PCA monitor, 0.115 (supported at 0.20 or more, rejected at 0.05 or less)",
+      "test": "T4"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "Neither the PCA monitor of passing entities (AUC 0.546, redraws 0.437 to 0.656) nor the published kind of supervised score (0.600, 0.480 to 0.711) told the 27 later fails from 496 passes clearly; a score with no signal spans 0.391 to 0.612 here (found in review). Knowing the period, which took labels as they came, reached 0.621, the same size as the supervised score. The supervised score's 40 signals change between fit windows (11 to 16 shared).",
+      "tests": [
+        "T1",
+        "T2"
+      ],
+      "evidence": [
+        "out/test-auc.csv",
+        "out/after-review-h1.csv",
+        "out/after-review-period.csv",
+        "out/after-sup-signal-overlap.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "The published kind of number mostly measures time: random ten-fold cross-validation over the known gave 0.642 against 0.600 on the held (H3 cannot tell, 0.042); found in review, on the known the random-fold score follows test time (rank correlation -0.677), time alone gives 0.694, and within weeks the score gives 0.487.",
+      "tests": [
+        "T3"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/after-review-random-cv.csv",
+        "out/rehearsal-validation.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "The monitor flagged 57 of 496 later passes (0.115), against 0.070 with no drift (found in review); H4's lower line (0.05) was out of reach.",
+      "tests": [
+        "T4"
+      ],
+      "evidence": [
+        "out/test-summary.csv",
+        "out/after-review-h4-baseline.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F2",
+      "action": "Validate a yield model forward in time and set its number beside time alone; a random split over months reports the period."
+    },
+    {
+      "id": "A2",
+      "finding": "F1",
+      "action": "Do not build a fail alarm on these signals as they stand; neither model beat the recent fail rate, and the chosen signals change from window to window."
+    },
+    {
+      "id": "A3",
+      "finding": "F3",
+      "action": "Measure an alarm's share with no change before fixing a line on it."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Would a model refitted as production goes on, judged forward each week, beat knowing the period? New hypothesis, untested.",
+      "why_data_cannot_answer": "The rules fitted once; the held entities are spent."
+    },
+    {
+      "item": "What changed when the fail share fell?",
+      "why_data_cannot_answer": "The signals are anonymous; no tool, lot or maintenance record."
+    }
+  ]
+}

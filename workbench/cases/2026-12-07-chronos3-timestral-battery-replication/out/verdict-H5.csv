@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H5,rejected,-0.065,"Pooled 169 cells share_in_time: chronos3-base 0.781 (132/169) vs timestral 0.846 (143/169), delta -0.065 (MATR 0.738 vs 0.723; HUST 0.960 vs 0.980; Tongji 0.667 vs 0.870)"

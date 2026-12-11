@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,cannot_tell,0.042,"0.642 (random ten-fold over the known) minus 0.600 (held) = 0.042 (supported at 0.07 or more, rejected at 0 or less)"

@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H7,supported,4,"oil leaks detected by the two detectors with the state: 4 of 4 (isolation forest 2, autoencoder 2; rule 1 of 2)"

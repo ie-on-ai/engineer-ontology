@@ -1,0 +1,53 @@
+{
+  "id": "2026-01-12-press-drift",
+  "title": "Press 3: drift at 40 °C – \"slow\" strokes",
+  "question": 5,
+  "status": "done",
+  "dataset": "press-a",
+  "context": {
+    "equipment": "A made-up hydraulic press with one ram.",
+    "process": "It forms one part a stroke. A shift is about 2,000 strokes.",
+    "data_reach": "Stroke time and oil temperature for every stroke over two years, made up for the tests of the ea tool.",
+    "limits": {"stroke_time": "above 1.2 s is called slow (a spec limit)"},
+    "events": "none logged"
+  },
+  "inferred": ["The oil warms through a shift."],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Stroke time drifted upward over the two years.",
+      "prediction_if_true": "A later level above the earlier one.",
+      "prediction_if_false": "One level throughout.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The drift shows as more \"slow\" strokes.",
+      "prediction_if_true": "A larger share of slow strokes in the second year.",
+      "prediction_if_false": "The same share.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "A change-point watch gives more notice than the fixed limit.",
+      "prediction_if_true": "Days of notice before the limit is crossed.",
+      "prediction_if_false": "No notice.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {"id": "T1", "hypothesis": "H1", "script": "scripts/20-test.R", "output": "out/verdict-H1.csv"},
+    {"id": "T2", "hypothesis": "H2", "script": "scripts/20-test.R", "output": "out/verdict-H2.csv"},
+    {"id": "T3", "hypothesis": "H3", "script": "scripts/20-test.R", "output": "out/verdict-H3.csv"}
+  ],
+  "verdicts": [
+    {"hypothesis": "H1", "verdict": "supported", "deciding_number": 12, "deciding_text": "12 ms later per stroke", "test": "T1"},
+    {"hypothesis": "H2", "verdict": "rejected", "deciding_number": 0.25, "deciding_text": "a share of 0.25, \"slow\" strokes did not rise", "test": "T2"},
+    {"hypothesis": "H3", "verdict": "rejected", "deciding_number": 0, "deciding_text": "0 days of extra notice", "test": "T3"}
+  ],
+  "findings": [
+    {"id": "F1", "statement": "Stroke time rose by 12 ms over two years, at 40 °C oil.", "evidence": "out/verdict-H1.csv", "tests": ["T1"]}
+  ],
+  "actions": ["Watch the level, not the limit."],
+  "open_items": []
+}

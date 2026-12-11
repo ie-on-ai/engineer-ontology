@@ -1,0 +1,4 @@
+period,planned_time,dates,median_oee,median_availability,median_performance,median_quality,median_planned_hours
+before,12 h or less,50,0.664,0.714,0.937,0.989,7.6
+before,over 12 h,12,0.367,0.392,0.928,0.991,15.5
+after,12 h or less,43,0.666,0.711,0.949,0.981,7.8

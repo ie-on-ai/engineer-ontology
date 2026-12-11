@@ -1,0 +1,6 @@
+stretch,is_run,t_start,len_max,plateau,up_steps,cur_median,cur_drop,powered_stamps,plateau_used_by_runs,cur_median_in_range,cur_drop_in_range,stepped_up,run_like
+176,FALSE,2023-12-11 05:36:00,6,150,25,27.7,-0.899999999999999,143,TRUE,TRUE,TRUE,TRUE,TRUE
+177,FALSE,2023-12-11 08:45:00,43,150,0,24.6,-1.9,322,TRUE,TRUE,TRUE,FALSE,FALSE
+183,FALSE,2023-12-12 04:10:00,37,150,21,26,-3.4,560,TRUE,TRUE,TRUE,TRUE,TRUE
+,TRUE,runs: 5th and 95th percentile,,,,18.03,-4.27,248,,,,,
+,TRUE,runs: 5th and 95th percentile,,,,30.05,-0.229999999999999,562,,,,,

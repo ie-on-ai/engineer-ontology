@@ -1,0 +1,4 @@
+state,rows,share,dv_electric_active,comp_active,tp2_median
+off,829000,0.5465,0.002,0.992,-0.01
+running offloaded,457356,0.3015,0.034,0.977,-0.01
+under load,230592,0.152,0.981,0.003,9.05

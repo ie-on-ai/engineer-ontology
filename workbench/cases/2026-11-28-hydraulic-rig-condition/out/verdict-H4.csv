@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,supported,1.331,"accumulator at 90 bar against 130 bar: separation 1.331 in the step-2 switch (PS3), on 159 and 167 held-back settled cycles (supported <= 1.5, rejected >= 3)"

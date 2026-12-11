@@ -1,0 +1,1 @@
+{"number": 1, "title": "Mix under capacity", "status": "released", "family": "lp", "tools": ["solver-a", "solver-b"], "folder": "examples/01-mix", "follows": [], "teaches": ["dual-value"], "checks": [{"id": "c1", "step": "solve", "passed": true}, {"id": "c2", "step": "check", "passed": true}]}

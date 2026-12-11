@@ -1,0 +1,5 @@
+failure,start,end,type,severity,report_as_written,maintenance_as_read,note
+1,2020-04-18 00:00,2020-04-18 23:59,Air leak,High stress,,,no maintenance note
+2,2020-05-29 23:30,2020-05-30 06:00,Air leak,High stress,Maintenance on 30Apr at 12:00,2020-05-30 12:00,"numbered #1 again in the source; '30Apr' cannot be right for a failure on 29-30 May, read as 30 May (inferred)"
+3,2020-06-05 10:00,2020-06-07 14:30,Air leak,High stress,Maintenance on 8Jun at 16:00,2020-06-08 16:00,
+4,2020-07-15 14:30,2020-07-15 19:00,Air leak,High stress,Maintenance on 16Jul at 00:00,2020-07-16 00:00,

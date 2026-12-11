@@ -1,0 +1,17 @@
+{
+  "id": "2026-02-07-press-blank",
+  "title": "Made-up case press-blank",
+  "question": 2,
+  "status": "done",
+  "dataset": "blank",
+  "context": {
+    "equipment": "A made-up press."
+  },
+  "inferred": [],
+  "hypotheses": [],
+  "tests": [],
+  "verdicts": [],
+  "findings": [],
+  "actions": [],
+  "open_items": []
+}

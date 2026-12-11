@@ -1,0 +1,26 @@
+{
+  "name": "uci-hydraulic-systems",
+  "title": "Condition monitoring of hydraulic systems (a hydraulic test rig, 2,205 load cycles of 60 s)",
+  "provider": "ZeMA gGmbH (Helwig, Pignanelli, Schütze), via the UCI Machine Learning Repository",
+  "source_page": "https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems",
+  "rel_path": "files/uci/hydraulic-systems-447/2018/condition+monitoring+of+hydraulic+systems.zip",
+  "sha256": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+  "bytes": 76601704,
+  "retrieved_at": "2026-11-28",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the UCI page (a copy is in docs/ beside the data).",
+  "citation": "Helwig, N., Pignanelli, E., & Schütze, A. (2015). Condition monitoring of hydraulic systems [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CW21",
+  "guidebook_rel_path": null,
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-09",
+    "note": "CC BY 4.0, read on the source page 2026-12-09"
+  },
+  "shape": [
+    "one-unit",
+    "repeated-runs",
+    "set-states",
+    "state-in-signal"
+  ]
+}

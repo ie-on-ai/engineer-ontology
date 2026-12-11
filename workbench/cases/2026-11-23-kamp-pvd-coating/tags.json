@@ -1,0 +1,48 @@
+{
+  "short": "KAMP PVD coating",
+  "data": "one Korean coil-coating line, 5 months",
+  "questions": [
+    2
+  ],
+  "machine": "pvd-coater",
+  "part": "ion source of a coil coating line",
+  "goes_wrong": [
+    "drift"
+  ],
+  "faults_from": [
+    "none"
+  ],
+  "hold_back": [
+    "none"
+  ],
+  "methods": [
+    "repeated-event"
+  ],
+  "method_notes": {},
+  "hypotheses": {
+    "H1": "relates",
+    "H2": "record",
+    "H3": "changed",
+    "H4": "shows",
+    "H5": "record",
+    "H6": "record",
+    "H7": "relates",
+    "H8": "record"
+  },
+  "review": [
+    "H3's deciding number: the 7-day line applied to unrounded days; rounding first moved the number from 0.529 to 0.563 (Plan 2 review)",
+    "H4's rule was ambiguous: both readings are computed and the verdict is cannot tell where they disagree (Plan 2 review)",
+    "Verdicts with an unknown value are refused by the assembler; it could have written \"maybe\" into the case (Plan 2 review)",
+    "Text or missing time was read as \"in order\"; time must be a real timestamp with no missing value (Plan 1 review)",
+    "The screen could report \"clean\" without searching; it now searches ignored files and treats a failed search as an error (Plan 1 review)"
+  ],
+  "rules_added": [
+    "one-series-check",
+    "change-driven-rows",
+    "position-not-time",
+    "fix-the-decision-rule"
+  ],
+  "rules_extended": [
+    "charts-in-hanji"
+  ]
+}

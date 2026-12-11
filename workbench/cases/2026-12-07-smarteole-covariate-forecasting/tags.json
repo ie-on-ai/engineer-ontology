@@ -1,0 +1,40 @@
+{
+  "short": "SMARTEOLE 1-min SCADA covariates (Chronos-3 vs Timestral)",
+  "data": "Seven 2.05 MW wind turbines, 1-minute SCADA over 97 days; blind temporal split (269 known, 233 held origins)",
+  "questions": [
+    2
+  ],
+  "machine": "wind-turbine",
+  "part": "active power vs 5 companion SCADA signals",
+  "goes_wrong": [
+    "other"
+  ],
+  "faults_from": [
+    "natural"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "path-forecast"
+  ],
+  "method_notes": {
+    "path-forecast": "Blind covariate mapping on SMARTEOLE 1-min SCADA: Apache-2.0 Chronos-3 base (22.29 kW MAE, cov80 0.828) beat cubic Ridge (+48.1% on 228 clean origins; +62.1% median) and Modified-MIT Timestral-209M (+6.5%, 6/7 turbines, though 2.3x slower); longer context c2048 lost to c512 on Chronos-3 small (-11.1%); native aggregation='max' cut 60-min peak MAE by 14.8% (median 4.5%) at half compute."
+  },
+  "hypotheses": {
+    "H1": "beats",
+    "H2": "beats",
+    "H3": "beats",
+    "H4": "quiet",
+    "H5": "beats"
+  },
+  "review": [
+    "H1's +99.9% mean gain is an unclipped cubic extrapolation artifact from 5/233 origins; substantive gain is +48.1% on 228 clean origins (21.09 vs 40.66 kW) and +62.1% on median MAE (8.95 vs 23.64 kW); a global known-half spline/tree rival was not tested",
+    "generator_speed and blade_1_pitch_angle are contemporaneous internal turbine states, so this tests digital-twin/residual mapping rather than NWP-driven advance forecasting",
+    "The held-back half has 5,451 missing timestamps (~7.7%), so row-index slicing stitches across gaps",
+    "H2's -11.1% rejection on chronos3-small is confounded with covariate z-score window length and concentrated in SMV6/SMV7 (including 2020-04-21); do not generalize to chronos3-base or timestral",
+    "H3's +6.5% pooled gain is across ~38 clustered weather days, loses SMV7 (-3.7%), and costs 2.3x CPU runtime vs Timestral (1.89 vs 0.81 s/origin)",
+    "H4's 0.828 calibration applies only to the path head; aggregation='max' over-covered at 0.884 (width 123.7 kW), and H5's +14.8% peak-MAE gain (+4.5% median) compares against Jensen-biased max(q50) and lost on SMV4 (-9.3%)"
+  ],
+  "rules_added": []
+}

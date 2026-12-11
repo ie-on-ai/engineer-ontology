@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,supported,3,3 of 4 judged failures have a rest time of at most two thirds of baseline. failure 1: 10 s against 1376 s (0.01 times); failure 2: 1085 s against 753 s (1.44 times); failure 3: 10 s against 753 s (0.01 times); failure 4: 327 s against 957 s (0.34 times)

@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,supported,0.028,"Held-back 80% interval coverage (233 origins): chronos3-base_pf_c2048 0.828 (|err|=0.028; cov98=0.990, width80=75.8 kW) vs timestral 0.837 (width80=74.9 kW) (supported <= 0.08, rejected >= 0.12)"

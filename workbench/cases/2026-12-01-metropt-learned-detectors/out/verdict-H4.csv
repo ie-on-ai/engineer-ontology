@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,rejected,3.354,autoencoder state against the rule: false-alert share 0.667 against 0.199 (ratio 3.354); detected 5 against 3

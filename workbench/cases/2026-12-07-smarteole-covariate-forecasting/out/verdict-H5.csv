@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H5,supported,0.1481,"Held-back 60-min peak MAE (233 origins): chronos3-base_pf_c2048_max 29.78 kW vs path max(q50) 34.95 kW, gain +14.8% (supported >= +5%, rejected <= 0%)"

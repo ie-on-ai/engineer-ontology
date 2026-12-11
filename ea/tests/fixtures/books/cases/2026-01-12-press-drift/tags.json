@@ -1,0 +1,15 @@
+{
+  "short": "Press drift",
+  "data": "one press, 2 years | 3 shifts",
+  "questions": [5, 3],
+  "machine": "press",
+  "part": "ram",
+  "goes_wrong": ["drift"],
+  "faults_from": ["none"],
+  "hold_back": ["none"],
+  "methods": ["change-points"],
+  "method_notes": {},
+  "hypotheses": {"H1": "changed", "H2": "shows", "H3": "beats"},
+  "review": [],
+  "rules_added": []
+}

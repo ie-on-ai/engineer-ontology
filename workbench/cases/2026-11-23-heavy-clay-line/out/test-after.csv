@@ -1,0 +1,2 @@
+after_stop_rows,after_oee_rows_with_a_date,after_dates_in_stop_list,after_dates_in_both,after_dates_in_stop_list_only,after_dates_in_oee_file_only,stops_with_missing_minutes,stop_types_not_seen_before
+540,43,45,43,2,0,0,0

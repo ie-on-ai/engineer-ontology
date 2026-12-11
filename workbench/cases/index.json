@@ -1,0 +1,532 @@
+{
+  "cases": [
+    {
+      "id": "2026-11-23-heavy-clay-line",
+      "title": "A brick production line: where is OEE lost, and does the plant's figure agree with its stop list?",
+      "question": 1,
+      "dataset": "heavy-clay-stops",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "OEE on this line is lost in availability. After the programme availability is the largest of the three OEE losses on all 43 shift dates (medians: availability 0.711, performance 0.949, quality 0.981), as it was on 61 of 62 before."
+        },
+        {
+          "id": "F2",
+          "statement": "On like-for-like dates the OEE shows no movement: on shift dates with 12 planned hours or less the median is 0.664 before the programme (50 dates) and 0.666 after (43 dates), a difference of +0.002 (rank-sum p 0.52); the means are 0.653 and 0.643, and median availability 0.714 and 0.711. Over all dates the median rises from 0.608 to 0.666, which is not distinguishable from chance either (p 0.27), and described after the test, that rise is the twelve long dates of October 2025. Those dates carry 14.8 to 16.5 planned hours, of which 6.7 to 8.1 are neither running nor a listed stop, and have a median OEE of 0.367. On every one of them the stops lie between 07:15 and 15:30, the same single-shift window as on other dates; they ran a median of 6.0 hours against 5.2 and made a median of 26,794 pieces against 29,456. Planned time less the gap is 7.2 to 8.7 hours. So they look like one shift's work recorded against about two shifts' planned time: the low OEE on those dates is a matter of the planned time, not of poor running. Why the planned time was set so is not known. After the programme no such date occurs and the time balances within 5 minutes on 42 of 43 dates, against 15 of 62 before. One more date, 2025-10-31 (10.6 planned hours, a gap of 2.9), stayed inside the like-for-like group. The 12-hour cut was fixed before the test but after the before period had been seen. Unplanned stop time per running hour is 19.0 minutes before and 18.5 after. None of this says what the programme did: there is no comparison line, the season differs and the product mix is not controlled."
+        },
+        {
+          "id": "F3",
+          "statement": "Undecided (H3 ended as cannot tell, at 48.8% against a line of 50%). The three reasons that led before the programme hold under half of the unplanned minutes after it, because the mix changed. Described after the test, per 100 running hours: automation failure fell from 542 to 192 minutes and manual brick handling from 539 to 343, while rack starvation rose from 28 to 343 and 'other failure' from 6 to 150; six reasons appear that were not used before (wire failure, extrusion defects, wet bricks, cracked bricks, lack of operators, greasing). Whether stops moved or were renamed cannot be told: the categories are the plant's own and their use may have changed with the programme. The location labelled hacking station holds 39.3% of unplanned minutes before and 39.6% after; counting every label that names it (a robot at the hacking station before, a de-hacking station after), 44.0% before and 39.8% after."
+        },
+        {
+          "id": "F4",
+          "statement": "Undecided (H1 ended as cannot tell). The stop list and the OEE file agree on unplanned stop time on 38 of 43 shift dates after the programme (88.4%, against a line of 90%), and two dates are in the stop list only. Described after the test: four of the five misses are 90 to 132 seconds on dates with 8 to 14 stops, in both directions, which fits the after file giving every duration as a whole number of minutes (15.1% were before). The fifth, 2026-04-03, is not rounding: the stop list holds 24 minutes more unplanned time than the OEE file, whose row for that date has a planned time of 2.5 hours and a performance of 1.08, while stops are listed from 07:19 to 15:00. That one date is the whole net gap between the files: the totals differ by 0.55% with it and by 0.05% without. The two dates in the stop list only each hold a single entry of planned time not counted in OEE (480 and 330 minutes). Before the programme the two files agreed on all 62 dates."
+        },
+        {
+          "id": "F5",
+          "statement": "Described, not tested. A stop list of this kind leaves out the short stops, and the two periods' lists are not like for like. Before the programme no stop of 3 minutes or less is listed (the shortest of 635 is 3.1 minutes); after it 42 of 540 are, down to 2 minutes, and all durations are whole minutes. So counts and lengths of stops cannot be compared across the periods: unplanned stops per running hour go from 1.34 to 1.77, the median stop from 9 to 7 minutes, and the share of unplanned hours in stops over 30 minutes from 35.1% to 18.9%, and part of each change may be the recording. Total unplanned minutes per running hour, 19.0 and 18.5, is the safer figure. Before the programme, on 13 of 62 dates more than an hour of planned time is neither running nor a listed stop."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-23-kamp-pvd-coating",
+      "title": "PVD coating machine PVD06: what normal operation looks like and what stands out",
+      "question": 2,
+      "dataset": "kamp-pvd72",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "Along a run, with the set value unchanged, the ion-source current is lower later in the run: in 64 of 68 such runs it is lower at counter 3,900-4,100 than at 900-1,100, by a median of 1.80 (7.4%)."
+        },
+        {
+          "id": "F2",
+          "statement": "While rows are being written the counter advances at a steady rate (1,200 of 1,214 half-hour windows within 3% of their run's median; median 11.03 counter units per minute), and across gaps in the rows it does not advance: it moves by at most one step across 190 of 200 gaps of 10 minutes or more. This fits a line that stands still in the gaps; it would also fit a collection dropout that froze the counter, and the file cannot tell the two apart."
+        },
+        {
+          "id": "F3",
+          "statement": "The gaps sit at the two ends of a run, not only at its start: of 200 gaps, 87 begin at a counter of 100 or less and 100 at 4,000 or more; 13 fall between. Together they span 17,276 minutes, 30.6% of the advancing span of all runs. The 4,000 cut was chosen after H8 was rejected, so this is a description found afterwards, not a tested prediction."
+        },
+        {
+          "id": "F4",
+          "statement": "Described, not decided (H3 and H4 both ended as cannot tell). Three set-value levels (150, 120, 140) hold 90% of runs and alternate in 21 episodes. Within a level, the current at counter 900-1,100 falls from run to run in three of five stretches of 4 or more runs: level 120 from 2023-11-28 (24.8 to 19.4 over 17 runs, rho -0.90), level 140 (26.3 to 22.3 over 15 runs, rho -0.83), level 150 early on (rho -0.61 over 6 runs). At level 150 from 2023-10-19 it does not (rho -0.12 over 25 runs)."
+        },
+        {
+          "id": "F5",
+          "statement": "Partial (H7 ended as cannot tell). The temperature reading is higher in powered minutes than in idle minutes of the same day on all 25 usable days, by a median of 103 tenths of a degree against a between-day scatter of 18. A rise through a run was seen in only 19 of 30 runs, under the 70% line, and 13,099 of 16,331 powered minute stamps have no temperature reading."
+        },
+        {
+          "id": "F6",
+          "statement": "Undecided (H6 ended as cannot tell). Of the three powered stretches of 2023-12-11 and 12-12 whose counter stayed below 50, two pass every run-likeness test and the third lacks a step-up of the set value. The shortest has 143 powered minute stamps, below the runs' 5th percentile of 248. Added together afterwards, the two of 2023-12-11 hold 465 against a median of 456 for runs; that sum was not part of the rule."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-23-metropt3-compressor",
+      "title": "Metro train compressor: do the reported air leaks show beforehand, and what should the operator watch?",
+      "question": 5,
+      "dataset": "metropt-3",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "Three of the four reported air leaks pass the daily-grain test: the share of recorded time under load on the window days against the two weeks before is 0.987 against 0.088 (failure 1), 0.988 against 0.166 (failure 3) and 0.467 against 0.126 (failure 4); the second is 0.242 against 0.174. Read after the tests, inside the reported windows themselves the share is 0.986, 0.991, 0.991 and 0.967: all four leaks show, and the daily grain dilutes the two short windows (6.5 and 4.5 hours). The rest between loads tells mostly the same story and is not an independent result: on the heavy days it sits at the sampling floor of one reading (10 s), where 12.8% of all rests lie. Only failure 4 gives a resolved rest: 327 s against 957 s."
+        },
+        {
+          "id": "F2",
+          "statement": "This daily watch (the under-load share against the median plus 3 MAD of the previous 14 usable days) did not fire in the 3 days before any of the four reported leaks; on those days the share is between 0.00 and 0.16. It fires on the first reported day for 3 of the 4. It also fires on 21 of 127 quiet days (16.5%), clustered in March, May and June. This is one rule, one measure, a daily grain, one compressor and four events; whether anything moves within the day before a leak was not tested."
+        },
+        {
+          "id": "F3",
+          "statement": "Described, read after the tests; the 0.4 line was drawn after seeing the data. Eight usable days outside every reported window have an under-load share of 0.44 or more, and four of them (2020-03-29, 05-20, 06-23, 06-24) have 0.96 or more, the same picture as the reported leaks. The watch fired on all eight, and seven of them were counted as quiet days, so they are a third of its 21 false alerts. Whether these are leaks that were not reported or something else that keeps the compressor loaded cannot be told from the file."
+        },
+        {
+          "id": "F4",
+          "statement": "An hourly watch does not give a day's notice either, and it is noisier. By the rule, a sustained alert (two hours in a row above the hourly baseline, both ending before the reported start) begins in the 24 hours before the start for 1 of the 4 failures: 14.5 hours before failure 4. For failure 3 it begins an hour before the start but is not confirmed until after it; for failure 2 half an hour before; for failure 1 in the hour of the start, which is a date-only time in the report. Counting any sustained alert that begins before the start would give 3 of 4, and the verdict would be the same, because a sustained alert begins on 35 of 132 quiet days (26.5%; without the high days that have no report, 32 of 126, 25.4%). The one warning rests on a thin baseline: only 15 of the 24 hours before failure 4 could be judged, and 14 of them alert. One compressor, four events, one rule."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-27-care-wind-turbines",
+      "title": "Wind turbines in three farms: does each turbine run the same as its peers?",
+      "question": 3,
+      "dataset": "care-to-compare",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "In healthy weeks most parts keep their standing against their peers, but most turbines have one part that strays: 92.4% of (normal file, part) pairs stayed within two usual fortnight swings of their usual difference to the peers' median at the same moments; only 5 of 46 normal files had every part within two swings. The share rests on the rule's swing floor (89.95% at half of it)."
+        },
+        {
+          "id": "F2",
+          "statement": "In the labelled weeks leading up to a fault, the parts run somewhat hotter against their peers: anomaly files score higher than normal files of the same farm in 64.8% of pairs, above chance (p 0.018) but below the 70% the rule asked; against a cruder own-past baseline, 63.3%. Warning before the labelled weeks was not tested."
+        },
+        {
+          "id": "F3",
+          "statement": "Described after the tests: in 3 of 13 files grouped as pitch or hub faults by a crude keyword rule, the hottest part was a pitch motor, 9.6 to 29.9 swings above the same motor on the peers. Not tested."
+        },
+        {
+          "id": "F4",
+          "statement": "Described after the tests, found in review: files with a fault have fewer producing moments in their judged weeks (within-farm AUC 0.81; farm C 71% against 88%). Whether this comes before the fault or is the fault cannot be told here. Not tested."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-28-hydraulic-rig-condition",
+      "title": "A hydraulic test rig under four kinds of wear: does each component's condition show when a signal is read in the right part of the load cycle?",
+      "question": 2,
+      "dataset": "uci-hydraulic-systems",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "Valve lag shows only in the switch. In the first second after the switch into step 2 the efficiency factor separates the valve at 73% from 100% by 8.63 pooled sd. There the efficiency factor and the pressures PS2 and PS1 put every one of 206 cycles at 73% on one side of every one of 188 at 100%, and the flow FS1 does so in all but 12 of 38,728 pairs (counted after the tests). Outside the switching parts no reading of any sensor separates them by more than 0.269. Read the switches as transients to be thrown away, and the valve fault is invisible."
+        },
+        {
+          "id": "F2",
+          "statement": "Pump leakage shows in the steady part of a load step, not in the cycle's average. In the steady part of step 2 the efficiency factor separates severe leakage from none by 7.25 pooled sd (AUC 0.006), the flow FS1 by 3.50; over the whole cycle the efficiency factor separates them by 0.83, 8.75 times less. Why step 2 most was not studied: the efficiency factor's formula is not given."
+        },
+        {
+          "id": "F3",
+          "statement": "The accumulator's pre-charge does not show clearly in any single reading: between 90 and 130 bar no reading of any sensor in any part separates it by more than 1.331 pooled sd on the held-back cycles. That best reading (PS3, step-2 switch) still orders about four in five pairs of cycles (AUC 0.188), so it overlaps a great deal rather than showing nothing. Readings outside the switches come close (PS3 steady in step 1, 1.272), so 'at the switches' (E4) is not borne out. Near its line: in block redraws (described after the tests) the separation stays at 1.5 or below in 0.727 of them. Only 90 and 130 bar were compared; whether several readings together would show it was not tested."
+        },
+        {
+          "id": "F4",
+          "statement": "Limits from all the known best-setting cycles flagged near their nominal rate at the median, a share of 0.025 of held-back settled best-setting cycles against 0.02; per watch: cooler 0, accumulator 0.012, valve 0.037 (1.85 times nominal), pump 0.074 (3.7 times), and the pump's watch 0.194 on cycles that had not settled. At the worst setting the watches caught all cooler and valve cycles, 278 of 279 pump cycles and 18 of 159 accumulator cycles."
+        },
+        {
+          "id": "F5",
+          "statement": "Described after the tests: limits from a few blocks flag more than limits from as many cycles spread over all blocks. Median share flagged over the four watches on held-back best-setting cycles: limits from all known blocks 0.025; from half the known blocks 0.055 or 0.097; from as many known cycles as a half, drawn at random from all blocks, 0.030 or 0.036. The cooler's watch from the 2 blocks of half 1 flagged 72 of 219 (0.329), from 96 random known cycles a median of none. Which blocks the reference holds matters, not its size; what sets a block apart was not studied (the accumulator's half-2 limits flagged 0.126 against 0.018, though its block medians move little). The checkpoint's untested cause, the other components' settings, does not show with limits from all known blocks (absent combinations flagged 0.029 against 0.042) and cannot be told apart from time in this sweep. The rehearsal's 0.18 is not reproduced."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-28-matr-battery-early-warning",
+      "title": "LFP cells cycled to end of life (MATR fast-charge data): how early do open forecasting models warn that capacity will reach its limit, and do they beat a straight line?",
+      "question": 5,
+      "dataset": "matr-fast-charge-2017-05-12",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "A straight line through the last 100 cycles warned in time (20 to 100 cycles before end of life) on 60 of 65 held-back cells, median notice 43 cycles. By batch: 20 of 20, 23 of 23, and 17 of 22 in 2017-06-30, where all 5 late warnings fell (median notice 28.5 cycles); that batch alone would be 'cannot tell'. Which of its differences (shortest lives, cycling past the limit, its policies) matters was not tested. The last value carried forward missed every cell."
+        },
+        {
+          "id": "F2",
+          "statement": "Three of the four open models warned earlier than the line, cell by cell: Toto 2.0 +40, Chronos-2 +30, TiRex-2 +20 cycles; TimesFM 2.5 0. TiRex-2 warned in time on all 65 held-back and all 63 known cells (median notice 58), the only method with no early and no late warning in either MATR half; on the HUST cells it was not (F7)."
+        },
+        {
+          "id": "F3",
+          "statement": "Chronos-2 warned early on 15 of 65 held-back cells (0.231, past H3's rejection line on its own) and Toto 2.0 on 8; TimesFM 2.5 and TiRex-2 on none. Every early warning came 103 to 158 cycles before end of life, 3 to 58 cycles beyond the 100-cycle horizon that draws the line between early and in time: warnings a little too soon, not alarms far off. H3 was supported on the median of the four."
+        },
+        {
+          "id": "F4",
+          "statement": "Described after the tests: a quadratic through the same last 100 cycles, scored by the same rule, gave +30 cycles over the line on both halves (held back: 55 in time, 10 early, 0 late), as much as the models. Whether the extra notice comes from following the bend or from leaning down too far was not separated. One bad cycle (2.88 Ah) made it warn 580 cycles before end of life; the models were not thrown by it. Not tested."
+        },
+        {
+          "id": "F5",
+          "statement": "On 50 held-back cells from another lab (HUST) the straight line warned in time on all 50, median notice 84 cycles; across both labs' held-back cells it was in time on 110 of 115. Described after the tests: on HUST 80% of its warnings came 80 or more cycles ahead, against 3.1% on MATR."
+        },
+        {
+          "id": "F6",
+          "statement": "On the HUST cells no method gave more notice than the line at the median: 0 for Chronos-2, TimesFM 2.5, Toto 2.0 and the quadratic, -20 for TiRex-2; on a 10-cycle grid, TimesFM 2.5 for one gave a step more on 21 of 49 cells and less on 1. The MATR result of +25 did not carry over, within an in-time window that left room for +20 on only a fifth of the cells. HUST cells start higher, live longer and bend far less before end of life; which difference matters was not tested."
+        },
+        {
+          "id": "F7",
+          "statement": "TiRex-2, in time on every MATR cell, was in time on 21 of 50 HUST cells: early on 21, late on 6, missed 2 (29 of 50 even if its 8 early warnings within one step of the horizon counted in time). Described after the tests: its misfires follow the cell's life (Spearman -0.824 between its notice and life), and life goes partly with protocol group; life, group and protocol are not separated, and why was not tested."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-28-tongji-cells-early-warning",
+      "title": "Nickel-rich battery cells from a third lab: does the early warning learned on LFP cells hold when the fade has another shape?",
+      "question": 5,
+      "dataset": "tongji-ncm-nca-cells",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "A straight line through the last 100 cycles warned 19 of 54 held-back cells early (0.352). Described after the tests: 14 of the 19 were 101 to 109 cycles ahead, one evaluation point past the 100-cycle edge; 5, all NCA, were 155 to 259 cycles ahead, four of them issued at cycle 110, the first point possible. 15 of the 19 were cells cycled at 45 deg C (10 of 12 NCM, 5 of 9 NCA); none of the 23 NCA and NCM cells at 25 deg C. The cells it warned early fell near the end at 0.70 times their mid-life rate (median), those in time at 0.91; the 45 deg C cells at 0.70, the 25 deg C cells at 0.94. That is the shape E2 names, but it comes with the temperature, and these cells cannot separate the two."
+        },
+        {
+          "id": "F2",
+          "statement": "The four models were in time on 46 or 47 of 54 held-back cells (0.852 to 0.870), the line on 28 (0.519), and warned early on 0 to 2. Described after the tests: with the in-time window's far edge at 110 cycles, the line would be in time on 42 (0.778) and the models on 46 to 48 (0.852 to 0.889), a gap of +0.111. That suggests most of the models' lead comes from warning later than the line, by about one point (median notice 65 to 82 against 90). The clear part is the five NCA cells the line warned 155 to 259 cycles ahead: every model was in time on all five."
+        },
+        {
+          "id": "F3",
+          "statement": "Where both warned and neither early, the models gave no more notice than the line: median extra notice 0 for Chronos-2, TiRex-2 and Toto 2.0, -10 for TimesFM 2.5. The median hides that Chronos-2 gave more notice on 4 of 30 cells and less on 14, TimesFM 2.5 more on 4 and less on 16, TiRex-2 more on 11 of 29 and less on 7, Toto 2.0 more on 11 of 30 and less on 9. Described after the tests: across three labs the models gave extra notice in one (MATR, three of four models +20 to +40), not on the HUST LFP cells (-20 to 0) nor on these nickel-rich cells (-10 to 0). So the extra notice is not a property of LFP cells in general; three sets cannot say what it comes from."
+        },
+        {
+          "id": "F4",
+          "statement": "A plain quadratic through the last 100 cycles was in time on 38 of 54 cells (0.704), 0.148 below the models' median: cannot tell. By type it did as well as the models on NCM cells (0), 0.214 below on NCA and 0.416 below on 6 blend cells; it warned late on 6 of 9 NCA cells at 25 deg C, 0.5 C charge. Found in review: on the 49 cells that could be warned (the 5 too short left out) the difference is -0.163, past the rejection line; the rule counts the 5 as missed for every method, which shrinks every difference."
+        },
+        {
+          "id": "F5",
+          "statement": "TiRex-2's notice did not fall with life over these cells pooled, and the cell types disagree: Spearman's rho +0.329 over 36 held-back cells it warned that lived 210 valid cycles or more. By type it fell on NCA (-0.633, 11 cells) and the blend (-0.771, 6) and rose on NCM (+0.768, 19). Described after the tests: on NCM every method's rho is positive, on NCA four of six are negative, on the blend only TiRex-2's. The HUST pattern (-0.824) did not repeat on these cells; within a type the counts are too small to say more."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-30-kelmarsh-turbines-change-points",
+      "title": "Six wind turbines at Kelmarsh: does each keep producing as its peers do, and when does one change?",
+      "question": 3,
+      "dataset": "kelmarsh-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "Turbine 4 was curtailed to 1 MW, half its rating, from 15 February to late July 2023, between gearbox particle alarms and a gearbox exchange. The test found one change on one turbine in 2022 to 2024: turbine 4 fell 0.0563 against its peers on 14 February 2023 and rose 0.0757 on 14 August, passing the penalty by about a fifth. Found in review: the log records 1,403 rows of technical curtailment from 15 February to 23 July ('T04 Curtailment to 1MW'), 417,690 kWh lost to it, and stop comments naming recurrent gearbox oil particle alarms and a gearbox exchange (7 to 21 July). Described after the tests: its 99th percentile at rated wind was 1,006 kW in the dip against 2,066 and 2,067 either side; it also fell short below 1 MW (-0.129 against -0.017 at peer power 600 to 1,000 kW). The others' residuals rose by up to 0.046 while it was down, as it is in their peers' median."
+        },
+        {
+          "id": "F2",
+          "statement": "Change-point detection (PELT) found injected 5% falls in the held years 0.633 of the time (redraws 0.600 to 0.667), against this monthly chart's 0.163 at the same false-alarm rate; 8% falls 0.867 against 0.475. Weakest on turbines 4 and 6 (0.31, 0.32; 0.792 without them); 3% falls never found on turbines 5 and 6. The chart is crude (its errors assume independent days); no CUSUM or EWMA rival was tried."
+        },
+        {
+          "id": "F3",
+          "statement": "On block-shuffled 2022 to 2024 series a change appeared on some turbine in 0.015 of 200 farm windows (0.095 on the known years): the line is conservative on these series."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-30-secom-yield",
+      "title": "A semiconductor line (SECOM): do its process signals tell the entities that fail line test from those that pass, later in production?",
+      "question": 4,
+      "dataset": "uci-secom",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "Neither the PCA monitor of passing entities (AUC 0.546, redraws 0.437 to 0.656) nor the published kind of supervised score (0.600, 0.480 to 0.711) told the 27 later fails from 496 passes clearly; a score with no signal spans 0.391 to 0.612 here (found in review). Knowing the period, which took labels as they came, reached 0.621, the same size as the supervised score. The supervised score's 40 signals change between fit windows (11 to 16 shared)."
+        },
+        {
+          "id": "F2",
+          "statement": "The published kind of number mostly measures time: random ten-fold cross-validation over the known gave 0.642 against 0.600 on the held (H3 cannot tell, 0.042); found in review, on the known the random-fold score follows test time (rank correlation -0.677), time alone gives 0.694, and within weeks the score gives 0.487."
+        },
+        {
+          "id": "F3",
+          "statement": "The monitor flagged 57 of 496 later passes (0.115), against 0.070 with no drift (found in review); H4's lower line (0.05) was out of reach."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-metropt-learned-detectors",
+      "title": "A metro train's compressor (MetroPT, Porto): do learned anomaly detectors, fitted on 2020, catch the 2022 failures with fewer false alerts than a rule?",
+      "question": 5,
+      "dataset": "metropt-2022-jan-jun",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "Fitted on 2020, the learned detectors alerted on every quiet day of one 2022 unit's file, whose four channels read flat or zero, and on almost none of the other's. Pooled, the isolation forest and the autoencoder with the state detected 5 of 5 failures with false alerts on 110 and 112 of 168 quiet days, over three times the rule's 0.199 (H1 to H4 rejected). Found in review: all of those false-alert days are in the January-to-June file (110 of 110), where the pressure, oil-level and flow-pulse switches read zero and the reservoir pressure is flat (correlation -0.078 with the tank pressure, against 1 elsewhere); in the April-to-July file the detectors with the state alerted on 0 and 2 of 58 quiet days and detected both failures, while the rule alerted on 22 of 55."
+        },
+        {
+          "id": "F2",
+          "statement": "The warnings and the oil-leak catches are empty in one file and unproven in the other. H5 (3 of 5 warned 2 h ahead, all four detectors alike) and H7 (both oil leaks caught, 4 of 4; the rule 1 of 2) are supported as the rules read. In the January-to-June file they come from alerting in every hour; in the April-to-July file the detectors with the state alerted in 0.103 of the 24 hours before the two failures and in 0 to 0.012 of quiet hours, too late for the 2 h definition, on two failures (found in review)."
+        },
+        {
+          "id": "F3",
+          "statement": "Giving the detectors the compressor's state, read phase by phase, made no clear difference in 2022 (H6 cannot tell): the isolation forest did about the same with or without it, the autoencoder worse."
+        },
+        {
+          "id": "F4",
+          "statement": "Described after the tests, not a tested verdict: refitted on each 2022 file's own first weeks (878 and 491 hours), no detector alerted on any of 102 quiet days; the isolation forest with the state detected 3 of 5 failures, as many as the rule, which alerted on 16 of those quiet days (0.157). The cuts were chosen with the failure list known, and each refit matched its own file's channels. Fitted on 2020 without the four flat or zero channels, the autoencoder with the state detected 4 of 5 at 0.06 (found in review)."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-hill-of-towie-alarm-floods",
+      "title": "Twenty-one wind turbines at Hill of Towie: do bursts of alarms and recurring alarm sequences come before a turbine's long shutdowns?",
+      "question": 1,
+      "dataset": "hill-of-towie-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "A stop after the turbine's own stops in the 24 hours before was long about three times as often (H2 supported, 2.74; bootstrap by week 2.20 to 3.45; 2.66 to 2.99 in each held year). The ratio grows with the window (1.33 at 6 hours, 3.30 at 48; found in review): more a turbine in a bad spell than a burst of restarts."
+        },
+        {
+          "id": "F2",
+          "statement": "The stop's own trigger code tells a long stop from a short one and carried three years on (H6 supported, AUC 0.852; 0.851 to 0.909 however ties are broken). Whether floods and episodes add to it could not be told: the trigger was an arbitrary pick among tied codes for 58% of stops, and the gain runs from -0.003 to +0.019 with the tie-break (H3 cannot tell; H4 rejected as ruled, read as cannot tell; found in review)."
+        },
+        {
+          "id": "F3",
+          "statement": "Whether a farm-wide burst means a short stop could not be told (H1 rejected as ruled, 1.20): the number moves across both lines with the burst window (2.62 at 5 minutes, 0.84 at 60) and by year (1.96, 0.50, 0.69); the 1,157 burst stops come from 89 events; bootstrap by week 0.64 to 1.92 (found in review)."
+        },
+        {
+          "id": "F4",
+          "statement": "A few stopping codes make most stopping alarms, and the same ones (H5 supported: 0.730, 9 of the known ten)."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-hill-of-towie-lead-lag",
+      "title": "Nine wind turbines at Hill of Towie: does a change in the wind reach each turbine from its upwind neighbour when distance and wind speed say it should, and does the neighbour tell it in advance?",
+      "question": 3,
+      "dataset": "hill-of-towie-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "A change in the wind reaches the downwind turbine first, after about the time the wind takes to cover the distance between them: along the wind the upwind turbine led in 59% of held windows, every pair above half (H1, 0.590), and the stack of those windows peaks at 1.0 of the predicted lag (H2; 24 of 36 pairs within 0.8 to 1.25, found in review). The lead lives in changes lasting minutes: under a 61-second high-pass it falls to 0.510 (found in review)."
+        },
+        {
+          "id": "F2",
+          "statement": "The match fades fast with distance (H3, rho -0.902): a mean correlation at the lag of 0.10 to 0.17 between turbines 344 to 418 m apart, 0.02 to 0.06 at 1.7 to 2.3 km. The correlation at shift 0 fades as much (-0.922, found in review): in part the winds growing unlike with distance, not only the gust's travel."
+        },
+        {
+          "id": "F3",
+          "statement": "The upwind turbine's wind does not forecast the downwind one's usefully (H5 rejected, 0.9974 of persistence's error); the downwind turbine's own 60-second mean does 9% better than persistence, and the upwind change adds 0.3% on top of it (found in review)."
+        },
+        {
+          "id": "F4",
+          "statement": "Across the wind the match was weaker than along it at the lead lag in 36 of 36 pairs (H4 as ruled), but at shift 0 in 24 of 36 (found in review): the rule mostly restated H1, and whether winds match less across the wind as such could not be told."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-penmanshiel-repairable",
+      "title": "Fourteen wind turbines at Penmanshiel (Cubico): are their stops becoming more or less frequent with age, and does the farm's history forecast each turbine's later years better than a constant rate?",
+      "question": 5,
+      "dataset": "penmanshiel-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "The farm's fault episodes came 40% more often after 2021 (H1 supported, 1.40, as a level): 12.9 a turbine-year in 2022 to 2024 against 9.2 from September 2017 to 2021, in both groups of turbines (1.42, 1.32) and under every count and exposure tried (1.22 to 1.58). Teething (24 a year in the first four months) gave way to a rate that rose with age on the known years (power law beta 1.25; 1.26, 1.04 to 1.47, by a quasi-Poisson regression). The held years themselves show a step in 2022, not a continuing rise (Lewis-Robinson z -1.39 within them; found in review)."
+        },
+        {
+          "id": "F2",
+          "statement": "Much of that rise is one sensor on nine of the fourteen turbines (described after the tests): anemometer defects (code 6530, first seen in 2021) started 81 of the held years' 415 episodes; without them the ratio is 1.17, barely over H1's line of 1.15, and 1.11 without tower oscillation as well. Turbine 04's own rise is led by its gearbox oil pressure (11 held episodes against 3)."
+        },
+        {
+          "id": "F3",
+          "statement": "The turbines that stopped most kept stopping most (H5 supported, Spearman 0.67): turbines 02 and 11, the two highest before, ranked 3 and 2 in the held years. Found in review: a shuffle reaches 0.67 in 0.5% of draws, and the rank holds within each group of turbines (0.70, 0.80)."
+        },
+        {
+          "id": "F4",
+          "statement": "Winter brings 1.7 times summer's rate of fault episodes (H6 supported): 16.4 a turbine-year from October to March against 9.6 from April to September; 1.9 without the anemometer code (found in review)."
+        },
+        {
+          "id": "F5",
+          "statement": "For forecasting each turbine, nothing beat anything beyond noise (H2, H3, H4 cannot tell): the power law after the first year erred least (4.58 episodes a turbine-year, against 5.04 for the turbine's own constant rate and 5.26 for its last year) and the farm's constant rate and last year most (5.64, 5.65), with bootstrap intervals that include 0. Its edge was a level, not its shape: each turbine's own constant rate raised by a fifth did as well (4.585), and fitted from commercial operation or with one scale for the farm the power law erred more than the own constant rate (found in review). For the farm's total, the power law was nearest (-11%) and the constant rates 27% to 29% short."
+        },
+        {
+          "id": "F6",
+          "statement": "The codes behind the faults stay the same apart from one new wave (H7 cannot tell, 0.46): the known years' five commonest first codes started 190 of 415 held episodes; without the anemometer code, 0.569 of them, as 0.571 of the known ones (found in review)."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-hill-of-towie-power-curves",
+      "title": "Hill of Towie wind farm: is each turbine running the same as its peers? Each turbine-month's power curve taken as one curve, by its depth among the farm's curves of the same month",
+      "question": 3,
+      "dataset": "hill-of-towie-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "Three turbines (11, 15 and 19) ran well below their own usual curve, against their peers, for many months from mid-2019 (H2 as ruled): over their judged months 55 to 82 kW below the farm's median deviation, up to 208 kW at mid wind in flagged months; each repeated its flags 1.28 to 1.41 times its own rate. Over the rest of the farm a flag did not mark a lasting change: shuffled within turbines, the pooled ratio is already about 3 (found in review)."
+        },
+        {
+          "id": "F2",
+          "statement": "The curve's shape caught changes a monthly mean missed (H3 as ruled), but on two turbines and at the chosen fence and usual window only; against a rival that sees three bands of the curve it sits at its line (found in review)."
+        },
+        {
+          "id": "F3",
+          "statement": "Deviations sat mostly at mid wind (H4), 8 to 12 m/s, where the curve is steepest and most changes would show; H4 says where, not why."
+        },
+        {
+          "id": "F4",
+          "statement": "Whether most turbines keep their curve could not be told (H1, 0.1987 against lines of 0.10 and 0.20); the whole farm ran about 29 kW below its 2016 to 2018 usual in 2019 and 2020."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-hill-of-towie-retrofits",
+      "title": "Hill of Towie's turbine upgrades: does each upgrade show in the turbine's energy, against turbines not yet upgraded? Synthetic control",
+      "question": 4,
+      "dataset": "hill-of-towie-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "TuneUp's gain, if any, was too small for this design to show (H1 cannot tell): +0.84% pooled over nine test turbines (+0.98% with an exact fit), inside its placebos and below what the same turbines read in 2023 with nothing changed (+1.26%). RES's own analysis, read after the test, finds +1.1% (0.2% to 2.0%); the two do not disagree."
+        },
+        {
+          "id": "F2",
+          "statement": "On average the design is not biased; for one turbine it is too noisy to judge (H4): the unchanged turbines' placebos centre on +0.01% but run from -7.3% to +7.6% (-5.3% to +6.6% with an exact fit); per-turbine gains under about 4% cannot be shown (H2)."
+        },
+        {
+          "id": "F3",
+          "statement": "Whether synthetic control is steadier than the plain rival could not be told on these months once the fits were right (0.95; found in review); the rule's 'rejected' rested on fits that had stopped on a single donor."
+        },
+        {
+          "id": "F4",
+          "statement": "On the known part, T13's AeroUp: the estimator chosen for its quiet placebos gives +0.7% over all winds and +6.2% below rated; band by band +5.2%; the source +4.3%. It seems the winds before and after differed."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-hill-of-towie-wake-steering",
+      "title": "Wake steering at Hill of Towie: does switching the Dynamic Yaw controller on raise the farm's output? A switchback experiment",
+      "question": 4,
+      "dataset": "hill-of-towie-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "The controller does move the rotors: while it was on, the steered turbines turned off the wind by eight to nine tenths of the offset it commanded (H1: slope -0.92 through zero, -0.85 with an intercept, held). T05 did not turn for 23 of 27 negative offsets in January and February, T03 for 11 of 17 in March and April."
+        },
+        {
+          "id": "F2",
+          "statement": "No change in power from the controller could be shown: the turbines it drives made 0.11% more against those it does not with it on (bootstrap -0.53% to +0.77%; H3), 0.74% with no steering commanded (H4); the steered turbines and those in their wakes were too few to tell (H5, H6). The mirror estimate agrees (-0.07%). RES's own analysis of the whole campaign finds +0.56% from collective control, +1.32% in steering events and +0.7% in all, its 90% interval reaching zero; with RES's reference turbines this case's estimate is +0.89% on the known months (described after the tests)."
+        },
+        {
+          "id": "F3",
+          "statement": "The whole farm's power moved by 2% to 3% between on and off blocks, one way in January and February and the other in March and April, and the turbines the controller never drives moved as much (described after the tests). The design cannot tell the wind between blocks from an effect of the controller on the whole farm; H2's 'supported' is that movement, read as cannot tell."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-penmanshiel-states",
+      "title": "Penmanshiel wind farm: is each turbine running, read as hidden states from its signals and as a Markov chain of its logged states",
+      "question": 1,
+      "dataset": "penmanshiel-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "A model fitted without the log reads a turbine's stops from four signals when there is wind to run (H1): F1 0.984 on the held year, every turbine at 0.96 or more; it beat a one-signal rule (H3, +0.021) and matched rules fitted on the same signals with the log (found in review); its stopped state was named by the 2021 log. In calm, a feathered turbine waiting for wind and a stopped one look the same."
+        },
+        {
+          "id": "F2",
+          "statement": "Memory did not help where every signal is present (H2 rejected on that set: 22 calls of 618,545 differ), and decided almost everything where one is missing (found in review: recall 97.9% against 15.0%)."
+        },
+        {
+          "id": "F3",
+          "statement": "A turbine's stops are not memoryless (H4): 61% of forced outages end within 10 minutes, 17 times a memoryless stop of the same mean. Short gaps between stops are common (H5: 41% under an hour, 16 times the memoryless share) and bunch on stormy days (found in review)."
+        },
+        {
+          "id": "F4",
+          "statement": "A heavy-tailed stop fits the next year's forced outages far better than a memoryless one (H6: +3.06 nats per sojourn with two phases; a lognormal +3.41, found in review), but repairs of more than a day are still understated by more than threefold (described after the tests)."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-chronos3-timestral-battery-replication",
+      "title": "Battery cells across three labs (MATR, HUST, Tongji): frozen-protocol replication of Amazon Chronos-3 and Mistral Timestral-209M against Chronos-2",
+      "question": 5,
+      "dataset": "matr-fast-charge-2017-05-12",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "chronos3-tiny (25M) warned in time on 156 of 169 held-back cells (0.923; 5 early, 0.030), first in the pooled table of the 12 methods scored on all three labs; per lab MATR 61/65 (0.938), HUST 49/50 (0.98), Tongji 46/54 (0.852). It is not first per lab: HUST's straight line is 50/50, and on Tongji chronos2, small-min and timestral are 47/54 (0.870). Among path models, in-time share falls as size grows on MATR (0.938 > 0.862 > 0.738), Tongji (0.852 > 0.704 > 0.667) and pooled (0.923 > 0.840 > 0.781); on HUST small equals base (0.96), and the min-head variants break the size order (small-min pooled 0.899). The cause of the inversion is not separated."
+        },
+        {
+          "id": "F2",
+          "statement": "The min-head configuration rescues the larger checkpoints: on MATR base-min warned in time on 57/65 against base's 48/65 (+0.138) with fewer early warnings (7 against 11, -0.062); on Tongji small-min 47/54 against small's 38/54; pooled small-min 152/169 (0.899) ties Toto 2.0 for second. Caveat (review): setting aggregation also disables symmetric averaging, trend differencing and context upsampling, so this compares two inference configurations, not an isolated aggregation head."
+        },
+        {
+          "id": "F3",
+          "statement": "Pooled, timestral beats chronos3-base: 143/169 (0.846) against 132/169 (0.781), -0.065. The loss is Tongji-driven: base wins MATR (48/65 against 47/65), loses HUST (48/50 against 49/50) and Tongji (36/54 against 47/54), where its warnings are late (13 late; median paired notice -15 cycles against chronos2 on 48 pairs). Timestral's paired median against chronos2 is 0 on all three labs. Timestral carries a Modified MIT <$20M/month revenue clause; Chronos-3 is Apache-2.0."
+        },
+        {
+          "id": "F4",
+          "statement": "Described after the tests: moving the in-time window's far edge from 100 to 110 cycles lifts MATR tiny 61 to 65 (1.000), base 48 to 52, base-min 57 to 60, and HUST base 48 to 50; Tongji is unchanged for every method (its base problem is lateness, not earliness). Most new models' early warnings sit just past the edge (tiny's 4 MATR early leads 101-108; base's 11 at 105-165), while timestral's 18 MATR early warnings are genuinely far out (102-225, median 144.5). The verdicts stand at the frozen edge."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-smarteole-covariate-forecasting",
+      "title": "SMARTEOLE wind farm (7 turbines, 1-min SCADA): blind evaluation of Amazon Chronos-3 and Mistral Timestral-209M with covariates, long context, tail calibration, and peak aggregation",
+      "question": 2,
+      "dataset": "smarteole-wind-farm-control",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "On 233 blind held-back origins across 7 turbines, Chronos-3 base with 5 contemporaneous SCADA covariates achieved 22.29 kW mean MAE (median 8.95 kW, max 145.1 kW), against linear Ridge 89.45 kW (-75.1%) and per-window cubic Ridge 25,664.06 kW. Described after the tests and verified in review: the +99.9% mean gain over poly3_ridge is an unclipped cubic extrapolation artifact from 5/233 origins (99.84% of its error); on the 228 clean origins the substantive gain is +48.1% (21.09 vs 40.66 kW) and on median MAE +62.1% (8.95 vs 23.64 kW). A global known-half spline or tree rival was not tested."
+        },
+        {
+          "id": "F2",
+          "statement": "Longer context (2,048 vs 512 1-minute steps) hurt Chronos-3 small on the held-back half: MAE rose from 23.51 kW (c512) to 26.13 kW (c2048, -11.1%; median 10.35 to 11.77 kW), rejecting H2. Described after the tests: the drop concentrated in SMV6 (-23.3%) and SMV7 (-33.8%), while SMV1 gained +1.1% and SMV4 was flat (-0.2%). Because covariate z-scoring uses ctx_len, context length is confounded with normalization window, and only chronos3-small was tested at c512."
+        },
+        {
+          "id": "F3",
+          "statement": "Apache-2.0 Chronos-3 base beat Modified-MIT Mistral Timestral-209M on held-back covariate MAE at ctx=2048: 22.29 vs 23.85 kW (+6.5%, median 8.95 vs 10.68 kW), winning 6 of 7 turbines (Timestral won SMV7: 20.73 vs 21.51 kW, -3.7%). Timestral ran 2.3x faster on CPU (0.81 vs 1.89 s/origin), and the 233 origins span ~38 clustered weather days."
+        },
+        {
+          "id": "F4",
+          "statement": "Chronos-3 base's path 80% interval (q10-q90) stayed well-calibrated on held-back covariate forecasts at 0.828 coverage (|err|=0.028; all 7 turbines in 0.800-0.853; width80 75.8 kW; cov98 0.990), closely matching Timestral (cov80 0.837, width80 74.9 kW, cov98 0.985). Described after the tests: calibration applies only to the path head; Chronos-3's aggregation='max' head over-covered at 0.884 (width80 123.7 kW)."
+        },
+        {
+          "id": "F5",
+          "statement": "Chronos-3 base's direct peak aggregation head (aggregation='max') cut 60-minute peak-power MAE from 34.95 kW (path max(q50)) to 29.78 kW (+14.8%, median 11.82 to 11.30 kW, +4.5%) at half the CPU cost (0.97 vs 1.89 s/origin), winning 6 of 7 turbines (losing SMV4: 34.63 vs 31.68 kW, -9.3%). Note that max(q50) is a downward-biased Jensen bound rather than a sample-path peak estimator."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-hill-of-towie-wind-reading",
+      "title": "Hill of Towie wind farm: is the 2019 shortfall of turbines 11, 15 and 19 in their wind reading or in the machine? Each read against the wind of its unchanged neighbours",
+      "question": 3,
+      "dataset": "hill-of-towie-wind-farm",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "For turbines 11 and 19, the 2019 shortfall is a change in their reported wind relative to their neighbours, not a loss of power (H1, H2, H3): from July 2019 (19) and September 2019 (11) their wind readings ran 6.2% and 6.5% higher against their neighbours', 5.3% to 8.0% under every reference set and wind band tried in review, while their power against their neighbours' moved +1.9% and +1.0%; against their neighbours' wind most of the shortfall goes (month by month 0.37 of it)."
+        },
+        {
+          "id": "F2",
+          "statement": "Turbine 15 could not be told (found in review): its reading rose 6.0% in the median but stayed inside its wide band most months, and its power band could not see even a 10% loss."
+        },
+        {
+          "id": "F3",
+          "statement": "The cross-check's measures held steady where nothing was claimed (H4: 9% of placebo months outside a 5th-to-95th band), and none of the nine reference turbines moved more than 1.6% against the rest of the farm (found in review)."
+        }
+      ]
+    }
+  ]
+}

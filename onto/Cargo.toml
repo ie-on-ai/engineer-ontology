@@ -1,0 +1,22 @@
+[package]
+name = "onto"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[lib]
+name = "onto"
+path = "src/lib.rs"
+
+[[bin]]
+name = "onto"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+frame = { path = "../frame" }
+books = { path = "../books" }
+sha2 = "0.10"
+rusqlite = { version = "0.43", features = ["bundled"] }

@@ -1,0 +1,51 @@
+{
+  "short": "CARE to Compare wind turbines",
+  "data": "36 turbines in three wind farms, 95 event files, 45 labelled faults",
+  "questions": [
+    3
+  ],
+  "machine": "wind-turbine",
+  "part": "drive train, generator and converter temperatures",
+  "parts": [
+    "pitch-system",
+    "main-bearing",
+    "gearbox",
+    "generator",
+    "converter",
+    "transformer"
+  ],
+  "goes_wrong": [
+    "failure-unstated"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "outcomes-only",
+    "source-test-set"
+  ],
+  "methods": [
+    "peers-same-moment"
+  ],
+  "method_notes": {},
+  "hypotheses": {
+    "H1": "warns",
+    "H2": "beats",
+    "H3": "alike"
+  },
+  "review": [
+    "Every judged window holds its labelled event (a median 77% of it), so H1 measured the labelled weeks; warning before those weeks was not tested",
+    "H1 could be rejected only inside the chance range, so a modest real effect ends \"cannot tell\" by construction; its number, 0.648, is above chance (p 0.018) and below the line",
+    "H3 counts (file, part) pairs, and parts of one file move together; per file, only 5 of 46 healthy files had every part within ±2, and at half the swing floor its number is 0.8995, under its line",
+    "H2's own-past baseline is cruder than the peer baseline, so H2 is not a fair contest",
+    "The 88 files sit on 40 turbine units, and five pairs share judged weeks; a bootstrap by turbine gives 0.51 to 0.77 for H1"
+  ],
+  "rules_added": [
+    "held-back-may-be-in-the-known",
+    "test-the-clock",
+    "false-alarms-per-machine"
+  ],
+  "rules_extended": [
+    "threshold-provenance"
+  ]
+}

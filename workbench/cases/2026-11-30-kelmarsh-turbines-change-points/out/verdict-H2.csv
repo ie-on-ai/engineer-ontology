@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,cannot_tell,280,"the share could not be computed: the window holds 280 to 284 days per turbine, and drawing 100 days at least 120 days from either end needs 340, so no fall could be injected; the number given is the fewest days of any turbine"

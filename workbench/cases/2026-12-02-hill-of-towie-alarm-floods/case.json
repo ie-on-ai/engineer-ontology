@@ -1,0 +1,259 @@
+{
+  "id": "2026-12-02-hill-of-towie-alarm-floods",
+  "title": "Twenty-one wind turbines at Hill of Towie: do bursts of alarms and recurring alarm sequences come before a turbine's long shutdowns?",
+  "question": 1,
+  "status": "done",
+  "dataset": "hill-of-towie-wind-farm",
+  "context": {
+    "equipment": "Hill of Towie wind farm, Scotland: 21 Siemens SWT-2.3-VS-82 turbines (2.3 MW, 82 m rotor, 59 m hub), in commercial operation since May 2012 (owner TRIG, operator RES).",
+    "process": "Each turbine's controller writes an alarm when a reading crosses a limit or its state changes; some alarms stop the turbine, which restarts by itself, on a reset, or after a technician's visit.",
+    "data_reach": {
+      "collected": "Alarm logs (start, end, turbine, code) by month, 2016 to 2024, and shutdown seconds per turbine per ten minutes from SCADA and operator logs, 2016 to August 2024; known to 2021, held back from 2022.",
+      "how": "Exported from the farm's Siemens SCADA backup and RES's operator logs and published on Zenodo (RES on behalf of TRIG, CC BY 4.0); the alarm logs fetched alone from the yearly zips by byte ranges.",
+      "misses": "What was done during a stop and which stops were planned (the operator logs are folded into the downtime); alarm ends for most codes; only 12 codes are described by the source."
+    },
+    "limits": [
+      {
+        "signal": "alarm rates",
+        "kind": "specification",
+        "note": "ISA-18.2's operator-load line of 10 alarms in 10 minutes is the only outside line; every other line is a baseline from the known years."
+      }
+    ],
+    "events": [
+      {
+        "source": "stops",
+        "status": "covered: shutdown seconds per turbine per ten minutes, 2016 to August 2024 (out/census-shutdowns-by-length.csv)"
+      },
+      {
+        "source": "alarms",
+        "status": "covered: every code, on change (out/census-alarms-by-year.csv)"
+      },
+      {
+        "source": "planned works",
+        "status": "AeroUp and TuneUp dates only (out/aeroup-dates.csv); other service not covered"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "Codes 20 and 25 are the generator connecting and disconnecting while running",
+      "basis": "the turbine was down at about 1% of them (out/unit-code-shares.csv)"
+    },
+    {
+      "meaning": "A stop-starter code stops the turbine",
+      "basis": "down at 90% or more of its alarms and 20% or more of them in a stop's first ten minutes (out/unit-code-shares.csv)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Stops that start in a farm-wide burst are long less often than stops that start alone (E1).",
+      "prediction_if_true": "Ratio 0.8 or less.",
+      "prediction_if_false": "Ratio 1.0 or more.",
+      "decision_rule": "Judging set: held stops (runs of downtime in the shutdown file) starting 2022-01-01 to 2024-08-31 and not censored, opened by the test only (option ht.open_held); features built on known and held rows together (ht_stop_features, scripts/03-unit.R, with code classes from the known years). Long: 6 hours of downtime or more. Fit: all known stops, 2016 to 2021. Bootstrap over the judged stops, 2,000 draws, seed 20261202. Number: the long share of held stops with farm burst 10 or more (turbines starting a stop within 15 minutes), over that of held stops with farm burst 1. Supported: 0.8 or less. Rejected: 1.0 or more. Cannot tell: between. Rehearsal: 0.713, 0.633 in the folds; by known year 3.79, 1.86, 1.59, 0.91, 0.84, 0.33 (out/rehearsal-shares.csv, out/rehearsal-shares-by-year.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "Stops after the turbine's own repeats are long more often (E2).",
+      "prediction_if_true": "Ratio 1.5 or more.",
+      "prediction_if_false": "Ratio 1.0 or less.",
+      "decision_rule": "Judging set: held stops (runs of downtime in the shutdown file) starting 2022-01-01 to 2024-08-31 and not censored, opened by the test only (option ht.open_held); features built on known and held rows together (ht_stop_features, scripts/03-unit.R, with code classes from the known years). Long: 6 hours of downtime or more. Fit: all known stops, 2016 to 2021. Bootstrap over the judged stops, 2,000 draws, seed 20261202. Number: the long share of held stops with 1 or more repeats (the turbine's stops in the 24 hours before), over that of held stops with none. Supported: 1.5 or more. Rejected: 1.0 or less. Cannot tell: between. Rehearsal: 2.782, 2.572; by known year 1.72 to 3.63 (out/rehearsal-shares.csv, out/rehearsal-shares-by-year.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "Floods and episodes together tell a long stop better than its trigger alone (the method against the plain rival).",
+      "prediction_if_true": "AUC difference +0.02 or more with the bootstrap's lower end above 0.",
+      "prediction_if_false": "0 or less.",
+      "decision_rule": "Judging set: held stops (runs of downtime in the shutdown file) starting 2022-01-01 to 2024-08-31 and not censored, opened by the test only (option ht.open_held); features built on known and held rows together (ht_stop_features, scripts/03-unit.R, with code classes from the known years). Long: 6 hours of downtime or more. Fit: all known stops, 2016 to 2021. Bootstrap over the judged stops, 2,000 draws, seed 20261202. Forecasters (ht_score, scripts/05-models.R): trigger (its long share, shrunk with 10 stops toward the overall share), combined (a logistic regression on the trigger's and pair's cross-fitted shares, log(1 + repeats), log(1 + alarms before), log(farm burst)). Number: AUC(combined) minus AUC(trigger). Supported: +0.02 or more and the bootstrap 95% lower end above 0. Rejected: 0 or less. Cannot tell: otherwise. Rehearsal: -0.0012, +0.0001 (out/rehearsal-auc.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "The two-code episode tells a long stop better than its trigger alone (E4).",
+      "prediction_if_true": "AUC difference +0.01 or more with the bootstrap's lower end above 0.",
+      "prediction_if_false": "0 or less.",
+      "decision_rule": "Judging set: held stops (runs of downtime in the shutdown file) starting 2022-01-01 to 2024-08-31 and not censored, opened by the test only (option ht.open_held); features built on known and held rows together (ht_stop_features, scripts/03-unit.R, with code classes from the known years). Long: 6 hours of downtime or more. Fit: all known stops, 2016 to 2021. Bootstrap over the judged stops, 2,000 draws, seed 20261202. Forecasters as in H3; episode: the pair's long share shrunk with 10 stops toward its trigger's. Number: AUC(episode) minus AUC(trigger). Supported: +0.01 or more and the bootstrap lower end above 0. Rejected: 0 or less. Cannot tell: otherwise. Rehearsal: +0.0002, -0.0042 (out/rehearsal-auc.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "A few stop-starter codes make most stopping alarms, and the same ones (E3).",
+      "prediction_if_true": "Top-ten share 0.70 or more and 7 or more of the known ten.",
+      "prediction_if_false": "Share 0.50 or less, or 4 or fewer of the known ten.",
+      "decision_rule": "Judging set: held stops (runs of downtime in the shutdown file) starting 2022-01-01 to 2024-08-31 and not censored, opened by the test only (option ht.open_held); features built on known and held rows together (ht_stop_features, scripts/03-unit.R, with code classes from the known years). Long: 6 hours of downtime or more. Fit: all known stops, 2016 to 2021. Bootstrap over the judged stops, 2,000 draws, seed 20261202. Number: the share of held stop-starter alarms (turbines 1 to 21) from their ten commonest codes, and how many of those ten are among the known years' ten commonest. Supported: share 0.70 or more and 7 or more. Rejected: share 0.50 or less, or 4 or fewer. Cannot tell: otherwise. Rehearsal: 0.801 with 8; 0.801 with 9 (out/rehearsal-codes.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "The trigger alone, fitted on 2016 to 2021, still tells long stops in 2022 to 2024 (the plain rule carries).",
+      "prediction_if_true": "AUC 0.80 or more.",
+      "prediction_if_false": "AUC 0.70 or less.",
+      "decision_rule": "Judging set: held stops (runs of downtime in the shutdown file) starting 2022-01-01 to 2024-08-31 and not censored, opened by the test only (option ht.open_held); features built on known and held rows together (ht_stop_features, scripts/03-unit.R, with code classes from the known years). Long: 6 hours of downtime or more. Fit: all known stops, 2016 to 2021. Bootstrap over the judged stops, 2,000 draws, seed 20261202. Number: AUC(trigger) on the held stops. Supported: 0.80 or more. Rejected: 0.70 or less. Cannot tell: between. Rehearsal: 0.847, 0.842 (out/rehearsal-auc.csv).",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/test-shares.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/test-shares.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-test.R",
+      "output": "out/test-auc.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-test.R",
+      "output": "out/test-auc.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-test.R",
+      "output": "out/test-codes.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/20-test.R",
+      "output": "out/test-auc.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "rejected",
+      "deciding_number": 1.2,
+      "deciding_text": "long share 0.1521 of 1157 stops in farm bursts of 10 or more against 0.1268 of 2563 stops alone",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 2.74,
+      "deciding_text": "long share 0.1570 of 2096 stops after repeats against 0.0573 of 5378 after none",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.0034,
+      "deciding_text": "AUC combined 0.8552 against trigger 0.8518 over 7474 held stops (637 long); bootstrap of the difference -0.0026 to 0.0092",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "rejected",
+      "deciding_number": -0.0021,
+      "deciding_text": "AUC episode 0.8497 against trigger 0.8518 over 7474 held stops (637 long); bootstrap of the difference -0.0067 to 0.0025",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "supported",
+      "deciding_number": 0.7299,
+      "deciding_text": "top ten 0.7299 of 73249 held stop-starter alarms; 9 of the ten among the known years' ten",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "supported",
+      "deciding_number": 0.8518,
+      "deciding_text": "AUC of the trigger alone over 7474 held stops (637 long)",
+      "test": "T6"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "A stop after the turbine's own stops in the 24 hours before was long about three times as often (H2 supported, 2.74; bootstrap by week 2.20 to 3.45; 2.66 to 2.99 in each held year). The ratio grows with the window (1.33 at 6 hours, 3.30 at 48; found in review): more a turbine in a bad spell than a burst of restarts.",
+      "tests": [
+        "T2"
+      ],
+      "evidence": [
+        "out/test-shares.csv",
+        "out/test-shares-by-year.csv",
+        "out/review-h2-variants.csv",
+        "out/review-week-bootstrap.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "The stop's own trigger code tells a long stop from a short one and carried three years on (H6 supported, AUC 0.852; 0.851 to 0.909 however ties are broken). Whether floods and episodes add to it could not be told: the trigger was an arbitrary pick among tied codes for 58% of stops, and the gain runs from -0.003 to +0.019 with the tie-break (H3 cannot tell; H4 rejected as ruled, read as cannot tell; found in review).",
+      "tests": [
+        "T6",
+        "T3",
+        "T4"
+      ],
+      "evidence": [
+        "out/test-auc.csv",
+        "out/review-trigger-ties.csv",
+        "out/review-trigger-tie-count.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "Whether a farm-wide burst means a short stop could not be told (H1 rejected as ruled, 1.20): the number moves across both lines with the burst window (2.62 at 5 minutes, 0.84 at 60) and by year (1.96, 0.50, 0.69); the 1,157 burst stops come from 89 events; bootstrap by week 0.64 to 1.92 (found in review).",
+      "tests": [
+        "T1"
+      ],
+      "evidence": [
+        "out/test-shares.csv",
+        "out/test-shares-by-year.csv",
+        "out/after-without-aeroup.csv",
+        "out/review-h1-variants.csv",
+        "out/review-h1-events.csv"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "A few stopping codes make most stopping alarms, and the same ones (H5 supported: 0.730, 9 of the known ten).",
+      "tests": [
+        "T5"
+      ],
+      "evidence": [
+        "out/test-codes.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "Give a stop more weight when the turbine has stopped in the day before; on this farm such stops stayed down 6 hours or more about three times as often."
+    },
+    {
+      "id": "A2",
+      "finding": "F2",
+      "action": "Rank a new stop by its trigger code's long-stop history before anything else, and keep that table current."
+    },
+    {
+      "id": "A3",
+      "finding": "F3",
+      "action": "Do not read a farm-wide burst of stops as a short grid event without checking the weather and the grid."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Why farm-wide bursts were long stops in some years and short in others.",
+      "why_data_cannot_answer": "No record of storms, grid events or the work done comes with the alarm logs. New hypothesis: bursts in high wind or ice are long, judged with the ten-minute wind data of the same zips."
+    },
+    {
+      "item": "Whether floods and episodes add to the trigger code.",
+      "why_data_cannot_answer": "The trigger was an arbitrary pick among tied codes for 58% of stops, and the answer moved with the tie-break. New hypothesis: with a trigger defined without ties (the set of stop-starter codes in a stop's first ten minutes), the combined forecaster beats the trigger by 0.01 or more with a bootstrap by week above 0, judged on a later period or another farm."
+    }
+  ]
+}

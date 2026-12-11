@@ -1,0 +1,1 @@
+[{"stage": "build", "steps": [{"id": "state", "title": "State the model"}, {"id": "solve", "title": "Solve it"}]}, {"stage": "prove", "steps": [{"id": "check", "title": "Check another way"}]}]

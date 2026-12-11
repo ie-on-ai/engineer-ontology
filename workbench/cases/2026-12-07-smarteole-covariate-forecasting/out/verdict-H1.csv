@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H1,supported,0.9991,"Held-back MAE (233 origins): chronos3-base_pf_c2048 22.29 kW vs poly3_ridge_pf_c2048 25664.06 kW (linear ridge 89.45 kW), gain +99.9% (supported >= +25%, rejected <= +10%)"

@@ -1,0 +1,15 @@
+[package]
+name = "ea"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+csv = "1"
+frame = { path = "../frame" }
+books = { path = "../books" }
+md-5 = "0.10"

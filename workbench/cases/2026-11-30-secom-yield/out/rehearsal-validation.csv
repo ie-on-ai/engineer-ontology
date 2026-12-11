@@ -1,0 +1,5 @@
+validation,judged_fails,auc
+"random ten-fold over all 1,044 known (times mixed)",77,0.642
+"forward: blocks 2 to 10, each fitted on the blocks before",60,0.574
+"stand-in A (fit 1-348, judge 349-696)",16,0.431
+"stand-in B (fit 1-696, judge 697-1,044)",11,0.441

@@ -1,0 +1,310 @@
+{
+  "id": "2026-11-30-kelmarsh-turbines-change-points",
+  "title": "Six wind turbines at Kelmarsh: does each keep producing as its peers do, and when does one change?",
+  "question": 3,
+  "status": "done",
+  "dataset": "kelmarsh-wind-farm",
+  "context": {
+    "equipment": "Kelmarsh wind farm, UK: six Senvion MM92 turbines (2,050 kW rated, 92 m rotor; hubs 78.5 m, turbines 3 and 6 68.5 m), 271 to 935 m apart, in commercial operation since 15 April 2016 (Cubico Sustainable Investments).",
+    "process": "Each turbine turns wind into electrical power: power rises with wind speed up to rated (about 12 to 13 m/s, general knowledge) and is held flat above by pitching the blades; a turbine downwind of another produces less (wakes).",
+    "data_reach": {
+      "collected": "Ten-minute aggregates of about 300 signals per turbine and the status logs, 2016 to 2024; known 3 January 2016 to 31 December 2021, held back 2022 to 2024.",
+      "how": "Exported from Cubico's secondary SCADA system (Greenbyte) in three batches (January 2022, August 2023, August 2025) and published on Zenodo (Plumley and Takeuchi 2025, CC BY 4.0).",
+      "misses": "In the known years, curtailment (columns zero, no mode logged) and the reason for stops (no comments); from 2022 the logs carry curtailment rows and comments. Anything above rated power, where condition hardly shows in power."
+    },
+    "limits": [
+      {
+        "signal": "daily residual against peers",
+        "kind": "baseline",
+        "note": "PELT penalty 8 x log(days) and the monthly chart's 6 standard errors, each set so that shuffled known series show a change on any of the six turbines in at most a tenth of three-year windows (out/rehearsal-null.csv)."
+      }
+    ],
+    "events": [
+      {
+        "source": "stops (start, end, code, message, IEC category)",
+        "status": "covered: 101 to 153 per turbine-year in the known years (out/census-stops.csv)"
+      },
+      {
+        "source": "warnings and information, parameter updates",
+        "status": "covered, on change (out/census-status-by-year.csv, out/rehearsal-events.csv)"
+      },
+      {
+        "source": "curtailment",
+        "status": "not logged in 2016 to 2021; logged from 2022, with comments (out/after-review-status-held.csv, found in review)"
+      },
+      {
+        "source": "maintenance work and component changes",
+        "status": "not recorded in the known years beyond 'Manual stop - on site'; from 2022 some stops carry a comment (a gearbox exchange on turbine 4, July 2023)"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "The night-time shortfall of some turbines against their peers is the wind's growth with height in still night air",
+      "basis": "at night each turbine falls behind in order of its hub's height above sea level, turbine 6 (203.5 m) most, turbine 2 (235.1 m) not at all (out/rehearsal-day-night-season.csv); the cause is not shown"
+    },
+    {
+      "meaning": "Turbines 1 and 2 produce a few per cent less against their peers from April to September",
+      "basis": "by day and by night, in each known year (out/rehearsal-day-night-season.csv, out/rehearsal-baseline-variants.csv); cause unknown"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Each turbine kept producing as its peers through 2022 to 2024 (E3).",
+      "prediction_if_true": "No change on any turbine, as in the six known years.",
+      "prediction_if_false": "A change of 0.03 or more (about 3%) on at least one turbine.",
+      "decision_rule": "Number: the turbines with a change. Supported: none. Rejected: a change of 0.03 or more on any turbine. Cannot tell: changes only between 0.02 and 0.03, or any turbine with fewer than 600 days in the window. Test: baseline (cell medians by turbine, 10-degree sector, peer band, sun up or down, half-year) from 2019 to 2021; daily residuals of 2022 to 2024; PELT with pieces of at least 30 days on the series divided by its day-to-day noise, penalty 8 x log(days), a change counted when the pieces either side differ by 0.02 or more (scripts/00-helpers.R). Under the known years' null, 0.095 of three-year windows show a change on some turbine.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "A 5% fall in one turbine's power is still found in the held years (E2).",
+      "prediction_if_true": "0.60 or more of 600 injected falls found within 60 days.",
+      "prediction_if_false": "0.40 or less.",
+      "decision_rule": "Number: the share of 600 injected 5% falls (100 drawn days per turbine, at least 120 days from either end, seed 20261131 as in the rehearsal) found by PELT as a falling change within 60 days of the day. Supported at 0.60 or more; rejected at 0.40 or less; otherwise cannot tell. Rehearsal 0.723 (redraws 0.687 to 0.757). Test: baseline (cell medians by turbine, 10-degree sector, peer band, sun up or down, half-year) from 2019 to 2021; daily residuals of 2022 to 2024; PELT with pieces of at least 30 days on the series divided by its day-to-day noise, penalty 8 x log(days), a change counted when the pieces either side differ by 0.02 or more (scripts/00-helpers.R).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "Change-point detection finds falls the monthly chart misses (E5).",
+      "prediction_if_true": "PELT's share minus the chart's at 0.20 or more.",
+      "prediction_if_false": "0 or less.",
+      "decision_rule": "Number: H2's share minus the monthly chart's (threshold 6 standard errors, the next month beyond 3) on the same injections, both at a farm false-alarm rate of 0.095 on the known years. Supported at 0.20 or more; rejected at 0 or less; otherwise cannot tell. Rehearsal 0.510 (redraws 0.467 to 0.548).",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "The false-alarm line set on the known years holds on the held years (E2).",
+      "prediction_if_true": "0.15 or less of shuffled farm windows show a change.",
+      "prediction_if_false": "0.30 or more.",
+      "decision_rule": "Number: the share of 200 farm windows (each turbine's 2022 to 2024 daily series shuffled in blocks of 7 days, seed 20261130 as in the rehearsal) with a change on any turbine at penalty 8. Supported at 0.15 or less; rejected at 0.30 or more; otherwise cannot tell. Rehearsal 0.095.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "Each turbine kept producing as its peers through 2022 to 2024; 2023 and 2024 read as the union of their blocks (E3).",
+      "prediction_if_true": "No change on any turbine, as in the six known years.",
+      "prediction_if_false": "A change of 0.03 or more (about 3%) on at least one turbine.",
+      "decision_rule": "Number: the turbines with a change. Supported: none. Rejected: a change of 0.03 or more on any turbine. Cannot tell: changes only between 0.02 and 0.03, or any turbine with fewer than 600 days in the window. Test: baseline (cell medians by turbine, 10-degree sector, peer band, sun up or down, half-year) from 2019 to 2021; daily residuals of 2022 to 2024; PELT with pieces of at least 30 days on the series divided by its day-to-day noise, penalty 8 x log(days), a change counted when the pieces either side differ by 0.02 or more (scripts/00-helpers.R). Under the known years' null, 0.095 of three-year windows show a change on some turbine. Restates its namesake among H1 to H4 with one change, fixed after the test of H1 to H4: the 2023 and 2024 files are read as the union of their blocks (for each stamp, the row with the most of the case's columns present; kt_read(..., blocks = 'union')), since each block carries values only in its newest rows (out/after-blocks-2023-2024.csv). 2022 has been seen (no change found in it alone).",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "A 5% fall in one turbine's power is still found in the held years; 2023 and 2024 read as the union of their blocks (E2).",
+      "prediction_if_true": "0.60 or more of 600 injected falls found within 60 days.",
+      "prediction_if_false": "0.40 or less.",
+      "decision_rule": "Number: the share of 600 injected 5% falls (100 drawn days per turbine, at least 120 days from either end, seed 20261131 as in the rehearsal) found by PELT as a falling change within 60 days of the day. Supported at 0.60 or more; rejected at 0.40 or less; otherwise cannot tell. Rehearsal 0.723 (redraws 0.687 to 0.757). Test: baseline (cell medians by turbine, 10-degree sector, peer band, sun up or down, half-year) from 2019 to 2021; daily residuals of 2022 to 2024; PELT with pieces of at least 30 days on the series divided by its day-to-day noise, penalty 8 x log(days), a change counted when the pieces either side differ by 0.02 or more (scripts/00-helpers.R). Restates its namesake among H1 to H4 with one change, fixed after the test of H1 to H4: the 2023 and 2024 files are read as the union of their blocks (for each stamp, the row with the most of the case's columns present; kt_read(..., blocks = 'union')), since each block carries values only in its newest rows (out/after-blocks-2023-2024.csv). 2022 has been seen (no change found in it alone).",
+      "status": "tested"
+    },
+    {
+      "id": "H7",
+      "statement": "Change-point detection finds falls the monthly chart misses; 2023 and 2024 read as the union of their blocks (E5).",
+      "prediction_if_true": "PELT's share minus the chart's at 0.20 or more.",
+      "prediction_if_false": "0 or less.",
+      "decision_rule": "Number: H2's share minus the monthly chart's (threshold 6 standard errors, the next month beyond 3) on the same injections, both at a farm false-alarm rate of 0.095 on the known years. Supported at 0.20 or more; rejected at 0 or less; otherwise cannot tell. Rehearsal 0.510 (redraws 0.467 to 0.548). Restates its namesake among H1 to H4 with one change, fixed after the test of H1 to H4: the 2023 and 2024 files are read as the union of their blocks (for each stamp, the row with the most of the case's columns present; kt_read(..., blocks = 'union')), since each block carries values only in its newest rows (out/after-blocks-2023-2024.csv). 2022 has been seen (no change found in it alone).",
+      "status": "tested"
+    },
+    {
+      "id": "H8",
+      "statement": "The false-alarm line set on the known years holds on the held years; 2023 and 2024 read as the union of their blocks (E2).",
+      "prediction_if_true": "0.15 or less of shuffled farm windows show a change.",
+      "prediction_if_false": "0.30 or more.",
+      "decision_rule": "Number: the share of 200 farm windows (each turbine's 2022 to 2024 daily series shuffled in blocks of 7 days, seed 20261130 as in the rehearsal) with a change on any turbine at penalty 8. Supported at 0.15 or less; rejected at 0.30 or more; otherwise cannot tell. Rehearsal 0.095. Restates its namesake among H1 to H4 with one change, fixed after the test of H1 to H4: the 2023 and 2024 files are read as the union of their blocks (for each stamp, the row with the most of the case's columns present; kt_read(..., blocks = 'union')), since each block carries values only in its newest rows (out/after-blocks-2023-2024.csv). 2022 has been seen (no change found in it alone).",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-changes.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-injected-summary.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-injected-summary.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-null-by-turbine.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/21-tests.R",
+      "output": "out/test2-changes.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/21-tests.R",
+      "output": "out/test2-injected-summary.csv"
+    },
+    {
+      "id": "T7",
+      "hypothesis": "H7",
+      "script": "scripts/21-tests.R",
+      "output": "out/test2-injected-summary.csv"
+    },
+    {
+      "id": "T8",
+      "hypothesis": "H8",
+      "script": "scripts/21-tests.R",
+      "output": "out/test2-null-by-turbine.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "cannot_tell",
+      "deciding_number": 0,
+      "deciding_text": "0 of 6 turbines with a change in 2022 to 2024 (largest step none); turbines with fewer than 600 days: 1, 2, 3, 4, 5, 6 (supported: none; rejected: a change of 0.03 or more)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "cannot_tell",
+      "deciding_number": 280,
+      "deciding_text": "the share could not be computed: the window holds 280 to 284 days per turbine, and drawing 100 days at least 120 days from either end needs 340, so no fall could be injected; the number given is the fewest days of any turbine",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "cannot_tell",
+      "deciding_number": 280,
+      "deciding_text": "the share could not be computed: the window holds 280 to 284 days per turbine, and drawing 100 days at least 120 days from either end needs 340, so no fall could be injected; the number given is the fewest days of any turbine",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 0,
+      "deciding_text": "a change on some turbine in 0.0000 of 200 shuffled farm windows of 2022 to 2024 at penalty 8 (supported <= 0.15, rejected >= 0.30)",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "rejected",
+      "deciding_number": 1,
+      "deciding_text": "1 of 6 turbines with a change in 2022 to 2024 (largest step 0.0757); 873 to 885 days per turbine; turbines with fewer than 600 days: none (supported: none; rejected: a change of 0.03 or more)",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "supported",
+      "deciding_number": 0.633,
+      "deciding_text": "380 of 600 injected 5% falls found by PELT within 60 days, 0.633 (supported >= 0.60, rejected <= 0.40)",
+      "test": "T6"
+    },
+    {
+      "hypothesis": "H7",
+      "verdict": "supported",
+      "deciding_number": 0.47,
+      "deciding_text": "PELT 0.633 against the monthly chart 0.163 on the same 600 injected 5% falls, difference 0.470 (supported >= 0.20, rejected <= 0)",
+      "test": "T7"
+    },
+    {
+      "hypothesis": "H8",
+      "verdict": "supported",
+      "deciding_number": 0.015,
+      "deciding_text": "a change on some turbine in 0.0150 of 200 shuffled farm windows of 2022 to 2024 at penalty 8 (supported <= 0.15, rejected >= 0.30)",
+      "test": "T8"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "Turbine 4 was curtailed to 1 MW, half its rating, from 15 February to late July 2023, between gearbox particle alarms and a gearbox exchange. The test found one change on one turbine in 2022 to 2024: turbine 4 fell 0.0563 against its peers on 14 February 2023 and rose 0.0757 on 14 August, passing the penalty by about a fifth. Found in review: the log records 1,403 rows of technical curtailment from 15 February to 23 July ('T04 Curtailment to 1MW'), 417,690 kWh lost to it, and stop comments naming recurrent gearbox oil particle alarms and a gearbox exchange (7 to 21 July). Described after the tests: its 99th percentile at rated wind was 1,006 kW in the dip against 2,066 and 2,067 either side; it also fell short below 1 MW (-0.129 against -0.017 at peer power 600 to 1,000 kW). The others' residuals rose by up to 0.046 while it was down, as it is in their peers' median.",
+      "tests": [
+        "T5"
+      ],
+      "evidence": [
+        "out/test2-changes.csv",
+        "out/after-review-t4-cost.csv",
+        "out/after-review-t4-curtailment-log.csv",
+        "out/after-review-t4-comments.csv",
+        "out/after-review-t4-curtailment-kwh.csv",
+        "out/after-t4-above-rated.csv",
+        "out/after-t4-cap-by-week.csv",
+        "out/after-t4-by-band.csv",
+        "out/after-t4-pitch-rotor.csv",
+        "out/after-review-others-in-dip.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "Change-point detection (PELT) found injected 5% falls in the held years 0.633 of the time (redraws 0.600 to 0.667), against this monthly chart's 0.163 at the same false-alarm rate; 8% falls 0.867 against 0.475. Weakest on turbines 4 and 6 (0.31, 0.32; 0.792 without them); 3% falls never found on turbines 5 and 6. The chart is crude (its errors assume independent days); no CUSUM or EWMA rival was tried.",
+      "tests": [
+        "T6",
+        "T7"
+      ],
+      "evidence": [
+        "out/test2-injected-summary.csv",
+        "out/test2-injected-by-turbine.csv",
+        "out/after-review-h6-redraws.csv",
+        "out/test2-daily.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "On block-shuffled 2022 to 2024 series a change appeared on some turbine in 0.015 of 200 farm windows (0.095 on the known years): the line is conservative on these series.",
+      "tests": [
+        "T8"
+      ],
+      "evidence": [
+        "out/test2-null-by-turbine.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "Compare each turbine's output with its peers' and look for steps; and watch each turbine's top power while its peers are at rated, where a cap shows plainly."
+    },
+    {
+      "id": "A2",
+      "finding": "F1",
+      "action": "When one turbine is curtailed, leave it out of the others' peer reference for that time; otherwise the others look better than they are (up to 0.046 here)."
+    },
+    {
+      "id": "A3",
+      "finding": "F1",
+      "action": "Where a site's log is thinner than this farm's from 2022, the step against peers is what remains: in its known years no curtailment was logged at all."
+    },
+    {
+      "id": "A4",
+      "finding": "F2",
+      "action": "To date a fall in one turbine's output over months, change-point detection does better than a monthly chart; try a CUSUM or EWMA rival before preferring it to those."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Was turbine 4 short below 1 MW because of the curtailment's control or the gearbox?",
+      "why_data_cannot_answer": "Both acted over the same months; the data has no period with one and not the other."
+    },
+    {
+      "item": "Why were all turbines noisier against their peers in the held years?",
+      "why_data_cannot_answer": "Those years came in a later export; whether the export or the turbines changed cannot be told from this data."
+    },
+    {
+      "item": "Why do turbines 1 and 2 produce less against their peers in summer?",
+      "why_data_cannot_answer": "Inferred by day and by night; the data carries no cause."
+    },
+    {
+      "item": "How soon would a 5% fall be flagged while it happens? New hypothesis, untested: a sequential rule set on the known years finds it within a stated number of days.",
+      "why_data_cannot_answer": "This case looked back over whole windows; the held years are now spent."
+    }
+  ]
+}

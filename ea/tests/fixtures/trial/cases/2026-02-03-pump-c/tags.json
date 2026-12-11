@@ -1,0 +1,28 @@
+{
+  "short": "Made-up pump-c",
+  "data": "made-up data",
+  "questions": [
+    2
+  ],
+  "machine": "pump",
+  "part": "a part",
+  "goes_wrong": [
+    "wear"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "peer-compare"
+  ],
+  "method_notes": {},
+  "hypotheses": {},
+  "review": [
+    "The peer pump shared the same supply line.",
+    "A script read the wrong column."
+  ],
+  "rules_added": []
+}

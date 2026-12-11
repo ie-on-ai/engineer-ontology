@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H5,supported,0.95,190 of 200 gaps (95.0%) show a counter change of at most 7; 1200 of 1214 usable 30-minute windows (98.8%) are within 3% of their run's median rate; median window rate 11.03 counter units per minute

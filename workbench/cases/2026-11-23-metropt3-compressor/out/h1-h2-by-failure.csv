@@ -1,0 +1,5 @@
+failure,window_days,baseline_days,judged,share_window,share_baseline,rest_window,rest_baseline,share_ratio,rest_ratio,h1,h2
+1,1,12,TRUE,0.9865,0.08775,10,1375.5,11.24,0.01,TRUE,TRUE
+2,2,12,TRUE,0.24235,0.1739,1085,753,1.39,1.44,FALSE,FALSE
+3,3,9,TRUE,0.9884,0.1658,10,753,5.96,0.01,TRUE,TRUE
+4,1,12,TRUE,0.4672,0.1264,327,957,3.7,0.34,TRUE,TRUE

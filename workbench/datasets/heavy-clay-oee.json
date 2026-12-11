@@ -1,0 +1,25 @@
+{
+  "name": "heavy-clay-oee",
+  "title": "Heavy clay line: OEE per shift date before the programme",
+  "provider": "Ntoas, P., University of Cyprus (plant named in the README), via Zenodo",
+  "source_page": "https://zenodo.org/records/17855209",
+  "retrieved_at": "2026-11-23",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the Zenodo page and in README.md.",
+  "citation": "Ntoas, P. (2025). Overall Equipment Effectiveness and Downtime datasets in Heavy Clay production line (1.0). Zenodo. https://doi.org/10.5281/zenodo.17855209",
+  "guidebook_rel_path": "files/zenodo/heavy-clay-oee/2025-12-08/README.md",
+  "rel_path": "files/zenodo/heavy-clay-oee/2025-12-08/OEEdataset.csv",
+  "sha256": "63345e0ff79730e94b38b1b22dbc635c37680079de73632a10ec7dccd9c9dbcd",
+  "bytes": 5623,
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-01",
+    "note": "published in ie-on-ai/equipment-cards"
+  },
+  "shape": [
+    "one-unit",
+    "row-per-run",
+    "slow"
+  ]
+}

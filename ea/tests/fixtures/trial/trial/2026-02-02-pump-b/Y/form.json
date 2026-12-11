@@ -1,0 +1,17 @@
+{
+  "methods": [
+    "own-baseline",
+    "peer-compare",
+    "threshold"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "goes_wrong": [
+    "leak"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hypotheses": {}
+}

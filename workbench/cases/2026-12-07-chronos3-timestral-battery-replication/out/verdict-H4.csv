@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,supported,0.138,"MATR chronos3-base-min vs chronos3-base: share_in_time delta +0.138, share_early delta -0.062"

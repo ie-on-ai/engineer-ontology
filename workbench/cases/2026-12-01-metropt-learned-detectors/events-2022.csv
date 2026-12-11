@@ -1,0 +1,6 @@
+file,failure,start,end,type,component,source
+jan-jun,1,2022-02-28 21:53:00,2022-03-01 02:00:00,Air leak,Clients,"Veloso et al. 2022, Scientific Data, Table 2"
+jan-jun,2,2022-03-23 14:54:00,2022-03-23 15:24:00,Air leak,Air dryer,"Veloso et al. 2022, Scientific Data, Table 2"
+jan-jun,3,2022-05-30 12:00:00,2022-06-02 06:18:00,Oil leak,Compressor,"Veloso et al. 2022, Scientific Data, Table 2"
+apr-jul,1,2022-06-04 10:19:24,2022-06-04 14:22:39,Air leak,,"Zenodo record 7766691, failure table"
+apr-jul,2,2022-07-11 10:10:18,2022-07-14 10:22:08,Oil leak,,"Zenodo record 7766691, failure table"

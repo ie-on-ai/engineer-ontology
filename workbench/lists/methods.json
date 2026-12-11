@@ -1,0 +1,627 @@
+[
+  {
+    "id": "own-baseline",
+    "title": "a watch against the unit's own baseline or recent past, with limits from the data",
+    "when": "one unit's signals and a way to tell a normal stretch",
+    "questions": [
+      2,
+      5
+    ],
+    "needs": [
+      [
+        "normal-period",
+        "set-states",
+        "run-to-failure",
+        "fault-times",
+        "fault-kinds"
+      ]
+    ]
+  },
+  {
+    "id": "survival",
+    "title": "survival curves and hazard rates",
+    "when": "units followed until they fail or are removed, many still running",
+    "questions": [
+      5
+    ],
+    "needs": [
+      [
+        "fleet",
+        "several-units"
+      ],
+      "still-running",
+      [
+        "run-to-failure",
+        "maintenance-record"
+      ]
+    ]
+  },
+  {
+    "id": "repairable-system",
+    "title": "repairable-system reliability: the mean cumulative function, the power-law process (Crow-AMSAA) and trend tests (Laplace, Lewis-Robinson, MIL-HDBK-189)",
+    "when": "units that stop, are repaired and run again, with the time of each stop",
+    "questions": [
+      5
+    ],
+    "needs": [
+      [
+        "stops-or-states",
+        "fault-times",
+        "maintenance-record"
+      ]
+    ]
+  },
+  {
+    "id": "path-forecast",
+    "title": "forecasting the path toward a set limit (line, curve, pretrained models), for an early warning",
+    "when": "a slow degradation toward a set limit, unit by unit",
+    "questions": [
+      5
+    ],
+    "needs": [
+      "run-to-failure",
+      [
+        "repeated-runs",
+        "slow"
+      ]
+    ]
+  },
+  {
+    "id": "repeated-event",
+    "title": "detecting a repeated event and measuring it",
+    "when": "a repeated event inside a signal (a cut, a cycle)",
+    "questions": [
+      2,
+      5
+    ],
+    "needs": [
+      "repeated-runs"
+    ]
+  },
+  {
+    "id": "peers-same-moment",
+    "title": "testing the clock with something all units see, then comparing units at the same moment",
+    "when": "several units on what may be a shared clock",
+    "questions": [
+      3
+    ],
+    "needs": [
+      [
+        "several-units",
+        "fleet"
+      ],
+      "shared-clock"
+    ]
+  },
+  {
+    "id": "time-balance",
+    "title": "a time balance",
+    "when": "running, stops and planned time",
+    "questions": [
+      1
+    ],
+    "needs": [
+      "stops-or-states"
+    ]
+  },
+  {
+    "id": "spectrum-band",
+    "title": "a band from a spectrum",
+    "when": "vibration, one frequency region that carries a defect",
+    "questions": [
+      5
+    ],
+    "needs": [
+      "fast"
+    ]
+  },
+  {
+    "id": "change-points",
+    "title": "change-point detection (CUSUM, penalised segmentation)",
+    "when": "one long signal that may shift once or a few times",
+    "questions": [
+      2,
+      5,
+      3
+    ],
+    "needs": [
+      [
+        "slow",
+        "row-per-run",
+        "counters"
+      ]
+    ]
+  },
+  {
+    "id": "trajectory-alignment",
+    "title": "aligning trajectories (dynamic time warping), then comparing",
+    "when": "repeated runs of one program or batch, of different lengths",
+    "questions": [
+      3,
+      2
+    ],
+    "needs": [
+      "repeated-runs",
+      "unequal-runs"
+    ]
+  },
+  {
+    "id": "multivariate-control",
+    "title": "multivariate process control: PCA with Hotelling T² and residual (Q, SPE) statistics",
+    "when": "many correlated sensors and a normal period",
+    "questions": [
+      2,
+      4
+    ],
+    "needs": [
+      [
+        "normal-period",
+        "good-bad-runs",
+        "pass-fail",
+        "set-states"
+      ]
+    ]
+  },
+  {
+    "id": "multiway-pca",
+    "title": "multiway PCA for batches",
+    "when": "repeated batches of many correlated sensors and a normal set",
+    "questions": [
+      2,
+      4
+    ],
+    "needs": [
+      "repeated-runs",
+      [
+        "normal-period",
+        "good-bad-runs",
+        "set-states"
+      ]
+    ]
+  },
+  {
+    "id": "learned-detectors",
+    "title": "learned anomaly detectors (isolation forest, autoencoder) fitted on normal hours, with inputs read phase by phase",
+    "when": "many signals, normal operation to learn from",
+    "questions": [
+      2,
+      5
+    ],
+    "needs": [
+      [
+        "normal-period",
+        "no-labels",
+        "fault-times"
+      ]
+    ]
+  },
+  {
+    "id": "matrix-profile",
+    "title": "matrix profile: each window's distance to its nearest window of a normal stretch or of the series itself (discords), z-normalised or on raw values",
+    "when": "signals at seconds or faster, a normal stretch to match windows against or a long series to match against itself",
+    "questions": [
+      2
+    ],
+    "needs": [
+      [
+        "fast",
+        "seconds"
+      ]
+    ]
+  },
+  {
+    "id": "fault-classification",
+    "title": "fault-type classification",
+    "when": "labelled kinds of fault",
+    "questions": [
+      2
+    ],
+    "needs": [
+      "fault-kinds"
+    ]
+  },
+  {
+    "id": "map-classification",
+    "title": "pattern classification on a map per run (a wafer map): a small convolutional network on the map, against a classifier on numbers read from it",
+    "when": "a map of pass and fail (or a value) per run on a fixed grid, with labelled patterns; judge on whole lots or later runs the model never saw, and the network as the mean of several trainings",
+    "questions": [
+      4,
+      2
+    ],
+    "needs": [
+      [
+        "map-per-run"
+      ],
+      [
+        "fault-kinds"
+      ]
+    ]
+  },
+  {
+    "id": "remaining-life-regression",
+    "title": "remaining-useful-life regression",
+    "when": "units run to failure, enough of them",
+    "questions": [
+      5
+    ],
+    "needs": [
+      "run-to-failure",
+      [
+        "several-units",
+        "fleet"
+      ]
+    ]
+  },
+  {
+    "id": "state-space-filter",
+    "title": "state-space models and Kalman filtering",
+    "when": "a hidden state that drifts, seen through noisy measurements",
+    "questions": [
+      5,
+      2
+    ],
+    "needs": [
+      "run-to-failure",
+      "repeated-runs",
+      "condition-readings"
+    ]
+  },
+  {
+    "id": "envelope-orders",
+    "title": "envelope analysis and order tracking",
+    "when": "rotating parts, fast sampling",
+    "questions": [
+      2,
+      5
+    ],
+    "needs": [
+      "fast",
+      "rotating"
+    ]
+  },
+  {
+    "id": "synchronous-averaging",
+    "title": "time-synchronous averaging",
+    "when": "rotating parts, fast sampling, a shaft angle to average over",
+    "questions": [
+      2,
+      5
+    ],
+    "needs": [
+      "fast",
+      "rotating"
+    ]
+  },
+  {
+    "id": "motor-current",
+    "title": "motor current signature analysis (the current's space-vector magnitude, sidebands of one phase)",
+    "when": "a drive's motor currents",
+    "questions": [
+      2
+    ],
+    "needs": [
+      "fast",
+      "rotating"
+    ]
+  },
+  {
+    "id": "lead-lag",
+    "title": "lead-lag and cross-correlation between units",
+    "when": "several units seeing the same conditions, at seconds",
+    "questions": [
+      3
+    ],
+    "needs": [
+      [
+        "several-units",
+        "fleet"
+      ],
+      "shared-clock",
+      [
+        "seconds",
+        "fast"
+      ]
+    ]
+  },
+  {
+    "id": "virtual-metrology",
+    "title": "predicting the product measurement from the signals (virtual metrology)",
+    "when": "equipment signals plus a product measurement per run",
+    "questions": [
+      4
+    ],
+    "needs": [
+      [
+        "product-measure",
+        "pass-fail"
+      ]
+    ]
+  },
+  {
+    "id": "event-sequences",
+    "title": "sequence and event-log mining",
+    "when": "only events and alarms, no signals",
+    "questions": [
+      1,
+      3
+    ],
+    "needs": [
+      [
+        "alarms",
+        "events-only"
+      ]
+    ]
+  },
+  {
+    "id": "alarm-floods-episodes",
+    "title": "alarm floods and frequent episodes",
+    "when": "alarm logs with bursts",
+    "questions": [
+      1,
+      3
+    ],
+    "needs": [
+      "alarms"
+    ]
+  },
+  {
+    "id": "switchback-experiment",
+    "title": "a switchback experiment: a change switched on and off in alternating blocks, judged on against off in like conditions",
+    "when": "a change the operator can switch on and off at will, logged with its state, and an outcome of the units it acts on",
+    "questions": [
+      4,
+      2
+    ],
+    "needs": [
+      [
+        "set-states",
+        "set-values"
+      ]
+    ]
+  },
+  {
+    "id": "synthetic-control",
+    "title": "synthetic control and staggered difference-in-differences: a change's effect on each unit it was made on, from a weighted set of units not yet changed, fitted before the change",
+    "when": "several units, a change made on some of them (or on all, one after another) at recorded dates, and an outcome logged before and after",
+    "questions": [
+      4,
+      2
+    ],
+    "needs": [
+      [
+        "several-units",
+        "fleet"
+      ],
+      [
+        "maintenance-record",
+        "set-states"
+      ]
+    ]
+  },
+  {
+    "id": "hidden-markov-model",
+    "title": "a hidden Markov model: a unit's operating states read from its signals as a hidden chain, the signals of each state fitted together with the chances of moving between states",
+    "when": "signals logged over time on a unit that moves between a few operating states; best with a logged state the model never sees, to check it against",
+    "questions": [
+      1,
+      3
+    ],
+    "needs": [
+      [
+        "slow",
+        "seconds"
+      ],
+      [
+        "state-in-signal",
+        "stops-or-states"
+      ]
+    ]
+  },
+  {
+    "id": "markov-chain",
+    "title": "a Markov chain of logged states: the chances of moving from each state to each other, the shares of time they settle to and the time spent in each, with a check of the memoryless assumption",
+    "when": "a log of each unit's state over time, with enough moves between states to count",
+    "questions": [
+      1,
+      5
+    ],
+    "needs": [
+      [
+        "stops-or-states",
+        "set-states"
+      ]
+    ]
+  },
+  {
+    "id": "empirical-bayes",
+    "title": "empirical-Bayes shrinkage of rates across units: each unit's rate pulled toward the fleet's by how little it has been watched, with the spread between units estimated from the data (gamma-Poisson, beta-binomial)",
+    "when": "many units or kinds of unit, each with a count of events and an exposure, some watched for far less than others",
+    "questions": [
+      5,
+      3
+    ],
+    "needs": [
+      [
+        "fleet",
+        "several-units"
+      ],
+      [
+        "run-to-failure",
+        "fault-times",
+        "stops-or-states"
+      ]
+    ]
+  },
+  {
+    "id": "mixed-effects-path",
+    "title": "mixed-effects degradation paths: each unit's level and slope drawn around the fleet's (random effects), with fixed effects for what the units share (the year's weather, a type), fitted by REML (Lu and Meeker)",
+    "when": "many like units, each with a degrading measure read again and again over time",
+    "questions": [
+      3,
+      5
+    ],
+    "needs": [
+      [
+        "fleet",
+        "several-units"
+      ],
+      [
+        "slow",
+        "repeated-runs",
+        "row-per-run"
+      ]
+    ]
+  },
+  {
+    "id": "wiener-degradation",
+    "title": "stochastic degradation processes: a unit's degradation measure as a Wiener process with drift (or a gamma process), read through noise, its state and its chance of crossing a limit carried from reading to reading by a Kalman filter",
+    "when": "many like units, each read again and again on a measure that wears toward a limit, where a unit's recent readings may say more than its older ones",
+    "questions": [
+      5,
+      2
+    ],
+    "needs": [
+      [
+        "fleet",
+        "several-units"
+      ],
+      [
+        "repeated-runs",
+        "slow",
+        "row-per-run",
+        "counters"
+      ]
+    ]
+  },
+  {
+    "id": "functional-data",
+    "title": "functional data analysis: each unit's curve over a period (power against wind, a cycle's trace) taken as one object; its depth among the peers' curves at the same time, curve-shape outliers, distances between curves",
+    "when": "several units whose behaviour over a period is a curve against a driving variable, on a shared clock",
+    "questions": [
+      3,
+      2
+    ],
+    "needs": [
+      [
+        "several-units",
+        "fleet"
+      ],
+      "shared-clock",
+      [
+        "slow",
+        "seconds"
+      ]
+    ]
+  },
+  {
+    "id": "sensor-cross-check",
+    "title": "a sensor cross-checked against the same quantity measured by units nearby: whether a shift is in the instrument or in the machine, by reading the unit's output against a reference its own change could not touch",
+    "when": "several units on a shared clock measuring the same driving quantity (wind, temperature, flow), and a unit whose behaviour changed against its own sensor",
+    "questions": [
+      3,
+      2
+    ],
+    "needs": [
+      [
+        "several-units",
+        "fleet"
+      ],
+      "shared-clock"
+    ]
+  },
+  {
+    "id": "conformal-prediction",
+    "title": "conformal prediction: a set of answers (a range of windows, a list of classes) for each unit, with thresholds set on calibration units whose outcomes are known so that the set holds the truth for a promised share of units, label by label when one outcome is rare",
+    "when": "units with a model's score and an outcome, and a calibration set of units drawn the way the units to be judged are; a range is wanted that keeps its promise rather than a single figure",
+    "questions": [
+      5,
+      2,
+      4
+    ],
+    "needs": [
+      [
+        "fleet",
+        "several-units"
+      ],
+      [
+        "run-to-failure",
+        "fault-times",
+        "maintenance-record",
+        "good-bad-runs",
+        "pass-fail",
+        "fault-kinds"
+      ]
+    ]
+  },
+  {
+    "id": "load-disaggregation",
+    "title": "load disaggregation: which machine is on, and how much it draws, read from one meter upstream of them all, from its switching edges labelled by each machine's signature where the machines' own meters are known",
+    "when": "a main meter on a shared clock with machines that, for a time, carry their own meters to learn from; worth trying only when the machines carry a fair share of the main meter's energy and their steps stand out of its other loads' steps",
+    "questions": [
+      1
+    ],
+    "needs": [
+      [
+        "several-units",
+        "fleet"
+      ],
+      [
+        "shared-clock"
+      ],
+      [
+        "seconds",
+        "fast"
+      ]
+    ]
+  },
+  {
+    "id": "first-principles-residual",
+    "title": "a residual against normal running modelled from physics (the pump affinity laws, a maker's curves), carried to a speed or a unit with no healthy run",
+    "when": "a machine whose normal behaviour follows a known law of a set value (power with the cube of speed, a maker's curve against flow); fit the law's free terms on healthy runs at some settings and judge it at a setting held back, against the same law with fewer fitted terms",
+    "questions": [
+      2
+    ],
+    "needs": [
+      [
+        "set-values"
+      ],
+      [
+        "normal-period",
+        "set-states"
+      ]
+    ]
+  },
+  {
+    "id": "rainflow-damage",
+    "title": "a load count by rainflow and Miner's rule: the reversals of a load signal (a torque, a force, a strain) paired into cycles by the ASTM E1049 rainflow method, each cycle's range raised to a fatigue exponent and summed, as a relative count of fatigue damage",
+    "when": "a load signal logged fast enough to see each swing, on units whose use is to be counted in load rather than in hours; it counts load, not wear, unless failures or inspections are there to tie it to; set it beside the plain counts (hours, fuel) before relying on it",
+    "questions": [
+      5
+    ],
+    "needs": [
+      [
+        "seconds",
+        "fast"
+      ],
+      [
+        "changing-speed",
+        "state-in-signal"
+      ]
+    ]
+  },
+  {
+    "id": "designed-sweep",
+    "title": "a designed one-factor sweep judged against a repeated standard: each level's step counted in spreads of the standard's repeats, called only when the steps follow the setting's dose in order and span a set number of spreads",
+    "when": "settings stepped one at a time away from a standard, each level run as a block, and the standard itself run again across the record; the levels' order in time often follows the dose, so a drift with the day mimics a dose response: say what the design cannot separate",
+    "questions": [
+      4
+    ],
+    "needs": [
+      "repeated-runs",
+      [
+        "set-states",
+        "set-values"
+      ]
+    ]
+  }
+]

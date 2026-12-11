@@ -1,0 +1,28 @@
+{
+  "short": "Made-up mill",
+  "data": "made-up data",
+  "questions": [
+    2
+  ],
+  "machine": "mill",
+  "part": "a part",
+  "goes_wrong": [
+    "drift"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "change-points",
+    "threshold"
+  ],
+  "method_notes": {},
+  "hypotheses": {},
+  "review": [
+    "The change point fell on a holiday."
+  ],
+  "rules_added": []
+}

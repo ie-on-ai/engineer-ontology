@@ -1,0 +1,25 @@
+{
+  "id": "YYYY-MM-DD-name",
+  "title": "One line: the machine and the question",
+  "question": 2,
+  "status": "context",
+  "dataset": "name-in-datasets",
+  "context": {
+    "equipment": "What the machine is and does",
+    "process": "What process runs on it and what one cycle looks like",
+    "data_reach": {
+      "collected": "Which signals, over what period, at what interval",
+      "how": "How the data was collected and by whom",
+      "misses": "What the collection does not capture"
+    },
+    "limits": [],
+    "events": []
+  },
+  "inferred": [],
+  "hypotheses": [],
+  "tests": [],
+  "verdicts": [],
+  "findings": [],
+  "actions": [],
+  "open_items": []
+}

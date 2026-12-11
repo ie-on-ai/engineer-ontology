@@ -1,0 +1,15 @@
+{
+  "methods": [
+    "change-points"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "goes_wrong": [
+    "drift"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hypotheses": {}
+}

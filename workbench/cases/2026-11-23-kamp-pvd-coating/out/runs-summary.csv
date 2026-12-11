@@ -1,0 +1,10 @@
+measure,0%,25%,50%,75%,100%
+minutes from first to last row,504,1057.5,1211,1450.5,6991
+minutes from first advance to last row before the next reset,140,506,612,797,2076
+minutes from first advance to last advance (clock),140,506,612,797,2076
+minute stamps holding at least one row,114,423,467,493,654
+counter units per clock minute of advancing,2.4,6.6,8.6,9.8,11.3
+counter units per minute stamp with a powered row,10.1,10.6,10.8,11.8,13.3
+coated length reached,1318,4876,4973,5168,6964
+set-power levels,1,9,17,23,42
+rows,1041,2598.5,4068,6313.5,9952

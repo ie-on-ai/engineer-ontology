@@ -1,0 +1,28 @@
+{
+  "name": "matr-fast-charge-2017-05-12",
+  "title": "MATR fast-charge cells (Severson et al. 2019), batch 2017-05-12, MATLAB struct",
+  "provider": "Toyota Research Institute, Stanford and MIT, via the TRI Experimental Data Platform (data.matr.io)",
+  "source_page": "https://data.matr.io/1/projects/5c48dd2bc625d700019f3204",
+  "rel_path": "files/matr/severson-2019-fast-charge/2019-03-11/2017-05-12_batchdata_updated_struct_errorcorrect.mat",
+  "sha256": "9d928ab978f0e3c70b31cb833a749fedd35094d01af76475d69b40aa3497f5ba",
+  "bytes": 3025320241,
+  "retrieved_at": "2026-11-28",
+  "terms": "Creative Commons Attribution 4.0, as stated on the project page. Cite the paper. Nothing is redistributed from this repo.",
+  "citation": "Severson, K. A., Attia, P. M., et al. (2019). Data-driven prediction of battery cycle life before capacity degradation. Nature Energy, 4, 383-391. https://doi.org/10.1038/s41560-019-0356-8",
+  "guidebook_rel_path": null,
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-08",
+    "note": "open data under CC-BY-4.0; cards and figures cite the source"
+  },
+  "shape": [
+    "several-units",
+    "repeated-runs",
+    "run-to-failure",
+    "condition-readings",
+    "row-per-run",
+    "set-values"
+  ]
+}

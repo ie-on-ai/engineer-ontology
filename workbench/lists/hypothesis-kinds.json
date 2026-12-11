@@ -1,0 +1,47 @@
+[
+  {
+    "id": "shows",
+    "title": "it shows",
+    "means": "the fault, wear or state shows in a signal"
+  },
+  {
+    "id": "warns",
+    "title": "it warns",
+    "means": "it shows early enough to act on"
+  },
+  {
+    "id": "quiet",
+    "title": "it stays quiet",
+    "means": "healthy running is rarely flagged"
+  },
+  {
+    "id": "beats",
+    "title": "A beats B",
+    "means": "one method or signal does better than another"
+  },
+  {
+    "id": "carries",
+    "title": "it carries over",
+    "means": "what was set on one part holds on another: a later time, another unit, another kind"
+  },
+  {
+    "id": "alike",
+    "title": "units are alike",
+    "means": "units behave as their peers do"
+  },
+  {
+    "id": "record",
+    "title": "the record is right",
+    "means": "the data means what it is taken to mean"
+  },
+  {
+    "id": "relates",
+    "title": "one thing goes with another",
+    "means": "a factor goes with an outcome"
+  },
+  {
+    "id": "changed",
+    "title": "it changed",
+    "means": "something differs between two periods: a step, a drift, before and after"
+  }
+]

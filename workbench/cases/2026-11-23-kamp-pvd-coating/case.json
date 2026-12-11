@@ -1,0 +1,372 @@
+{
+  "id": "2026-11-23-kamp-pvd-coating",
+  "title": "PVD coating machine PVD06: what normal operation looks like and what stands out",
+  "question": 2,
+  "status": "done",
+  "dataset": "kamp-pvd72",
+  "context": {
+    "equipment": "PVD06 (PVD 6호기) at a stainless-steel surface treatment company: a coil coating line, chamber vacuum 0.13 Pa, coating width 1,200 mm (guidebook p.12). It has an ion source, two power supplies (A, B) and a bias supply.",
+    "process": "PVD coating of rolled stainless steel for automotive mouldings, building panels and appliances (guidebook). The coated-length counter climbs and returns to zero 277 times; whether each climb is one coil is not documented.",
+    "data_reach": {
+      "collected": "In the public file only the ion source is readable: set value, output voltage, output current, actual power, arc count, status and coated length. 424,900 rows from 2023-09-12 to 2024-02-06. Temperature and humidity are real readings only from 2023-12.",
+      "how": "Sensors to a PLC, then by Ethernet to the MES and an MSSQL database; nominally every 3 seconds, and also whenever a value changes (guidebook p.5). The public file stacks five tables one after another, each forward-filled, and writes time to the minute.",
+      "misses": "Power supply A, power supply B and bias are fully masked. Work orders are masked. No quality result, no defect label, no recipe or product identity, no maintenance or part-change record, no vacuum or gas reading. Arc count is zero in every row. Seconds are missing from the timestamps."
+    },
+    "limits": [
+      {
+        "signal": "all ion-source signals",
+        "kind": "none",
+        "value": null,
+        "source": "No limits are given in the guidebook or the file"
+      }
+    ],
+    "events": [
+      {
+        "when": "2023-12 (the fifth block starts 2023-12-11 14:16)",
+        "what": "Temperature and humidity start to vary; before that both columns hold 2 or 3 distinct values a month",
+        "source": "out/census-temp-humi-by-month.csv, out/blocks.csv; the guidebook (printed p.12) lists a temperature and humidity sensor on PVD06 under installations"
+      },
+      {
+        "when": "2023-12-11 to 2023-12-12",
+        "what": "Three stretches powered for 143, 322 and 560 minutes while the length counter stayed below 50",
+        "source": "out/runs-check.csv"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "item": "The file is five stacked tables",
+      "meaning": "Rows 0-424,899 are the ion-source table. The next three blocks are probably the masked power A, power B and bias tables, and the last is the temperature and humidity table. In blocks 2 to 5 every ion-source column holds one frozen value.",
+      "basis": "Time steps backward 4 times along the row index; out/blocks.csv shows 1 distinct value per ion-source column in blocks 2-5"
+    },
+    {
+      "item": "item_length_ionsrc",
+      "meaning": "A counter of coated length that advances in steps of 6 or 7 and resets 277 times. Unit not stated.",
+      "basis": "Guidebook: 생산된 코팅 길이; sawtooth in figures/a; out/counter-steps.csv; out/facts.csv"
+    },
+    {
+      "item": "Status codes",
+      "meaning": "19 = output on; 2 = output off; 3 = switching on or off; 0 = seen twice",
+      "basis": "out/census-status-vs-power.csv: share of rows with power above zero is 1.000, 0.008 and 0.666"
+    },
+    {
+      "item": "setup_volt_ionsrc",
+      "meaning": "The set value the output voltage follows. The guidebook calls it set power (설정전력), but the output voltage sits on it.",
+      "basis": "figures/b2: voltage equals the set value through the run"
+    },
+    {
+      "item": "temp_value, humi_value",
+      "meaning": "Probably tenths of a degree C and tenths of a percent. Two temperature rows are impossible (1,000 or more).",
+      "basis": "Medians near 200 and 26 in winter months (out/census-temp-humi-by-month.csv); the two impossible rows in out/facts.csv"
+    },
+    {
+      "item": "Unit of the counter",
+      "meaning": "Metres, as a working assumption (agreed at the checkpoint, 2026-11-23).",
+      "basis": "About 10.8 units per minute stamp with a powered row and runs near 5,000 (out/runs-summary.csv); the guidebook judges quality per 100 m. Not documented."
+    },
+    {
+      "item": "A run",
+      "meaning": "One climb of the counter, taken as one coil until someone at a coil line confirms it (agreed at the checkpoint, 2026-11-23).",
+      "basis": "About one run start a day (out/runs-per-day.csv); half of runs end between 4,876 and 5,168 (out/runs-summary.csv)"
+    },
+    {
+      "item": "The stepped set value at the start of a run",
+      "meaning": "A conditioning ramp, as a working label only (agreed at the checkpoint, 2026-11-23). H2 did not decide whether the pattern holds.",
+      "basis": "figures/b2 and figures/d; the reason is an operating practice the file does not record"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Along one coil, at an unchanged set value, the ion-source current drifts down.",
+      "prediction_if_true": "In at least 80% of runs whose set value is the same at counter 1,000 and 4,000, the median current at 3,900-4,100 is lower than at 900-1,100. (The 80% line was written after a first look that showed 75 of 80 without holding the set value fixed.)",
+      "prediction_if_false": "The share is near 50%, or the fall disappears once runs with a changed set value are removed.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "Every run starts with the set value raised in steps to a plateau.",
+      "prediction_if_true": "In at least 80% of runs the set value only steps upward until it reaches its most-used level, and reaches it before counter 1,000.",
+      "prediction_if_false": "Many runs start directly at the plateau, step down, or keep stepping past counter 1,000.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The plateau set value changes in jumps on particular dates, not gradually.",
+      "prediction_if_true": "Plateau values fall into a few levels, and consecutive runs share a level for a week or more before a change.",
+      "prediction_if_false": "Plateau values vary from run to run with no date pattern.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "At the same set value and the same position along the coil, current falls from run to run and then jumps back up, as a consumable wears and is replaced.",
+      "prediction_if_true": "Current at counter 900-1,100, within one plateau level and in run order, shows a falling trend broken by a few upward jumps larger than the run-to-run scatter.",
+      "prediction_if_false": "No trend in run order, or the level changes only with the plateau value.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "Within the minutes that hold rows, line speed is nearly constant, and the counter does not advance across gaps in the rows.",
+      "prediction_if_true": "Inside a run, counter units per minute stamp with a row stay within 3% of the run's median; across gaps of 10 minutes or more the counter changes by no more than one step.",
+      "prediction_if_false": "The counter advances across gaps at about the usual rate, so the gaps are lost collection and not pauses.",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "The three powered stretches of 2023-12-11 and 12-12 with a still counter were real coils with the counter not counting.",
+      "prediction_if_true": "Their set-value steps, current level and current drift fall inside the range of the 87 runs, and their powered minutes correspond to a normal coil at the usual speed.",
+      "prediction_if_false": "Their profile differs from runs: constant current, no start-up steps, or a set value not used in runs.",
+      "status": "tested"
+    },
+    {
+      "id": "H7",
+      "statement": "The temperature reading follows the process, not the weather.",
+      "prediction_if_true": "From 2023-12-11, temperature during powered minutes is higher than in idle minutes of the same day by more than the day-to-day scatter, and rises through a run.",
+      "prediction_if_false": "Temperature shows no difference between powered and idle minutes.",
+      "status": "tested"
+    },
+    {
+      "id": "H8",
+      "statement": "The gaps in the rows while the counter is advancing sit near the start of the run, as a hold before steady coating.",
+      "prediction_if_true": "At least 80% of gaps of 10 minutes or more begin at a counter value of 100 or less.",
+      "prediction_if_false": "Fewer than 50% begin at a counter of 100 or less: the gaps are spread along the run.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/14-h1-current.R",
+      "output": "out/h1-per-run.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/12-h2-startup.R",
+      "output": "out/h2-per-run.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/13-h3-plateau.R",
+      "output": "out/h3-episodes.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/15-h4-run-to-run.R",
+      "output": "out/h4-segments.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/10-h5-h8-gaps.R",
+      "output": "out/h5-gaps.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/11-h6-odd-stretches.R",
+      "output": "out/h6-features.csv"
+    },
+    {
+      "id": "T7",
+      "hypothesis": "H7",
+      "script": "scripts/16-h7-temperature.R",
+      "output": "out/h7-per-day.csv"
+    },
+    {
+      "id": "T8",
+      "hypothesis": "H8",
+      "script": "scripts/10-h5-h8-gaps.R",
+      "output": "out/h8-gap-positions.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 0.9412,
+      "deciding_text": "64 of 68 eligible runs (set value unchanged from counter 900 to 4,100) have lower current at 3,900-4,100 (94.1%); median change -1.80 (-7.4%). Looser version, set value not held fixed: 75 of 80 runs with both positions",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.7701,
+      "deciding_text": "67 of 87 runs fit (77.0%): only upward steps before the plateau and plateau reached before counter 1,000. 61 runs start directly at the plateau; 19 have a downward step before it; 2 reach the plateau at counter 1,000 or later; median 0 upward steps",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.5287,
+      "deciding_text": "3 plateau values hold 90% of runs (5 distinct in all); 21 episodes, median 3 runs per episode; 46 of 87 runs (52.9%) sit in episodes of 7 days or more. The dates each level changed are in out/h3-episodes.csv",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.5,
+      "deciding_text": "The rule reads two ways and they disagree: 1 of 2 segments with 4+ runs (would be supported), 1 of 3 segments in all (would not). Undecided. largest level: plateau 150 with 33 runs, 2 jumps, 2 judged segments, 50% of them with rho <= -0.5. Levels with 8+ runs: 150 (33 runs, 2 jumps); 120 (31 runs, 1 jumps); 140 (15 runs, 0 jumps). The file has no product identity, so this speaks of a pattern and names no cause",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "supported",
+      "deciding_number": 0.95,
+      "deciding_text": "190 of 200 gaps (95.0%) show a counter change of at most 7; 1200 of 1214 usable 30-minute windows (98.8%) are within 3% of their run's median rate; median window rate 11.03 counter units per minute",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "cannot_tell",
+      "deciding_number": 2,
+      "deciding_text": "2 of 3 stretches are run-like. 2023-12-11 05:36:00: run-like; 2023-12-11 08:45:00: fails step-up; 2023-12-12 04:10:00: run-like. Powered minute stamps of the two 2023-12-11 stretches together: 465; runs' median: 456",
+      "test": "T6"
+    },
+    {
+      "hypothesis": "H7",
+      "verdict": "cannot_tell",
+      "deciding_number": 103,
+      "deciding_text": "25 usable days: median powered-minus-idle temperature 103.0 (tenths of a degree as recorded), scatter of idle medians 18.0, 100% of days positive. Rise through a run: 19 of 30 runs positive (63%), median rise 40.0",
+      "test": "T7"
+    },
+    {
+      "hypothesis": "H8",
+      "verdict": "rejected",
+      "deciding_number": 0.435,
+      "deciding_text": "87 of 200 gaps (43.5%) begin at a counter of 100 or less",
+      "test": "T8"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "Along a run, with the set value unchanged, the ion-source current is lower later in the run: in 64 of 68 such runs it is lower at counter 3,900-4,100 than at 900-1,100, by a median of 1.80 (7.4%).",
+      "tests": [
+        "T1"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "While rows are being written the counter advances at a steady rate (1,200 of 1,214 half-hour windows within 3% of their run's median; median 11.03 counter units per minute), and across gaps in the rows it does not advance: it moves by at most one step across 190 of 200 gaps of 10 minutes or more. This fits a line that stands still in the gaps; it would also fit a collection dropout that froze the counter, and the file cannot tell the two apart.",
+      "tests": [
+        "T5"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "The gaps sit at the two ends of a run, not only at its start: of 200 gaps, 87 begin at a counter of 100 or less and 100 at 4,000 or more; 13 fall between. Together they span 17,276 minutes, 30.6% of the advancing span of all runs. The 4,000 cut was chosen after H8 was rejected, so this is a description found afterwards, not a tested prediction.",
+      "tests": [
+        "T8",
+        "T5"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "Described, not decided (H3 and H4 both ended as cannot tell). Three set-value levels (150, 120, 140) hold 90% of runs and alternate in 21 episodes. Within a level, the current at counter 900-1,100 falls from run to run in three of five stretches of 4 or more runs: level 120 from 2023-11-28 (24.8 to 19.4 over 17 runs, rho -0.90), level 140 (26.3 to 22.3 over 15 runs, rho -0.83), level 150 early on (rho -0.61 over 6 runs). At level 150 from 2023-10-19 it does not (rho -0.12 over 25 runs).",
+      "tests": [
+        "T4",
+        "T3"
+      ]
+    },
+    {
+      "id": "F5",
+      "statement": "Partial (H7 ended as cannot tell). The temperature reading is higher in powered minutes than in idle minutes of the same day on all 25 usable days, by a median of 103 tenths of a degree against a between-day scatter of 18. A rise through a run was seen in only 19 of 30 runs, under the 70% line, and 13,099 of 16,331 powered minute stamps have no temperature reading.",
+      "tests": [
+        "T7"
+      ]
+    },
+    {
+      "id": "F6",
+      "statement": "Undecided (H6 ended as cannot tell). Of the three powered stretches of 2023-12-11 and 12-12 whose counter stayed below 50, two pass every run-likeness test and the third lacks a step-up of the set value. The shortest has 143 powered minute stamps, below the runs' 5th percentile of 248. Added together afterwards, the two of 2023-12-11 hold 465 against a median of 456 for runs; that sum was not part of the rule.",
+      "tests": [
+        "T6"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "advice": "Current is lower at the later position along a run, so a baseline for ion-source current that depends on position and set level is worth testing against a flat one.",
+      "finding": "F1"
+    },
+    {
+      "id": "A2",
+      "advice": "Record chamber pressure or gas flow next to the ion-source signals. Without it a fall in current along a run cannot be set against gas conditions.",
+      "finding": "F1"
+    },
+    {
+      "id": "A3",
+      "advice": "Record what the line is doing during each gap (stopped, and why, or running without collection). The gaps span about three tenths of the advancing span, so this is the largest time question the data raises.",
+      "finding": "F3"
+    },
+    {
+      "id": "A4",
+      "advice": "Track current at a fixed position and set level from run to run, and record every consumable change, cleaning and product change with its date. That is what would turn the run-to-run fall into either a wear indicator or a product effect.",
+      "finding": "F4"
+    },
+    {
+      "id": "A5",
+      "advice": "Record whether the length counter ran during every powered stretch, so that a stretch like those of 2023-12-11 and 12-12 can be told apart from a coil the counter missed.",
+      "finding": "F6"
+    },
+    {
+      "id": "A6",
+      "advice": "Powered minutes read higher on the temperature sensor. Whether it also follows the room is not shown; if room conditions matter, check the sensor against a reading away from the process.",
+      "finding": "F5"
+    }
+  ],
+  "open_items": [
+    {
+      "item": "What unit the length counter is in, and whether one tooth is one coil",
+      "why_data_cannot_answer": "The guidebook gives no unit and the file has no coil or work-order identity (masked)"
+    },
+    {
+      "item": "Whether the clock is local time: 89% of ion-source minutes fall between 01:00 and 10:59 as written",
+      "why_data_cannot_answer": "Night shift and a clock 9 hours behind Korean time look the same in the file; if H7 holds, the temperature reading follows the process and cannot serve as a daylight clock"
+    },
+    {
+      "item": "Why the guidebook states 2023-09-12 to 2023-10-12 while the file runs to 2024-02-06",
+      "why_data_cannot_answer": "A documentation question; the file only shows that the later months exist"
+    },
+    {
+      "item": "What quality looked like for each coil",
+      "why_data_cannot_answer": "No quality result is in the public file; the guidebook reports only an overall defect rate (7.6% before, 6.6% after)"
+    },
+    {
+      "item": "What the masked supplies (A, B, bias) were doing",
+      "why_data_cannot_answer": "All three are masked in every row"
+    },
+    {
+      "item": "Whether a gap in the rows while the counter is advancing is a pause of the line or lost collection",
+      "why_data_cannot_answer": "Rows are written on change and no line-speed or collection-status signal is in the file; H5 tests what the counter does across gaps"
+    },
+    {
+      "item": "Whether the three powered stretches of 2023-12-11 and 12-12 are tied to work on the data collection those days",
+      "why_data_cannot_answer": "The temperature table starts 2023-12-11 14:16 (out/blocks.csv), which only shows the dates coincide; no installation record is in the file"
+    },
+    {
+      "item": "H2, whether the set value is stepped up at the start of each run: not decided. 67 of 87 runs fit, under the 80% line.",
+      "why_data_cannot_answer": "The rule as fixed reads from the counter reset. In 61 runs the set value is already at the plateau level at the first row of 100 or more, a median of 595 minutes before the first advance, so the rule measured the time before coating; from the first advance on, 83 of 87 runs do change their set value (out/h2-why-undecided.csv). A rule that counts steps from the first advance is a new hypothesis for a later pass, not a re-run of this one."
+    },
+    {
+      "item": "H3, whether the plateau level changes in jumps held for a week or more: not decided. 21 episodes with a median of 3 runs; 46 of 87 runs (52.9%) sit in episodes of 7 days or more.",
+      "why_data_cannot_answer": "The levels alternate too often for the rule; whether each level is a product cannot be seen, since product and work-order identity are masked"
+    },
+    {
+      "item": "H6, whether the three stretches of 2023-12-11 and 12-12 were coils the counter missed: not decided by the rule (2 of 3 run-like).",
+      "why_data_cannot_answer": "The rule judged each stretch alone; the 08:45 stretch of 2023-12-11 looks like the continuation of the 05:36 one. No coil identity or collection log is in the file to confirm it"
+    },
+    {
+      "item": "H7 part 2, whether temperature rises through a run: 19 of 30 runs, under the 70% line.",
+      "why_data_cannot_answer": "13,099 of 16,331 powered minute stamps have no temperature minute, so most of each run has no temperature reading"
+    },
+    {
+      "item": "H4, whether current falls run after run within a level and then jumps back: not decided. The rule's phrase 'at least half of its segments' reads two ways (1 of 2 segments with 4 or more runs, or 1 of 3 segments in all) and the two disagree.",
+      "why_data_cannot_answer": "The rule was ambiguous, found in review after the run; it was not changed. A sharper rule is a new hypothesis. The cause of any fall also needs consumable and product records the file does not hold."
+    }
+  ]
+}

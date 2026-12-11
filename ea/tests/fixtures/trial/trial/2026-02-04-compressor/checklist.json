@@ -1,0 +1,7 @@
+{
+  "items": [
+    {"id": "c1", "text": "The plan follows the band with the motor's speed.", "from": {"review": 1}},
+    {"id": "c2", "text": "The plan reads the speed before it fixes a band.", "from": {"rule": "band-follows-speed"}}
+  ],
+  "dropped": []
+}

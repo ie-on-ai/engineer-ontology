@@ -1,0 +1,1 @@
+{"tools": ["unzip"], "packages": {"somepkg": "github.com/owner/repo, folder somepkg"}}

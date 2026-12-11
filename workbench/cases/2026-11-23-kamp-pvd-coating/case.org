@@ -1,0 +1,214 @@
+#+title: PVD coating machine PVD06: what normal operation looks like and what stands out
+#+date: 2026-11-23
+
+# Every number in this document comes from a file under out/, except facts quoted from the guidebook,
+# which are cited by the page number printed on the page. The structured twin is case.json.
+# Status: done.
+
+Data: 중소벤처기업부, Korea AI Manufacturing Platform(KAMP), PVD 코팅 공정 제조AI데이터셋, (주)디에스피-(주)엔스마트솔루션, 2025.03.27., https://kamp-ai.kr
+
+The data may not be passed on: KAMP's terms allow derived numbers and figures, never the files. So no file under =out/= holds a reading copied from the data, only statistics, counts, changes, times and row numbers (since 2026-12-11). A gap, for one, carries the change in the counter across it, not the counter on either side.
+
+* 1. Context
+** The equipment and the question
+PVD06 is a coil coating line at a stainless-steel surface treatment company: chamber vacuum 0.13 Pa, coating width 1,200 mm (guidebook p.12). It coats rolled stainless steel for automotive mouldings, building panels and appliances. It has an ion source, two power supplies (A and B) and a bias supply.
+
+Question 2 of the five: is it running right? Here: what does normal operation look like, and what stands out from it.
+
+** Background: how coating in a vacuum works, in school physics and chemistry
+Added after the case was finished. This is general knowledge about how such equipment works, not something this dataset showed, and no source was read for it here.
+
+The guidebook does not say whether the ion source cleans the strip before coating or takes part in the coating itself. The picture below holds either way.
+
+- *Why a vacuum.* Nearly all the air is pumped out of the chamber (0.13 Pa is about a millionth of normal air pressure). With so few air molecules left, an atom or ion can fly from its source to the strip without bumping into anything, and the hot fresh surface does not react with oxygen.
+- *Making ions.* A little gas is let in and given electrical energy. Some gas atoms lose an electron and become ions: atoms with an electric charge.
+- *A voltage pushes charged particles.* An electric voltage pulls the ions and speeds them up, the way a slope speeds up a ball. A higher voltage means each ion arrives with more energy. In the record: the ion source's set value and output voltage.
+- *Current counts the ions.* Electric current is charge passing per second, so at a given voltage the current says how many ions are arriving each second. In the record: the ion-source current.
+- *What the ions do.* Fast ions hitting a surface knock atoms loose from it. Aimed at the strip, that cleans it. Aimed at a block of coating material, it knocks coating atoms out, and they fly across and settle on the strip as a thin film.
+- *The source changes as it works.* Knocked-out material also settles on the source's own parts, and its surfaces wear. A common result is that the same voltage drives fewer ions as time goes on.
+- *The energy ends up as heat.* Voltage times current is power. In the record: the temperature sensor.
+- *An even coat needs an even dose.* The strip passes through at a steady speed, so every metre gets the same time under the source. In the record: the length counter.
+
+*What this background leads one to expect, and what the case found:*
+| Expectation | In the case |
+|---+---|
+| At an unchanged set value the current sags as a run goes on | Borne out: lower later in the run in 64 of 68 runs, by a median of 7.4% (F1) |
+| The current also sags from run to run, and comes back after the source is serviced | Seen in some stretches and not decided (F4; H4 ended as cannot tell). No service record is given |
+| The temperature reading is higher while the source is powered | Partly borne out: higher in powered minutes on all 25 usable days (F5) |
+| The strip advances at one steady rate while coating | Borne out (F2) |
+
+** Terms
+- *Limits.* None are supplied, neither specification nor control limits. Any band drawn later in this case is a baseline computed from this data, and is named so.
+- *Set value.* The column =setup_volt_ionsrc=. The guidebook calls it set power; in the data the output voltage follows it.
+- *Counter.* The column =item_length_ionsrc=, the coated length. Its unit is not stated.
+
+** How the data was collected
+Sensors report to a PLC, then by Ethernet to the MES and an MSSQL database. A row is written nominally every 3 seconds and also whenever a value changes (guidebook p.5). The four sources were recorded in separate tables with their own timestamps.
+
+** What the file really holds (census)
+| Item | Value | File |
+|---+---+---|
+| Rows, columns | 927,223 rows, 42 columns | =out/census-columns.csv= |
+| Period | 2023-09-12 00:30 to 2024-02-06 11:51 | =out/census-time-order.json= |
+| Time resolution | minutes; 67,622 distinct stamps | =out/census-time-order.json= |
+| Backward steps in time | 4, so the file is 5 stacked blocks | =out/blocks.csv= |
+| Ion-source block | rows 0 to 424,899; 41,355 distinct minutes | =out/blocks.csv= |
+| Power A, power B, bias | masked in every row (share 1) | =out/census-masked-by-source.csv= |
+| Work order, seq, updt_cnt | masked in every row | =out/census-columns.csv= |
+| Arc count | 0 in every row | =out/census-columns.csv= |
+| Status codes | 19 in 421,854 rows; 2 in 2,443; 3 in 601; 0 in 2 | =out/census-status-vs-power.csv= |
+| Temperature, humidity | 2 and 3 distinct values a month until 2023-11; varying from 2023-12 (the fifth block starts 2023-12-11 14:16) | =out/census-temp-humi-by-month.csv=, =out/blocks.csv= |
+| Counter steps | 6 and 7 in almost all advances | =out/counter-steps.csv= |
+
+Three things follow.
+
+1. *Only the first block is a time series of the machine.* In blocks 2 to 5 each ion-source column holds one frozen value. Read as one series, the file would show 502,323 rows (=out/facts.csv=) of a machine standing still at one setting. Every analysis here uses block 1 only.
+2. *The period is longer than documented.* The guidebook states 2023-09-12 to 2023-10-12. The file runs to 2024-02-06.
+3. *Durations are good to the minute.* Rows inside one minute are taken in file order. A duration is the difference of minute stamps; anything finer would be an estimate from rows per minute, and none is used. Rows are written on change, so a row count is not a duration.
+
+** Reach: what the file misses
+No quality result or defect label, no product or recipe identity, no maintenance or part-change record, no vacuum or gas reading. The guidebook reports only an overall defect rate, 7.6% before its project and 6.6% after.
+
+** Event census
+| Source | Covered? |
+|---+---|
+| Maintenance and part changes | not covered: no record in the file |
+| Alarms | not covered: arc count is always 0, no alarm column |
+| Traces in the data itself | covered: 277 counter resets (=out/facts.csv=), gaps in the ion-source series (=out/census-gaps-block1.csv=), the sensor start in 2023-12 |
+| Product or work order | not covered: masked |
+
+** Inferred meanings (not documented)
+Listed with their basis in =case.json= under =inferred=: the five-block structure, the counter, the status codes (19 on, 2 off, 3 switching), the set value, and the tenths scale of temperature and humidity.
+
+** Run definition (proposal, for the author to confirm)
+A *stretch* is the rows of block 1 between two drops of the counter. A *run* is a stretch whose counter reached at least 1,000. A run's *advancing span* goes from the first row where the counter has advanced to the last row where it advanced.
+
+[[file:figures/b2-run-080.png]]
+
+The picture shows run 80, the run nearest the median span of 612 minutes (its own is 610; its counter reached 5,783, above the median of 4,973; chosen by rule in =scripts/03-checkpoint-figures.R=, values in =out/checkpoint-example-runs.csv=). Red line: the counter reset. Green dashed line: the first advance. What a run is not: it is not a work order, it is not the time the output was on, and it is not known to be one coil (that is a question for the author).
+
+Why 1,000: the stretches split into two groups with nothing between. 191 stretches stop at 540 or below; 87 reach 1,318 or more (=out/facts.csv=, =out/runs-length-distribution.csv=). Any threshold from 541 to 1,318 gives the same 87 runs.
+
+What else was considered: output on (status 19) cannot cut runs, since it holds 99.3% of block-1 rows; a time gap cannot, since rows are written on change and a run contains gaps of hours.
+
+** The runs
+| Measure | Value | File |
+|---+---+---|
+| Stretches / runs | 278 / 87 | =out/runs-coverage.csv= |
+| Block-1 rows inside runs (a share of rows, not of time) | 95.4% | =out/runs-coverage.csv= |
+| Advancing span, clock minutes (min, quartiles, max) | 140, 506, 612, 797, 2,076 | =out/runs-summary.csv= |
+| Minute stamps holding at least one row, per run | 114, 423, 467, 493, 654 | =out/runs-summary.csv= |
+| Counter reached | 1,318, 4,876, 4,973, 5,168, 6,964 | =out/runs-summary.csv= |
+| Counter units per clock minute of advancing | 2.4, 6.6, 8.6, 9.8, 11.3 | =out/runs-summary.csv= |
+| Counter units per minute stamp with a powered row | 10.1, 10.6, 10.8, 11.8, 13.3 | =out/runs-summary.csv= |
+| Share of the 147.5-day span spent advancing | 26.6% | =out/runs-time-share.csv= |
+| Days with one run start / with two | 85 / 1 | =out/runs-per-day.csv= |
+| Runs per month, 2023-09 to 2024-02 | 10, 20, 21, 13, 20, 3 | =out/runs-per-month.csv= |
+
+The two rates differ because every one of the 87 runs has at least one stretch of more than 10 minutes with no rows while its counter is advancing: 200 such gaps, median 42.5 minutes, longest 889 (=out/runs-gaps-summary.csv=). Rows are written on change, so a gap is either a pause of the line or a loss of collection; the file alone does not say which. A count of minute stamps is not a duration, and the second rate is shown only because it is the tighter of the two.
+
+89.4% of ion-source minutes fall between 01:00 and 10:59 as written (=out/census-minutes-by-hour.csv=).
+
+** Checks of the run rule
+The rule uses only the counter. Two checks use signals it did not use.
+
+*Which stretches are runs.* Did the set value take 3 or more levels at 100 or above, and did 60 or more minute stamps hold a powered row? Both cut-offs are my choice, with no source beyond being well under what a run shows. The second can hardly fail for a run (a counter of 1,000 needs far more powered minutes than 60), so it tests only the short stretches; the first can fail either way (=out/runs-check-summary.csv=).
+
+- Of the 87 runs, 85 pass both; 2 ran at a single set level.
+- Of the 191 other stretches, 176 fail both; 12 have several set levels but little powered time; 3 were powered for 143, 322 and 560 minutes with the counter below 50 (2023-12-11 and 12-12).
+
+[[file:figures/c-powered-but-no-length.png]]
+
+Whether those three were coils the counter did not count is hypothesis H6. They are left out of the runs for now.
+
+*Where runs end.* Is the output off (power 0) within 3 rows of the reset? For the 86 resets that end a run: yes at 50, no at 36. For the 191 resets that end a short stretch: yes at 148, no at 43 (=out/runs-boundary-check.csv=). So the counter often resets while the output stays on, and the run boundary rests on the counter alone in those cases.
+
+* 2. Hypotheses, tests and verdicts
+Eight hypotheses, agreed with the author at the checkpoint (=checkpoint.md= §7). Each decision rule was fixed in the plan before any test ran and is restated at the top of its script. Verdicts are assembled from =out/verdict-H*.csv= by =scripts/90-assemble.R=. The full predictions are in =case.json=.
+
+| # | Statement | Deciding number | Verdict | Script, evidence |
+|---+---+---+---+---|
+| H5 | Steady rate while rows are written; counter still across gaps | 0.95 of gaps show at most one step (needs 0.90); 0.988 of windows within 3% (needs 0.90) | supported | =10-h5-h8-gaps.R=, =out/h5-gaps.csv=, =out/h5-windows.csv= |
+| H8 | Gaps sit near the start of the run | 0.435 of gaps begin at counter 100 or less (rejected at 0.50 or less) | rejected | =10-h5-h8-gaps.R=, =out/h8-gap-positions.csv= |
+| H6 | The three still-counter stretches were real coils | 2 of 3 run-like (needs 3) | cannot tell | =11-h6-odd-stretches.R=, =out/h6-features.csv= |
+| H2 | Set value stepped up to a plateau at the start | 0.770 of runs fit (needs 0.80) | cannot tell; the rule was badly built | =12-h2-startup.R=, =out/h2-per-run.csv=, =out/h2-why-undecided.csv= |
+| H3 | Plateau changes in jumps held for a week or more | 0.529 of runs in episodes of 7+ days (needs 0.80) | cannot tell | =13-h3-plateau.R=, =out/h3-episodes.csv= |
+| H1 | Current falls along a run at an unchanged set value | 0.941 of 68 eligible runs (needs 0.80) | supported | =14-h1-current.R=, =out/h1-per-run.csv= |
+| H4 | Current falls run after run within a level, then jumps back | 0.50 under one reading of the rule, 0.33 under the other (needs 0.50) | cannot tell; the rule was ambiguous | =15-h4-run-to-run.R=, =out/h4-segments.csv= |
+| H7 | Temperature follows the process | +103 tenths of a degree powered over idle, 25 of 25 days; rise through a run in 0.63 of runs (needs 0.70) | cannot tell | =16-h7-temperature.R=, =out/h7-per-day.csv= |
+
+Two supported, one rejected, five undecided.
+
+Notes on the rules themselves:
+- *H1's 80% line was written after a first look* that showed 75 of 80 runs without holding the set value fixed. The tested version holds it fixed.
+- *H2's rule was badly built.* It read from the counter reset, where the set value mostly already sat at the plateau level.
+- *H4's rule was ambiguous.* "At least half of its segments" gives 1 of 2 if only segments of 4 or more runs count, and 1 of 3 if all do. The ambiguity was found in review after the run. The rule was left as written and the verdict is cannot tell.
+- *H3's deciding number* was first computed on day counts rounded to one decimal (0.563); the 7-day line is now applied to the unrounded values (0.529). The verdict did not change.
+
+Against what was expected before testing (=checkpoint.md= §7): H1 held as expected. H4 was expected to end as cannot tell and did. H7 was expected to hold and did not, on its second part. H8 was my guess and it was wrong.
+
+* 3. Findings
+Patterns only. The file has no fault labels, no quality result and no product identity, so none of these names a cause. F1 and F2 rest on supported hypotheses. F3 was found after H8 was rejected. F4, F5 and F6 describe what the undecided tests measured.
+
+** F1. Current is lower later in a run
+With the set value unchanged from counter 900 to 4,100, current is lower at 3,900-4,100 than at 900-1,100 in 64 of 68 runs, by a median of 1.80 (7.4%) (=out/verdict-H1.csv=).
+
+[[file:figures/h1-current-change-along-run.png]]
+
+** F2. The counter advances at one steady rate, and does not advance across the gaps
+1,200 of 1,214 half-hour windows are within 3% of their run's median rate; the median is 11.03 counter units per minute. Across 190 of 200 gaps of 10 minutes or more the counter moves by at most one step (=out/verdict-H5.csv=). This fits a line standing still in the gaps. It would also fit a collection dropout that froze the counter, and the file cannot tell the two apart.
+
+** F3. The gaps sit at the two ends of a run (found afterwards)
+87 gaps begin at a counter of 100 or less, 100 at 4,000 or more, and 13 between. Together they span 17,276 minutes, 30.6% of the advancing span of all runs (=out/h5-gap-totals.csv=). The cut at 4,000 was chosen after seeing where the gaps fell, so this is a description, not a tested prediction.
+
+[[file:figures/h5-h8-gaps-along-run.png]]
+
+** F4. Within a set level, current falls from run to run in some stretches (described, not decided)
+Three levels (150, 120, 140) hold 90% of runs and alternate in 21 episodes (=out/verdict-H3.csv=, =out/h3-episodes.csv=). Current at counter 900-1,100, level by level in run order, for stretches of 4 or more runs (=out/h4-segments.csv=):
+
+| Level | Stretch | Runs | Current, first to last | rho |
+|---+---+---+---+---|
+| 150 | 2023-09-13 to 2023-10-16 | 6 | 31.6 to 29.9 | -0.61 |
+| 150 | 2023-10-19 to 2024-01-05 | 25 | 31.0 to 28.2 | -0.12 |
+| 120 | 2023-09-18 to 2023-11-24 | 14 | 24.3 to 21.2 | -0.41 |
+| 120 | 2023-11-28 to 2024-02-06 | 17 | 24.8 to 19.4 | -0.90 |
+| 140 | 2023-12-21 to 2024-01-31 | 15 | 26.3 to 22.3 | -0.83 |
+
+The fall is strong in the two stretches that start in late November and December, and absent at level 150 over its longest stretch.
+
+[[file:figures/h3-h4-current-by-run.png]]
+
+** F5. Powered minutes read higher on the temperature sensor (partial)
+Higher in powered than in idle minutes on all 25 usable days, by a median of 103 tenths of a degree against a between-day scatter of 18. A rise through a run shows in 19 of 30 runs, under the 70% line, and 13,099 of 16,331 powered minute stamps have no temperature reading (=out/verdict-H7.csv=, =out/h7-temperature-census.csv=).
+
+[[file:figures/h7-temperature-powered-vs-idle.png]]
+
+** F6. The stretches of 2023-12-11 and 12-12 (undecided)
+Two of the three pass every run-likeness test; the third lacks a step-up of the set value. The shortest has 143 powered minute stamps, below the runs' 5th percentile of 248. Added together afterwards, the two of 2023-12-11 hold 465 against a median of 456 for runs; the sum was not part of the rule (=out/verdict-H6.csv=, =out/h6-features.csv=). They stay outside the 87 runs.
+
+* 4. Actions and advice
+| # | For a person at such a line | From |
+|---+---+---|
+| A1 | Test a baseline for ion-source current that depends on position along the run and set level against a flat one. | F1 |
+| A2 | Record chamber pressure or gas flow next to the ion-source signals. | F1 |
+| A3 | Record what the line is doing during each gap: stopped, and why, or running without collection. The gaps span about three tenths of the advancing span. | F3 |
+| A4 | Track current at a fixed position and level from run to run, and record every consumable change, cleaning and product change with its date. | F4 |
+| A5 | Record whether the length counter ran during every powered stretch. | F6 |
+| A6 | If room conditions matter, check the temperature sensor against a reading away from the process. | F5 |
+
+* 5. Open items
+In =case.json= under =open_items=, each with the reason the data cannot answer it. The ones the tests left:
+- *H2 was not decided, and the rule was at fault.* It read from the counter reset. In 61 runs the set value was already at the plateau level a median of 595 minutes before the first advance; from the first advance on, 83 of 87 runs change their set value (=out/h2-why-undecided.csv=). A rule that counts steps from the first advance is a new hypothesis for a later pass.
+- *H4 was not decided, and the rule was ambiguous.* A sharper rule is a new hypothesis. Its cause would also need consumable and product records.
+- *H3:* the levels alternate too often for the rule (46 of 87 runs in episodes of 7 days or more); whether a level is a product is masked.
+- *H6:* the rule judged each stretch alone; the two of 2023-12-11 may be one run cut in two.
+- *H7, second part:* most powered minutes have no temperature reading.
+- *Gaps:* a stopped line or a frozen counter during lost collection.
+- From before: the counter's unit, the clock, the documented period, quality per coil, the masked supplies.
+
+* 6. About the data itself
+- The public file is five tables stacked end to end; only the first is a time series of the machine.
+- Three of four sources and the work orders are masked.
+- Time is written to the minute, and rows are written on change.
+- The file covers 2023-09-12 to 2024-02-06; the guidebook states one month.
+- No limits, labels, product identity or maintenance records.

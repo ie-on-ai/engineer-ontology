@@ -1,0 +1,45 @@
+{
+  "short": "Hill of Towie power curves",
+  "data": "21 turbines' ten-minute power, wind and setpoints over five years, as monthly power curves",
+  "questions": [
+    3
+  ],
+  "machine": "wind-turbine",
+  "part": "each turbine's power curve against its own usual and its peers",
+  "goes_wrong": [
+    "fade"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "functional-data"
+  ],
+  "method_notes": {
+    "functional-data": "each turbine-month's power curve (median power in 0.5 m/s bins, curtailed and down periods out) less the turbine's own usual curve, judged by modified band depth and the functional boxplot among the month's turbines, against a boxplot on each curve's mean; found three turbines running 55 to 82 kW below the farm for many months; review: a pooled repeat ratio is inflated by turbines' different flag rates (shuffle within turbines: 3.04), the shape result rests on two turbines and turns with the fence and usual window, and a rival should see the curve's bands"
+  },
+  "hypotheses": {
+    "H1": "quiet",
+    "H2": "carries",
+    "H3": "beats",
+    "H4": "shows"
+  },
+  "review": [
+    "H2's line of 3 was about what no persistence gives: flags shuffled within each turbine give 3.04 against the test's 3.67; per turbine the long shortfalls repeat 1.28 to 1.41 times their own rate",
+    "H3 rested on two turbines (01 and 14) and turned with the fence (0.156 at 2) and the usual window (0.167 with 2018 alone); a rival on three band means gives 0.256",
+    "H4's rejected line was not chance on a curve steepest at mid wind; it could hardly fail",
+    "The whole farm ran about 29 kW below its usual in 2019 and 2020; the long shortfalls are 55 to 82 kW against the farm's median",
+    "'Began together' was wrong: turbine 19 fell in June and July 2019, turbines 11 and 15 in August; turbine 16 was never judged in the held years",
+    "No file recorded why the bins, minimum count and usual window were chosen; neighbouring choices now filed"
+  ],
+  "rules_added": [
+    "shuffle-within-the-unit"
+  ],
+  "rules_extended": [
+    "plain-rival-with-the-same-shape",
+    "can-it-refute"
+  ]
+}

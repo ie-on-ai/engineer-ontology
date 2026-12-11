@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H1,rejected,0.546,"AUC 0.546 of the PCA monitor on 523 held entities (27 fails; redraws 0.437 to 0.656; supported at 0.62 or more, rejected at 0.55 or less)"

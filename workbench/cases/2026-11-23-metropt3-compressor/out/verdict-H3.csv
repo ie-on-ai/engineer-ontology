@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,rejected,0,the watch fires in the 3 days before 0 of 4 failures; on quiet days it fires on 21 of 127 (16.5%). failure 1: not warned; failure 2: not warned; failure 3: not warned; failure 4: not warned

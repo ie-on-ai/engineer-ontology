@@ -1,0 +1,154 @@
+[
+  {
+    "id": "rotating-machines",
+    "title": "Rotating machines",
+    "does": "turns a shaft to carry power or motion: bearings, gears, rotors",
+    "machines": [
+      {
+        "id": "wind-turbine",
+        "title": "wind turbine"
+      },
+      {
+        "id": "bearing-rig",
+        "title": "bearing rig"
+      },
+      {
+        "id": "gear-rig",
+        "title": "gear rig"
+      }
+    ]
+  },
+  {
+    "id": "fluid-machines",
+    "title": "Fluid machines",
+    "does": "moves or compresses a gas or a liquid: compressors, pumps, valves, hydraulic circuits",
+    "machines": [
+      {
+        "id": "air-compressor",
+        "title": "air compressor"
+      },
+      {
+        "id": "hydraulic-rig",
+        "title": "hydraulic rig"
+      },
+      {
+        "id": "centrifugal-pump",
+        "title": "centrifugal pump"
+      }
+    ]
+  },
+  {
+    "id": "machine-tools",
+    "title": "Machine tools",
+    "does": "cuts or shapes a workpiece with a tool",
+    "machines": [
+      {
+        "id": "milling-machine",
+        "title": "milling machine"
+      }
+    ]
+  },
+  {
+    "id": "chamber-process-tools",
+    "title": "Chamber process tools",
+    "does": "treats a wafer or a surface in a chamber, run by run under a recipe",
+    "machines": [
+      {
+        "id": "plasma-etcher",
+        "title": "plasma etcher"
+      },
+      {
+        "id": "ion-mill",
+        "title": "ion mill"
+      },
+      {
+        "id": "pvd-coater",
+        "title": "PVD coater"
+      },
+      {
+        "id": "polisher",
+        "title": "polisher"
+      },
+      {
+        "id": "line-of-unknown-tools",
+        "title": "a line of unknown tools"
+      }
+    ]
+  },
+  {
+    "id": "batch-and-shot-process",
+    "title": "Batch and shot process equipment",
+    "does": "makes one batch or one shot at a time from a material",
+    "machines": [
+      {
+        "id": "batch-column",
+        "title": "batch column"
+      },
+      {
+        "id": "injection-moulding-machine",
+        "title": "injection moulding machine"
+      },
+      {
+        "id": "tablet-press",
+        "title": "tablet press"
+      }
+    ]
+  },
+  {
+    "id": "lines-and-packaging",
+    "title": "Lines and packaging machines",
+    "does": "moves, handles or joins items one after another; lives by stops and alarms",
+    "machines": [
+      {
+        "id": "packaging-machine",
+        "title": "packaging machine"
+      },
+      {
+        "id": "production-line",
+        "title": "production line"
+      },
+      {
+        "id": "screwing-station",
+        "title": "automatic screwing station"
+      }
+    ]
+  },
+  {
+    "id": "electrical-units",
+    "title": "Electrical and electronic units",
+    "does": "makes, stores, switches or processes electricity or data",
+    "machines": [
+      {
+        "id": "battery-cell",
+        "title": "battery cell"
+      },
+      {
+        "id": "power-transistor",
+        "title": "power transistor"
+      },
+      {
+        "id": "hard-drive",
+        "title": "hard drive"
+      },
+      {
+        "id": "pv-system",
+        "title": "photovoltaic system"
+      }
+    ]
+  },
+  {
+    "id": "vehicles",
+    "title": "Vehicles",
+    "does": "carries a load on the road",
+    "machines": [
+      {
+        "id": "truck",
+        "title": "truck"
+      },
+      {
+        "id": "tractor",
+        "title": "farm tractor"
+      }
+    ]
+  }
+]

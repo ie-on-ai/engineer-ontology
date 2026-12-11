@@ -1,0 +1,52 @@
+{
+  "short": "Hill of Towie wake steering",
+  "data": "21 turbines' ten-minute power and a wind farm controller's own logs over four months, the controller switched on and off every 50 minutes",
+  "questions": [
+    4
+  ],
+  "machine": "wind-turbine",
+  "part": "the farm's turbines under a yaw controller switched on and off",
+  "parts": [
+    "yaw-system"
+  ],
+  "goes_wrong": [
+    "none"
+  ],
+  "faults_from": [
+    "none"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "switchback-experiment"
+  ],
+  "method_notes": {
+    "switchback-experiment": "each 50-minute on block against the off blocks either side (log power on less the mean of the two offs), the first ten minutes after a switch not judged; the turbines the controller drives (from its own yaw target) against those it does not; the farm's total swung by 2% to 3% either way, so judge against a mirror estimate centred on off blocks and work out the smallest detectable effect first"
+  },
+  "hypotheses": {
+    "H1": "shows",
+    "H2": "changed",
+    "H3": "changed",
+    "H4": "changed",
+    "H5": "changed",
+    "H6": "changed"
+  },
+  "review": [
+    "H2 was badly built: its bootstrap was 3.6 points wide against an expected gain under 1%, its rival (blocks 100 minutes apart) was not of the estimator's shape, and the farm's contrast by a mirror of the same shape was -2.78% known and +2.16% held; read as cannot tell",
+    "The 5% power floor was in the code and in no rule's text: it removed 94 held triplets, and H3 read +1.05% without it instead of +0.11%",
+    "'The farm's change follows the wind, not the controller' stated a cause the design cannot test; a farm-wide effect through the not-driven turbines would move both groups",
+    "'The mean of logs is carried by light wind' was contradicted by its own file; block counts given as known were January to April",
+    "H1's slope through zero (-0.92) is -0.85 with an intercept; 'nine tenths' became 'eight to nine tenths'",
+    "The driven turbines' yaw target held a value 53% to 98% of the time by week, so 'driven' is not steady within a period",
+    "The test script was not run on the known part before the test; run after, it matched the rehearsal exactly"
+  ],
+  "rules_added": [
+    "judge-a-switched-change-by-its-mirror"
+  ],
+  "rules_extended": [
+    "plain-rival-with-the-same-shape",
+    "threshold-provenance",
+    "check-what-a-code-means"
+  ]
+}

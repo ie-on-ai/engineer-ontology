@@ -1,0 +1,17 @@
+{
+  "id": "2026-02-04-compressor",
+  "title": "Made-up case compressor",
+  "question": 2,
+  "status": "done",
+  "dataset": "compressor-one",
+  "context": {
+    "equipment": "A made-up compressor."
+  },
+  "inferred": [],
+  "hypotheses": [],
+  "tests": [],
+  "verdicts": [],
+  "findings": [],
+  "actions": [],
+  "open_items": []
+}

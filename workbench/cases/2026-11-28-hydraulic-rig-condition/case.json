@@ -1,0 +1,216 @@
+{
+  "id": "2026-11-28-hydraulic-rig-condition",
+  "title": "A hydraulic test rig under four kinds of wear: does each component's condition show when a signal is read in the right part of the load cycle?",
+  "question": 2,
+  "status": "done",
+  "dataset": "uci-hydraulic-systems",
+  "context": {
+    "equipment": "A hydraulic test rig at ZeMA (Saarbrücken): a primary working circuit (electric motor, pump, switching valve, accumulator, load) and a secondary cooling and filtration circuit, joined through the oil tank. 17 sensors: six pressures, motor power, two volume flows, four temperatures, vibration, and three computed values (cooling efficiency, cooling power, efficiency factor).",
+    "process": "The rig repeats one 60-second load cycle: six steps of about 10 s, the first at about 191 bar pump outlet pressure with no flow, then 144, 155, 165, 156 and 149 bar (out/first-look-steps.csv). Between cycles the condition of four components is changed on purpose: cooler efficiency (100, 20, 3%), valve switching (100, 90, 80, 73%), internal pump leakage (none, weak, severe), accumulator pre-charge (130, 115, 100, 90 bar).",
+    "data_reach": {
+      "collected": "2,205 consecutive cycles, every sample of every sensor within each cycle (100 Hz pressures and motor power, 10 Hz flows, 1 Hz the rest); per cycle the four settings and a flag for cycles that may not have settled after a change (out/census-rows.csv, out/census-sensors.csv).",
+      "how": "Recorded on the rig by its makers and published at UCI under CC BY 4.0 (doi:10.24432/C5CW21). Read from the archive's tab-separated matrices.",
+      "misses": "No clock times: cycles are numbered, not dated. No set points or limits for the rig. The faults are set on purpose in a planned sweep, not worn in service. The computed values' formulas are not given."
+    },
+    "limits": [
+      {
+        "signal": "each component's watch reading",
+        "kind": "baseline",
+        "note": "No specification or control limits are given. A watch's limits are the 1st and 99th percentiles of known settled cycles at the component's best setting: from half the known blocks in the rehearsal (out/rehearsal-watch-rates.csv), from all of them in the test (out/test-watch.csv)."
+      },
+      {
+        "signal": "stable flag",
+        "kind": "none",
+        "note": "The makers' flag: 1 where 'static conditions might not have been reached yet'. Used as given."
+      }
+    ],
+    "events": [
+      {
+        "source": "the four component settings per cycle (profile.txt)",
+        "status": "covered for every cycle; known half read, held-back half not read"
+      },
+      {
+        "source": "start-ups, stops, maintenance on the rig",
+        "status": "not recorded; the long unsettled runs at the start of the record look like a warm-up (out/census-known-runs.csv)"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "The rows are cycles in time order, one after another",
+      "basis": "the oil temperature changes no more from the last second of one known cycle to the first of the next than from one second to the next inside a cycle (median 0.012 C both; out/census-time-order.csv)"
+    },
+    {
+      "meaning": "The settings were changed in a planned sweep: the valve stepped through its four settings every 10 cycles within each pump and accumulator setting, the cooler in three long phases",
+      "basis": "runs of identical settings in the known cycles: median length 10 (out/census-known-runs.csv, out/census-known-runs-summary.csv)"
+    },
+    {
+      "meaning": "The efficiency factor (SE) is zero while the pump runs against no flow (step 1)",
+      "basis": "its median in the steady part of step 1 is 0 on known settled cycles, where the volume flow FS1 is also about 0 (first look)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Internal pump leakage shows in the steady part of a load step much more than in the cycle's average (expectation E3; step 2 of reading a parameter in context).",
+      "prediction_if_true": "Between severe leakage and none, the chosen steady-part reading (efficiency factor, steady part of step 2) separates the two at least twice as far as the chosen whole-cycle mean (efficiency factor).",
+      "prediction_if_false": "The steady part separates them no more than 1.25 times as far.",
+      "decision_rule": "Separation (difference of means over pooled sd) of the chosen steady reading divided by that of the chosen whole-cycle mean. Supported at 2 or more; rejected at 1.25 or less; otherwise cannot tell. Judged on held-back cycles with the stable flag 0 (settled); fewer than 30 such cycles at either setting compared: cannot tell. Readings and their parts fixed on the known cycles (out/rehearsal-chosen.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "Valve lag shows in the switching part of the load cycle, and hardly at all in its steady parts or average (expectation E2; step 3: set apart is not thrown away).",
+      "prediction_if_true": "Between the valve at 73% and at 100%, the chosen switching reading (efficiency factor, first second after the switch into step 2) separates them at least five times as far as the better of the chosen steady and whole-cycle readings.",
+      "prediction_if_false": "No more than twice as far.",
+      "decision_rule": "Separation of the chosen switching reading divided by the larger of the separations of the chosen steady reading and the chosen whole-cycle mean. Supported at 5 or more; rejected at 2 or less; otherwise cannot tell. Judged on held-back cycles with the stable flag 0 (settled); fewer than 30 such cycles at either setting compared: cannot tell. Readings and their parts fixed on the known cycles (out/rehearsal-chosen.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "A watch whose limits come from cycles at a component's best setting flags far more of such cycles than its limits imply, because the other components' settings move its reading too (expectation E5; step 1: context).",
+      "prediction_if_true": "The median over the four components of the share of held-back settled cycles at the component's best setting that fall outside its limits is 0.10 or more (the limits imply 0.02).",
+      "prediction_if_false": "That median is 0.04 or less.",
+      "decision_rule": "Per component, the watch is its single best reading on the known cycles; its limits are the 1st and 99th percentiles of all known settled cycles at its best setting. The number is the median over the four components of the share of held-back settled cycles at the best setting outside those limits. Supported at 0.10 or more; rejected at 0.04 or less; otherwise cannot tell. Judged on held-back cycles with the stable flag 0 (settled); fewer than 30 such cycles at either setting compared: cannot tell. Readings and their parts fixed on the known cycles (out/rehearsal-chosen.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "The accumulator's pre-charge pressure does not show clearly in any single reading in context (expectation E4).",
+      "prediction_if_true": "Between 90 and 130 bar, the chosen accumulator reading (pressure PS3, first second after the switch into step 2) separates the two by 1.5 pooled sd or less.",
+      "prediction_if_false": "By 3 pooled sd or more.",
+      "decision_rule": "Separation of the chosen accumulator reading. Supported at 1.5 or less; rejected at 3 or more; otherwise cannot tell. Judged on held-back cycles with the stable flag 0 (settled); fewer than 30 such cycles at either setting compared: cannot tell. Readings and their parts fixed on the known cycles (out/rehearsal-chosen.csv).",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-watch.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-chosen.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 8.75,
+      "deciding_text": "severe pump leakage against none: separation 7.248 in the steady part of step 2 (SE) against 0.829 in the whole-cycle mean (SE), ratio 8.75, on 279 and 204 held-back settled cycles (supported >= 2, rejected <= 1.25)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 98.48,
+      "deciding_text": "valve at 73% against 100%: separation 8.630 in the step-2 switch (SE) against 0.088 in the steady part of step 3 (VS1) and 0.059 in the whole-cycle mean (SE), ratio 98.48, on 206 and 188 held-back settled cycles (supported >= 5, rejected <= 2)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "rejected",
+      "deciding_number": 0.025,
+      "deciding_text": "median over the four watches of the share of held-back settled cycles at the best setting outside limits from the known ones: 0.025 (cooler 0 of 219, valve 7 of 188, pump_leakage 15 of 204, accumulator 2 of 167; the limits imply 0.02; supported >= 0.10, rejected <= 0.04)",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 1.331,
+      "deciding_text": "accumulator at 90 bar against 130 bar: separation 1.331 in the step-2 switch (PS3), on 159 and 167 held-back settled cycles (supported <= 1.5, rejected >= 3)",
+      "test": "T4"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "Valve lag shows only in the switch. In the first second after the switch into step 2 the efficiency factor separates the valve at 73% from 100% by 8.63 pooled sd. There the efficiency factor and the pressures PS2 and PS1 put every one of 206 cycles at 73% on one side of every one of 188 at 100%, and the flow FS1 does so in all but 12 of 38,728 pairs (counted after the tests). Outside the switching parts no reading of any sensor separates them by more than 0.269. Read the switches as transients to be thrown away, and the valve fault is invisible.",
+      "tests": [
+        "T2"
+      ],
+      "evidence": "out/test-chosen.csv, out/test-separation.csv, out/desc-valve-switch-pairs.csv"
+    },
+    {
+      "id": "F2",
+      "statement": "Pump leakage shows in the steady part of a load step, not in the cycle's average. In the steady part of step 2 the efficiency factor separates severe leakage from none by 7.25 pooled sd (AUC 0.006), the flow FS1 by 3.50; over the whole cycle the efficiency factor separates them by 0.83, 8.75 times less. Why step 2 most was not studied: the efficiency factor's formula is not given.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": "out/test-chosen.csv, out/test-separation.csv"
+    },
+    {
+      "id": "F3",
+      "statement": "The accumulator's pre-charge does not show clearly in any single reading: between 90 and 130 bar no reading of any sensor in any part separates it by more than 1.331 pooled sd on the held-back cycles. That best reading (PS3, step-2 switch) still orders about four in five pairs of cycles (AUC 0.188), so it overlaps a great deal rather than showing nothing. Readings outside the switches come close (PS3 steady in step 1, 1.272), so 'at the switches' (E4) is not borne out. Near its line: in block redraws (described after the tests) the separation stays at 1.5 or below in 0.727 of them. Only 90 and 130 bar were compared; whether several readings together would show it was not tested.",
+      "tests": [
+        "T4"
+      ],
+      "evidence": "out/test-best-reading.csv, out/test-chosen.csv, out/desc-firmness.csv"
+    },
+    {
+      "id": "F4",
+      "statement": "Limits from all the known best-setting cycles flagged near their nominal rate at the median, a share of 0.025 of held-back settled best-setting cycles against 0.02; per watch: cooler 0, accumulator 0.012, valve 0.037 (1.85 times nominal), pump 0.074 (3.7 times), and the pump's watch 0.194 on cycles that had not settled. At the worst setting the watches caught all cooler and valve cycles, 278 of 279 pump cycles and 18 of 159 accumulator cycles.",
+      "tests": [
+        "T3"
+      ],
+      "evidence": "out/test-watch.csv"
+    },
+    {
+      "id": "F5",
+      "statement": "Described after the tests: limits from a few blocks flag more than limits from as many cycles spread over all blocks. Median share flagged over the four watches on held-back best-setting cycles: limits from all known blocks 0.025; from half the known blocks 0.055 or 0.097; from as many known cycles as a half, drawn at random from all blocks, 0.030 or 0.036. The cooler's watch from the 2 blocks of half 1 flagged 72 of 219 (0.329), from 96 random known cycles a median of none. Which blocks the reference holds matters, not its size; what sets a block apart was not studied (the accumulator's half-2 limits flagged 0.126 against 0.018, though its block medians move little). The checkpoint's untested cause, the other components' settings, does not show with limits from all known blocks (absent combinations flagged 0.029 against 0.042) and cannot be told apart from time in this sweep. The rehearsal's 0.18 is not reproduced.",
+      "tests": [
+        "T3"
+      ],
+      "evidence": "out/desc-h3-limits.csv, out/desc-h3-limits-summary.csv, out/desc-h3-random-draws.csv, out/desc-watch-movement.csv, out/desc-cooler-watch-blocks.csv"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "Read the switching part of a cycle as its own reading, beside the steady parts; do not discard it as a transient. A fault in what does the switching (a valve, an actuator) may show only in the first second after a switch."
+    },
+    {
+      "id": "A2",
+      "finding": "F2",
+      "action": "Read a load-dependent loss, such as internal leakage, in the steady part of the load step, not in the cycle's average: here the average diluted the pump leak 8.75 times."
+    },
+    {
+      "id": "A3",
+      "finding": "F5",
+      "action": "Draw a baseline limit's reference from stretches across the whole record, not from a few: limits from 2 blocks of 49 cycles flagged a third of later cycles at the same setting, while as many cycles drawn from all blocks, or all 6 blocks, flagged none."
+    },
+    {
+      "id": "A4",
+      "finding": "F3",
+      "action": "Do not expect one reading of this cycle to show the accumulator's pre-charge clearly: none separated 90 from 130 bar by more than 1.331 pooled sd. A watch on it would need more than one reading or a test built for it; neither was tried here."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "What do the computed values (cooling efficiency, cooling power, efficiency factor) compute?",
+      "why_data_cannot_answer": "Their formulas are not given; only their names and units."
+    },
+    {
+      "item": "What sets one block apart from another at an unchanged setting (F5)?",
+      "why_data_cannot_answer": "The record has no room temperature and no time of day, and the sweep changes the other settings at the same time."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+split,failures,h1_iforest_state,h2_autoencoder_state,rule,h3_ratio_iforest,h4_ratio_autoencoder,h5_most_warned_2h_ahead,h6_iforest,h6_autoencoder
+A,4,"4 of 4, 0.039","4 of 4, 0.026","4 of 4, 0.233",0.167,0.112,1,better,better
+B,3,"3 of 3, 0.018","2 of 3, 0.109","3 of 3, 0.167",0.108,0.653,0,mixed or equal,worse

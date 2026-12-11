@@ -1,0 +1,42 @@
+[
+  {
+    "id": "by-time",
+    "title": "by time",
+    "means": "a later period is held back"
+  },
+  {
+    "id": "by-unit",
+    "title": "by unit",
+    "means": "whole units are held back"
+  },
+  {
+    "id": "by-run",
+    "title": "by run",
+    "means": "whole runs, or blocks or series of runs, are held back"
+  },
+  {
+    "id": "source-test-set",
+    "title": "the source's own test set",
+    "means": "the part the source set aside"
+  },
+  {
+    "id": "another-source",
+    "title": "another lab or site",
+    "means": "data from another place is the held-back part"
+  },
+  {
+    "id": "harder-kind",
+    "title": "a harder kind",
+    "means": "the held-back part differs in kind: another mixture, real damage"
+  },
+  {
+    "id": "outcomes-only",
+    "title": "outcomes only",
+    "means": "the signals were read; only the outcomes were kept back until the rules were fixed"
+  },
+  {
+    "id": "none",
+    "title": "none",
+    "means": "nothing was held back"
+  }
+]

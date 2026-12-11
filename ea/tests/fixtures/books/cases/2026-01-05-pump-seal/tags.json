@@ -1,0 +1,15 @@
+{
+  "short": "Pump seal",
+  "data": "one pump, 30 days",
+  "questions": [2],
+  "machine": "pump",
+  "part": "shaft seal",
+  "goes_wrong": ["leak"],
+  "faults_from": ["in-service"],
+  "hold_back": ["by-time"],
+  "methods": ["own-baseline"],
+  "method_notes": {"own-baseline": "against the first week"},
+  "hypotheses": {"H1": "shows", "H2": "beats"},
+  "review": ["The first rule counted the day of the change itself."],
+  "rules_added": ["count-first"]
+}

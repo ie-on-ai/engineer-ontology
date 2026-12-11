@@ -1,0 +1,15 @@
+setting,method,detected,false_alert_share
+fitted on 2020 (the test),autoencoder blind,5,0.6548
+fitted on 2020 (the test),autoencoder state,5,0.6667
+fitted on 2020 (the test),iforest blind,5,0.6548
+fitted on 2020 (the test),iforest state,5,0.6548
+"fitted on 2020, without the two inputs",autoencoder blind,3,0.054
+"fitted on 2020, without the two inputs",autoencoder state,5,0.667
+"fitted on 2020, without the two inputs",iforest blind,4,0.101
+"fitted on 2020, without the two inputs",iforest state,4,0.268
+refitted on each 2022 file's first weeks,autoencoder blind,2,0
+refitted on each 2022 file's first weeks,autoencoder state,2,0
+refitted on each 2022 file's first weeks,iforest blind,1,0
+refitted on each 2022 file's first weeks,iforest state,3,0
+"the rule, judged as in the test",rule: hourly watch,3,0.1988
+"the rule, on the refit's judged hours",rule: hourly watch,3,0.157

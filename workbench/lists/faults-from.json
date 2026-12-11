@@ -1,0 +1,27 @@
+[
+  {
+    "id": "in-service",
+    "title": "in service",
+    "means": "the faults arose in normal use"
+  },
+  {
+    "id": "grown-in-test",
+    "title": "grown in a test",
+    "means": "the unit was run in a test until it wore or failed"
+  },
+  {
+    "id": "made",
+    "title": "made on purpose",
+    "means": "damage was machined in, a fault was induced, or a state was set"
+  },
+  {
+    "id": "none",
+    "title": "none",
+    "means": "no fault in the record"
+  },
+  {
+    "id": "natural",
+    "title": "natural",
+    "means": "the change comes from natural conditions in ordinary service (wind, sun, load), not from a defect or a test"
+  }
+]

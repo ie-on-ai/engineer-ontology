@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H1,supported,0.59,23225 of 39365 aligned pair-windows on 61 held days with r(+tau) above r(-tau); held-day bootstrap 0.5821 to 0.598

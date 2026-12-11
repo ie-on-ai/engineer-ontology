@@ -1,0 +1,43 @@
+{
+  "short": "SECOM yield",
+  "data": "one anonymous line, 1,567 entities with 590 signals and a line-test pass or fail",
+  "questions": [
+    4
+  ],
+  "machine": "line-of-unknown-tools",
+  "part": "590 unnamed signals of a semiconductor line",
+  "goes_wrong": [
+    "product-miss"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "multivariate-control",
+    "virtual-metrology"
+  ],
+  "method_notes": {},
+  "hypotheses": {
+    "H1": "shows",
+    "H2": "carries",
+    "H3": "carries",
+    "H4": "changed"
+  },
+  "review": [
+    "H4's lower line (0.05) was out of reach: with no drift the monitor flags 0.070 of passes; \"many later passes\" does not stand, 0.115 is a modest rise",
+    "H1 is rejected by 0.004 and lies inside what no signal gives (0.391 to 0.612): below the line, not shown to be nothing",
+    "Knowing the period took labels as they came, the frozen scores did not; it ties with the supervised score and moves with its window (0.546 to 0.621)",
+    "Why random cross-validation looks better was stated, not tested; on the known the score follows time (-0.677), time alone gives 0.694; F2 now rests on that",
+    "Smaller points: weekly range was 4% to 23%, not 13%; \"fails cluster a little\" mixed the trend in"
+  ],
+  "rules_added": [
+    "validate-forward-in-time"
+  ],
+  "rules_extended": [
+    "false-alarms-per-machine",
+    "say-what-a-held-back-set-is"
+  ]
+}

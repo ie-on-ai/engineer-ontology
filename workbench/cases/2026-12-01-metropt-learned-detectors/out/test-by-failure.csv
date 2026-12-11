@@ -1,0 +1,26 @@
+method,file,failure,type,judged_hours_before,warned_24h,warned_2h_ahead,earliest_hours_before,detected_in_window
+autoencoder blind,apr-jul,1,Air leak,20,TRUE,FALSE,2.3,TRUE
+autoencoder blind,apr-jul,2,Oil leak,19,TRUE,FALSE,2.2,TRUE
+autoencoder blind,jan-jun,1,Air leak,19,TRUE,TRUE,15.9,TRUE
+autoencoder blind,jan-jun,2,Air leak,19,TRUE,TRUE,8.9,TRUE
+autoencoder blind,jan-jun,3,Oil leak,20,TRUE,TRUE,6,TRUE
+autoencoder state,apr-jul,1,Air leak,20,TRUE,FALSE,2.3,TRUE
+autoencoder state,apr-jul,2,Oil leak,19,TRUE,FALSE,2.2,TRUE
+autoencoder state,jan-jun,1,Air leak,19,TRUE,TRUE,15.9,TRUE
+autoencoder state,jan-jun,2,Air leak,19,TRUE,TRUE,8.9,TRUE
+autoencoder state,jan-jun,3,Oil leak,20,TRUE,TRUE,6,TRUE
+iforest blind,apr-jul,1,Air leak,20,TRUE,FALSE,2.3,TRUE
+iforest blind,apr-jul,2,Oil leak,19,FALSE,FALSE,,TRUE
+iforest blind,jan-jun,1,Air leak,19,TRUE,TRUE,15.9,TRUE
+iforest blind,jan-jun,2,Air leak,19,TRUE,TRUE,8.9,TRUE
+iforest blind,jan-jun,3,Oil leak,20,TRUE,TRUE,6,TRUE
+iforest state,apr-jul,1,Air leak,20,TRUE,FALSE,2.3,TRUE
+iforest state,apr-jul,2,Oil leak,19,TRUE,FALSE,2.2,TRUE
+iforest state,jan-jun,1,Air leak,19,TRUE,TRUE,15.9,TRUE
+iforest state,jan-jun,2,Air leak,19,TRUE,TRUE,8.9,TRUE
+iforest state,jan-jun,3,Oil leak,20,TRUE,TRUE,6,TRUE
+rule: hourly watch,apr-jul,1,Air leak,20,FALSE,FALSE,,TRUE
+rule: hourly watch,apr-jul,2,Oil leak,19,FALSE,FALSE,,TRUE
+rule: hourly watch,jan-jun,1,Air leak,19,FALSE,FALSE,,TRUE
+rule: hourly watch,jan-jun,2,Air leak,19,FALSE,FALSE,,FALSE
+rule: hourly watch,jan-jun,3,Oil leak,20,FALSE,FALSE,,FALSE

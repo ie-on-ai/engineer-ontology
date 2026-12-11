@@ -1,0 +1,23 @@
+[
+  {
+    "id": "own-baseline",
+    "title": "the machine against its own baseline",
+    "when": "there is a period known to be normal, or states that are set",
+    "questions": [2, 5],
+    "needs": [["normal-period", "set-states"]]
+  },
+  {
+    "id": "change-points",
+    "title": "change points in a level",
+    "when": "the level moves slowly",
+    "questions": [5],
+    "needs": ["slow"]
+  },
+  {
+    "id": "peer-compare",
+    "title": "the machine against its peers",
+    "when": "several machines do the same work",
+    "questions": [3],
+    "needs": ["several-units"]
+  }
+]

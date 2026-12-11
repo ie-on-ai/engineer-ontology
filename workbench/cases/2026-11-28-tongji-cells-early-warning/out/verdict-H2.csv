@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,supported,0.333,"share in time: models chronos2 0.870, timesfm25 0.852, tirex2 0.852, toto2-22m 0.852; line 0.519; median of the models minus the line +0.333 over 54 cells (supported >= +0.15, rejected <= 0)"

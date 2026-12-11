@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,cannot_tell,0.6,"AUC 0.600 of the supervised score on the held entities (redraws 0.480 to 0.711; supported at 0.62 or more, rejected at 0.55 or less)"

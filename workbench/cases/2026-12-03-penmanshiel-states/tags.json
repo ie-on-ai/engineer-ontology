@@ -1,0 +1,48 @@
+{
+  "short": "Penmanshiel states",
+  "data": "14 turbines' ten-minute power, wind, rotor speed and pitch, and their status logs, over two years",
+  "questions": [
+    1
+  ],
+  "machine": "wind-turbine",
+  "part": "each turbine's running and stopped states",
+  "goes_wrong": [
+    "stop-or-alarm"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "hidden-markov-model",
+    "markov-chain"
+  ],
+  "method_notes": {
+    "hidden-markov-model": "a Gaussian hidden Markov model in base R, one for the farm, fitted on power, wind, rotor speed and pitch without the log; a stop state appeared only with k-means++ starts and 8 states; its stopped state named by the known year's log; F1 0.984 against the log in wind on the held year, matched by a logistic fit on the same signals; memory changed 22 calls where every signal was present and decided where one was missing (recall 98% against 15%)",
+    "markov-chain": "the logged stop and run as a chain on the ten-minute clock; its memory checked by the share of stops ending within 10 minutes and of up times under an hour against a memoryless time of the same mean (17 and 16 times), and by a next-year log score of two phases (+3.06 nats) beside a lognormal (+3.41); the settled shares are the year's own (forced outages 0.8% of 2021, 2.7% of 2022)"
+  },
+  "hypotheses": {
+    "H1": "shows",
+    "H2": "beats",
+    "H3": "beats",
+    "H4": "relates",
+    "H5": "relates",
+    "H6": "beats"
+  },
+  "review": [
+    "'A model that never sees the log' said too much: the stopped state is named by the 2021 log, and the number of states and the floor were chosen by F1 against it",
+    "H2 was judged where memory could not matter (22 calls of 618,545 differ); where a signal is missing, memory decides (recall 97.9% against 15.0%)",
+    "H3's rival saw one signal; rivals fitted on the same four signals and the 2021 log match the model (logistic 0.985, threshold grid 0.984)",
+    "H5's short up times bunch on stormy days (74% on 20 days); a reset that fails again is untested",
+    "H6 shows a heavy tail, not two phases: a lognormal scores +3.41 against +3.06",
+    "H4 to H6 could hardly fail: replications of 2021's shape"
+  ],
+  "rules_added": [
+    "test-memory-where-it-can-matter"
+  ],
+  "rules_extended": [
+    "plain-rival-with-the-same-shape"
+  ]
+}

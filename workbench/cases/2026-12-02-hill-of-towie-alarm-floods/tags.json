@@ -1,0 +1,51 @@
+{
+  "short": "Hill of Towie wind farm",
+  "data": "21 turbines' alarm logs and shutdown durations over eight and a half years",
+  "questions": [
+    1
+  ],
+  "machine": "wind-turbine",
+  "part": "each turbine's stops and the alarms around their start",
+  "parts": [
+    "controller"
+  ],
+  "goes_wrong": [
+    "stop-or-alarm"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "alarm-floods-episodes"
+  ],
+  "method_notes": {
+    "alarm-floods-episodes": "alarm codes sorted by what the turbine was doing when each fired (from the shutdown file); floods as a turbine's repeated stops and farm-wide bursts of stops, episodes as two-code sequences, against the stop's trigger code alone"
+  },
+  "hypotheses": {
+    "H1": "relates",
+    "H2": "relates",
+    "H3": "beats",
+    "H4": "beats",
+    "H5": "carries",
+    "H6": "carries"
+  },
+  "review": [
+    "The trigger was an arbitrary pick among tied codes for 58% of stops; with ties broken by a rule H4 ran from -0.003 to +0.012 and the trigger's AUC from 0.851 to 0.909, so H4's 'rejected' is read as 'cannot tell'",
+    "H1 moved across both lines with the burst window (2.62 at 5 minutes, 0.84 at 60) and came from 89 events; a bootstrap by week gave 0.64 to 1.92",
+    "H2 held from 12 hours on but not at 6; it grows with the window, which reads as a bad spell more than a burst of restarts",
+    "The bootstraps resampled single stops, which are clustered in bursts",
+    "'The retrofit does not explain H1' and 'likely needs a visit' went beyond the numbers"
+  ],
+  "rules_added": [
+    "sort-alarm-codes-by-state"
+  ],
+  "rules_extended": [
+    "fix-the-decision-rule",
+    "can-it-refute",
+    "a-pooled-number-hides-a-member",
+    "threshold-provenance"
+  ]
+}

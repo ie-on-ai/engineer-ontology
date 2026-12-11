@@ -1,0 +1,3 @@
+# The width this workspace is written at. Run `cargo fmt --all` before a commit.
+max_width = 140
+use_small_heuristics = "Max"

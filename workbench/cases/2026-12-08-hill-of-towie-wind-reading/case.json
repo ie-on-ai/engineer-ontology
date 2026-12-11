@@ -1,0 +1,205 @@
+{
+  "id": "2026-12-08-hill-of-towie-wind-reading",
+  "title": "Hill of Towie wind farm: is the 2019 shortfall of turbines 11, 15 and 19 in their wind reading or in the machine? Each read against the wind of its unchanged neighbours",
+  "question": 3,
+  "status": "done",
+  "dataset": "hill-of-towie-wind-farm",
+  "context": {
+    "equipment": "21 Siemens SWT-2.3-82 wind turbines (2,300 kW rated) at Hill of Towie, Scotland",
+    "process": "Each turbine turns wind into power, its own nacelle anemometer reading the wind it reports",
+    "data_reach": {
+      "collected": "Ten-minute power, wind speed and setpoint of all 21 turbines, January 2016 to June 2022 (June 2019 on held back), the downtime file and the turbines' positions",
+      "how": "The SCADA system's ten-minute aggregates in monthly members of yearly zips, fetched by the power-curves and retrofits cases",
+      "misses": "What was done to any anemometer or its correction; no free-wind reference such as a met mast"
+    },
+    "limits": [
+      {
+        "signal": "references' wind",
+        "kind": "none",
+        "note": "5 to 11 m/s, 300 periods a month and each turbine's 5th to 95th percentile band are baselines set with the census and rehearsal on the known months, before the held months were read."
+      }
+    ],
+    "events": [
+      {
+        "source": "downtime file",
+        "status": "covered; a condition"
+      },
+      {
+        "source": "alarm log",
+        "status": "covered; read by the alarm-floods case; read here only after the test"
+      },
+      {
+        "source": "maintenance and sensor changes",
+        "status": "not in the data"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "Turbine 01's wind reading fell about 3% against its references at the turn of 2018 while its power against them held",
+      "basis": "wind ratio 1.027 in 2016 and 2017, 0.999 in 2018 to May 2019; power ratio 1.005 and 1.010 (out/figure-a-turbine.csv); rehearsal, not judged"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The shortfall is in the wind reading: from the onset, each judged turbine's wind reading runs higher against its references' than before (E1).",
+      "prediction_if_true": "Two of the three turbines above their band in 2/3 of judged months, beyond every placebo.",
+      "prediction_if_false": "No judged turbine beyond the placebos' 95th percentile.",
+      "decision_rule": "Base: each turbine's months from January 2016 to May 2019. Judged: September 2019 to June 2022 (34 months; June to August 2019, the onset the power-curves case found, left out). References fixed from positions before any value (out/references.csv); used periods: the turbine and its three references counting, the references' median wind 5 to 11 m/s; a month needs 300 used periods (scripts/03-unit.R). Per judged turbine, the share of judged months with its wind ratio above its base's 95th percentile. Supported: 2/3 or more and above every placebo's share in the same months, for at least 2 of 11, 15 and 19. Rejected: every judged turbine's share at or below the placebos' 95th percentile. Cannot tell otherwise. Rehearsal: 0.294, 0.118, 0.059; placebos' median 0.059, 95th percentile 0.253, largest 0.294; a made-up 5% over-read gives 0.729.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The machine is unchanged: each judged turbine's power against its references' power at the same moments holds its old band (E2).",
+      "prediction_if_true": "Two of the three inside their band in 2/3 of judged months.",
+      "prediction_if_false": "Two of the three below their band in 2/3 of judged months.",
+      "decision_rule": "Base: each turbine's months from January 2016 to May 2019. Judged: September 2019 to June 2022 (34 months; June to August 2019, the onset the power-curves case found, left out). References fixed from positions before any value (out/references.csv); used periods: the turbine and its three references counting, the references' median wind 5 to 11 m/s; a month needs 300 used periods (scripts/03-unit.R). Per judged turbine, the share of judged months with its power ratio inside its base's 5th to 95th percentiles. Supported: 2/3 or more for at least 2 of the 3. Rejected: the share below the band 2/3 or more for at least 2 of the 3. Cannot tell otherwise. Rehearsal: 0.824, 0.765, 0.882; a made-up 5% loss puts 0.482 of months below.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "Against its references' wind the shortfall mostly disappears (E3).",
+      "prediction_if_true": "The shortfall against the references' wind half or less of that against its own.",
+      "prediction_if_false": "0.8 or more of it.",
+      "decision_rule": "Base: each turbine's months from January 2016 to May 2019. Judged: September 2019 to June 2022 (34 months; June to August 2019, the onset the power-curves case found, left out). References fixed from positions before any value (out/references.csv); used periods: the turbine and its three references counting, the references' median wind 5 to 11 m/s; a month needs 300 used periods (scripts/03-unit.R). Over the 3 judged turbines' judged months, the mean absolute shortfall against the references' wind over the mean absolute shortfall against its own wind. Supported: 0.5 or less. Rejected: 0.8 or more. Cannot tell otherwise. Rehearsal: 1.056 as recorded; made-up 5% over-read 0.237, made-up 5% loss 1.083.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "Turbines not judged keep their wind ratio within their old band: the cross-check is quiet where nothing is claimed.",
+      "prediction_if_true": "0.30 or less of placebo months outside.",
+      "prediction_if_false": "0.45 or more.",
+      "decision_rule": "Base: each turbine's months from January 2016 to May 2019. Judged: September 2019 to June 2022 (34 months; June to August 2019, the onset the power-curves case found, left out). References fixed from positions before any value (out/references.csv); used periods: the turbine and its three references counting, the references' median wind 5 to 11 m/s; a month needs 300 used periods (scripts/03-unit.R). The share of placebo turbine-months in the judged months with the wind ratio outside the base band. Supported: 0.30 or less. Rejected: 0.45 or more. Cannot tell otherwise. Rehearsal: 0.239 (base 24 months, judged 17).",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/test-turbines.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/test-turbines.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-test.R",
+      "output": "out/test-turbines.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 2,
+      "deciding_text": "2 of 3 judged turbines with the wind ratio above their band in 2/3 of months and above every placebo (shares 0.912, 0.481, 1; placebos' largest 0.235)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 2,
+      "deciding_text": "2 of 3 judged turbines with the power ratio inside their band in 2/3 of months (inside 0.618, 0.889, 0.788; below 0.118, 0, 0.03)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "supported",
+      "deciding_number": 0.1564,
+      "deciding_text": "mean shortfall 20.1 kW against the references' wind, 128.5 kW against its own",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 0.0905,
+      "deciding_text": "0.091 of placebo turbine-months outside the band",
+      "test": "T4"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "For turbines 11 and 19, the 2019 shortfall is a change in their reported wind relative to their neighbours, not a loss of power (H1, H2, H3): from July 2019 (19) and September 2019 (11) their wind readings ran 6.2% and 6.5% higher against their neighbours', 5.3% to 8.0% under every reference set and wind band tried in review, while their power against their neighbours' moved +1.9% and +1.0%; against their neighbours' wind most of the shortfall goes (month by month 0.37 of it).",
+      "tests": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "evidence": [
+        "out/test-turbines.csv",
+        "out/test-numbers.csv",
+        "out/review-variants.csv",
+        "out/review-power-band.csv",
+        "out/review-h3-monthly.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "Turbine 15 could not be told (found in review): its reading rose 6.0% in the median but stayed inside its wide band most months, and its power band could not see even a 10% loss.",
+      "tests": [
+        "T1",
+        "T2"
+      ],
+      "evidence": [
+        "out/test-turbines.csv",
+        "out/review-power-band.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "The cross-check's measures held steady where nothing was claimed (H4: 9% of placebo months outside a 5th-to-95th band), and none of the nine reference turbines moved more than 1.6% against the rest of the farm (found in review).",
+      "tests": [
+        "T4"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-references.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "Check the anemometers and their corrections on turbines 11 and 19 before any work on their machines; their recorded shortfall is mostly in the reading."
+    },
+    {
+      "id": "A2",
+      "finding": "F1",
+      "action": "Before reading a turbine's power curve against its own wind as a loss, read its wind and its power against its nearest neighbours'."
+    },
+    {
+      "id": "A3",
+      "finding": "F2",
+      "action": "For a turbine whose neighbours are far, use more references or wind-direction sectors, and check with a made-up change that its band can see the loss in question."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "What changed on the readings of turbines 11 and 19.",
+      "why_data_cannot_answer": "No maintenance record. New hypothesis: on a farm whose log names its sensor work, a recorded anemometer change steps the turbine's wind ratio to its neighbours by more than its band, and its power ratio by less."
+    },
+    {
+      "item": "Turbine 15.",
+      "why_data_cannot_answer": "Far references, wide bands. New hypothesis on a later period, with four references or direction sectors, and a power band checked first to see a 5% loss."
+    },
+    {
+      "item": "Why the power ratio ran above its band in some months.",
+      "why_data_cannot_answer": "Wakes by wind direction, not tested. New hypothesis: within direction sectors the judged turbines' power ratio stays inside its band in 9 months of 10."
+    }
+  ]
+}

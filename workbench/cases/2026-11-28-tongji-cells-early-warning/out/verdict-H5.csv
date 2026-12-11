@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H5,cannot_tell,-0.148,"share in time: quadratic 0.704, models' median 0.852; difference -0.148 over 54 cells (supported >= -0.05, rejected <= -0.15)"

@@ -1,0 +1,215 @@
+{
+  "id": "2026-12-07-smarteole-covariate-forecasting",
+  "title": "SMARTEOLE wind farm (7 turbines, 1-min SCADA): blind evaluation of Amazon Chronos-3 and Mistral Timestral-209M with covariates, long context, tail calibration, and peak aggregation",
+  "question": 2,
+  "status": "done",
+  "dataset": "smarteole-wind-farm-control",
+  "context": {
+    "equipment": "Seven Senvion MM82 wind turbines (2.05 MW rated active power, 82 m rotor diameter, SMV1 to SMV7) at the Sole du Moulin Vieux wind farm in France (SMARTEOLE campaign, Zenodo 7342466, Etalab-2.0).",
+    "process": "One-minute SCADA averages from 2020-02-17 16:30 to 2020-05-24 23:59 (134,661 timestamps). A wind turbine converts wind kinetic energy into electrical power roughly as P proportional to v^3 between cut-in (~3.5 m/s) and rated wind (~12-13 m/s), after which blade pitch feathering caps active power flat near 2,050 kW. We forecast 1-minute active power 60 minutes ahead from past power plus five contemporaneous companion signals (wind_speed, blade_1_pitch_angle, generator_speed, temperature, nacelle_position).",
+    "data_reach": {
+      "collected": "Strict temporal split fixed before reading any values: known half 2020-02-17 16:30 .. 2020-04-05 23:59 (69,552 1-min rows; 269 complete daily origins across 7 turbines at ctx=2048, H=60); held-back blind half 2020-04-06 00:00 .. 2020-05-24 23:59 (65,109 1-min rows; 233 complete daily origins across 7 turbines).",
+      "how": "1-minute SCADA CSV verified by MD5 and SHA-256 against Zenodo 7342466; forecasts executed on CPU (8 threads, seed 0) inside a pinned Python 3.13 uv environment (py/uv.lock) with cross_learning=False on Chronos-3.",
+      "misses": "Contemporaneous companion sensors include internal turbine control/response states (generator_speed, blade_1_pitch_angle), so this tests contemporaneous digital-twin / residual mapping rather than pure advance wind forecasting. Found in independent review: the held-back half contains 65,109 of 70,560 calendar minutes (5,451 missing timestamps, ~7.7%), so row-index slicing stitches across missing stretches. Wake-steering yaw offsets on SMV6 are active during parts of the campaign."
+    },
+    "limits": [
+      {
+        "signal": "active_power_k_avg",
+        "kind": "specification",
+        "note": "Senvion MM82 rated electrical power is 2,050 kW; known-half observations span -26.1 kW (idle parasitic draw) to 2,075.9 kW."
+      }
+    ],
+    "events": [
+      {
+        "source": "temporal hold-back split at 2020-04-06 00:00:00",
+        "status": "fixed before opening any values; committed before running held-back test"
+      }
+    ]
+  },
+  "inferred": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "With 5 known-future covariates at ctx=2048, Chronos-3 base cuts active-power MAE by at least 25% relative to a plain cubic polynomial Ridge rival (poly3_ridge_pf_c2048) on the held-back half.",
+      "prediction_if_true": "Relative MAE reduction 1 - MAE(chronos3-base_pf_c2048) / MAE(poly3_ridge_pf_c2048) is >= 0.25 on held-back origins (known half: 0.485).",
+      "prediction_if_false": "Relative MAE reduction is <= 0.10 (the cubic rival comes within 10% of Chronos-3 base).",
+      "decision_rule": "1 - mean_MAE(chronos3-base_pf_c2048) / mean_MAE(poly3_ridge_pf_c2048) over all complete held-back origins across SMV1..SMV7 (per-turbine values reported alongside). Supported >= 0.25; rejected <= 0.10; otherwise cannot tell. Fewer than 100 origins: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "Longer context (2,048 vs 512 1-minute steps) improves Chronos-3 small covariate MAE on the held-back half.",
+      "prediction_if_true": "Relative MAE reduction 1 - MAE(chronos3-small_pf_c2048) / MAE(chronos3-small_pf_c512) is >= 0.03 (known half: 0.040).",
+      "prediction_if_false": "Relative MAE reduction is <= 0.00 (2,048 context does no better than 512).",
+      "decision_rule": "1 - mean_MAE(chronos3-small_pf_c2048) / mean_MAE(chronos3-small_pf_c512) on held-back origins. Supported >= 0.03; rejected <= 0.00; otherwise cannot tell. Fewer than 100 origins: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "Apache-2.0 Chronos-3 base beats Modified-MIT Mistral Timestral-209M on held-back 1-minute covariate MAE at ctx=2048.",
+      "prediction_if_true": "Relative MAE gain 1 - MAE(chronos3-base_pf_c2048) / MAE(timestral_pf_c2048) is >= 0.05 (known half: 0.095, winning 7/7 turbines).",
+      "prediction_if_false": "Relative MAE gain is <= 0.00 (Timestral matches or beats Chronos-3 base).",
+      "decision_rule": "1 - mean_MAE(chronos3-base_pf_c2048) / mean_MAE(timestral_pf_c2048) on held-back origins (per-turbine MAE reported beside pooled). Supported >= 0.05; rejected <= 0.00; otherwise cannot tell. Fewer than 100 origins: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "Chronos-3 base's 80% prediction interval (q10 to q90) stays within +/- 0.08 of nominal 0.80 empirical coverage on held-back 1-minute covariate forecasts.",
+      "prediction_if_true": "Mean empirical coverage |cov80(chronos3-base_pf_c2048) - 0.80| <= 0.08 (i.e., 0.72 to 0.88; known half: 0.855).",
+      "prediction_if_false": "|cov80 - 0.80| >= 0.12 (severe under- or over-coverage).",
+      "decision_rule": "abs(mean_cov80(chronos3-base_pf_c2048) - 0.80) on held-back origins (cov98, width80, and Timestral calibration reported alongside). Supported <= 0.08; rejected >= 0.12; otherwise cannot tell. Fewer than 100 origins: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "Chronos-3 base's direct peak aggregation head (aggregation='max') cuts 60-minute peak-power MAE relative to taking max(q50) of the path forecast on the held-back half.",
+      "prediction_if_true": "Relative peak-MAE reduction 1 - peak_MAE(chronos3-base_pf_c2048_max) / peak_MAE(chronos3-base_pf_c2048) is >= 0.05 (known half: 0.088).",
+      "prediction_if_false": "Relative peak-MAE reduction is <= 0.00.",
+      "decision_rule": "1 - mean_peak_ae(chronos3-base_pf_c2048_max) / mean_peak_ae(chronos3-base_pf_c2048) on held-back origins. Supported >= 0.05; rejected <= 0.00; otherwise cannot tell. Fewer than 100 origins: cannot tell.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 0.9991,
+      "deciding_text": "Held-back MAE (233 origins): chronos3-base_pf_c2048 22.29 kW vs poly3_ridge_pf_c2048 25664.06 kW (linear ridge 89.45 kW), gain +99.9% (supported >= +25%, rejected <= +10%)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "rejected",
+      "deciding_number": -0.1113,
+      "deciding_text": "Held-back MAE (233 origins): chronos3-small_pf_c2048 26.12 kW vs c512 23.51 kW, gain -11.1% (supported >= +3%, rejected <= 0%)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "supported",
+      "deciding_number": 0.0654,
+      "deciding_text": "Held-back MAE (233 origins): chronos3-base_pf_c2048 22.29 kW vs timestral_pf_c2048 23.85 kW, gain +6.5% (Chronos-3 base wins 6/7 turbines; supported >= +5%, rejected <= 0%)",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 0.028,
+      "deciding_text": "Held-back 80% interval coverage (233 origins): chronos3-base_pf_c2048 0.828 (|err|=0.028; cov98=0.990, width80=75.8 kW) vs timestral 0.837 (width80=74.9 kW) (supported <= 0.08, rejected >= 0.12)",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "supported",
+      "deciding_number": 0.1481,
+      "deciding_text": "Held-back 60-min peak MAE (233 origins): chronos3-base_pf_c2048_max 29.78 kW vs path max(q50) 34.95 kW, gain +14.8% (supported >= +5%, rejected <= 0%)",
+      "test": "T5"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "On 233 blind held-back origins across 7 turbines, Chronos-3 base with 5 contemporaneous SCADA covariates achieved 22.29 kW mean MAE (median 8.95 kW, max 145.1 kW), against linear Ridge 89.45 kW (-75.1%) and per-window cubic Ridge 25,664.06 kW. Described after the tests and verified in review: the +99.9% mean gain over poly3_ridge is an unclipped cubic extrapolation artifact from 5/233 origins (99.84% of its error); on the 228 clean origins the substantive gain is +48.1% (21.09 vs 40.66 kW) and on median MAE +62.1% (8.95 vs 23.64 kW). A global known-half spline or tree rival was not tested.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": "out/test-summary.csv, out/after-robust-summary.csv, out/after-clean228-summary.csv, out/after-poly3-blowups.csv"
+    },
+    {
+      "id": "F2",
+      "statement": "Longer context (2,048 vs 512 1-minute steps) hurt Chronos-3 small on the held-back half: MAE rose from 23.51 kW (c512) to 26.13 kW (c2048, -11.1%; median 10.35 to 11.77 kW), rejecting H2. Described after the tests: the drop concentrated in SMV6 (-23.3%) and SMV7 (-33.8%), while SMV1 gained +1.1% and SMV4 was flat (-0.2%). Because covariate z-scoring uses ctx_len, context length is confounded with normalization window, and only chronos3-small was tested at c512.",
+      "tests": [
+        "T2"
+      ],
+      "evidence": "out/test-summary.csv, out/test-summary-by-turbine.csv, out/after-by-turbine-h2-h3-h5.csv"
+    },
+    {
+      "id": "F3",
+      "statement": "Apache-2.0 Chronos-3 base beat Modified-MIT Mistral Timestral-209M on held-back covariate MAE at ctx=2048: 22.29 vs 23.85 kW (+6.5%, median 8.95 vs 10.68 kW), winning 6 of 7 turbines (Timestral won SMV7: 20.73 vs 21.51 kW, -3.7%). Timestral ran 2.3x faster on CPU (0.81 vs 1.89 s/origin), and the 233 origins span ~38 clustered weather days.",
+      "tests": [
+        "T3"
+      ],
+      "evidence": "out/test-summary.csv, out/test-summary-by-turbine.csv, out/after-by-turbine-h2-h3-h5.csv"
+    },
+    {
+      "id": "F4",
+      "statement": "Chronos-3 base's path 80% interval (q10-q90) stayed well-calibrated on held-back covariate forecasts at 0.828 coverage (|err|=0.028; all 7 turbines in 0.800-0.853; width80 75.8 kW; cov98 0.990), closely matching Timestral (cov80 0.837, width80 74.9 kW, cov98 0.985). Described after the tests: calibration applies only to the path head; Chronos-3's aggregation='max' head over-covered at 0.884 (width80 123.7 kW).",
+      "tests": [
+        "T4"
+      ],
+      "evidence": "out/test-summary.csv, out/test-summary-by-turbine.csv"
+    },
+    {
+      "id": "F5",
+      "statement": "Chronos-3 base's direct peak aggregation head (aggregation='max') cut 60-minute peak-power MAE from 34.95 kW (path max(q50)) to 29.78 kW (+14.8%, median 11.82 to 11.30 kW, +4.5%) at half the CPU cost (0.97 vs 1.89 s/origin), winning 6 of 7 turbines (losing SMV4: 34.63 vs 31.68 kW, -9.3%). Note that max(q50) is a downward-biased Jensen bound rather than a sample-path peak estimator.",
+      "tests": [
+        "T5"
+      ],
+      "evidence": "out/test-summary.csv, out/after-robust-summary.csv, out/after-by-turbine-h2-h3-h5.csv"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "For contemporaneous multivariate equipment residual modeling (digital-twin mapping), Apache-2.0 Chronos-3 base and small outperform per-window linear and cubic Ridge baselines without polynomial extrapolation blow-ups; always benchmark against a global nonlinear tabular rival before deploying."
+    },
+    {
+      "id": "A2",
+      "finding": "F2",
+      "action": "Do not assume longer context improves zero-shot covariate forecasting: tune context length (e.g. 512 vs 2048) on held-out time blocks because local regime windows can beat longer histories."
+    },
+    {
+      "id": "A3",
+      "finding": "F3",
+      "action": "Where Apache-2.0 licensing is required, Chronos-3 base beats Timestral-209M in accuracy (+6.5%, 6/7 turbines) and Chronos-3 small at c512 (23.51 kW, 0.58 s/origin) matches Timestral at faster CPU speed."
+    },
+    {
+      "id": "A4",
+      "finding": "F5",
+      "action": "Use Chronos-3's native aggregation='max' head when forecasting horizon peaks for point accuracy and 2x speed, but verify its wider 80% interval calibration (0.884 here) before using its quantiles as alarm limits."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "How does Chronos-3 compare against a global known-half gradient-boosted tree or spline fitted on all 69,552 known rows?",
+      "why_data_cannot_answer": "Only per-window Ridge and cubic Ridge were pre-registered and run; adding a global nonlinear baseline after reading held-back outcomes would require a new unseen dataset."
+    },
+    {
+      "item": "Would enforcing strict 1-minute timestamp continuity (dropping windows spanning the 5,451 missing held-back timestamps) change H2 or H3?",
+      "why_data_cannot_answer": "Held-back outcomes are now read; strict timestamp-continuity windowing should be enforced from the start in future SCADA cases."
+    }
+  ]
+}

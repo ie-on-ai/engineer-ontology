@@ -1,0 +1,207 @@
+{
+  "id": "2026-11-27-care-wind-turbines",
+  "title": "Wind turbines in three farms: does each turbine run the same as its peers?",
+  "question": 3,
+  "status": "done",
+  "dataset": "care-to-compare",
+  "context": {
+    "equipment": "Wind turbines: rotor, main bearing, gearbox, generator, converter and transformer. 36 turbines in three farms: A, five onshore in Portugal (from the EDP open data platform); B and C, offshore in Germany, anonymized.",
+    "process": "Wind turns the rotor; the gearbox raises the speed; the generator gives power to the grid. Power rises with the cube of wind speed up to a rated top, where the blades are pitched to hold it. Losses in each part become heat.",
+    "data_reach": {
+      "collected": "10-minute averages of wind, power, speeds, angles and temperatures (54, 63 and 238 Avg columns in farms A, B and C); 95 files, each about a year of training rows and a prediction section of 4 to 98 days holding one event, normal or anomaly.",
+      "how": "The turbines' SCADA systems; stretches chosen and anonymized by Fraunhofer IEE (power scaled, sensors renamed, time stamps shifted). Rows on a 10-minute clock. Farm A's status codes come from a failure logbook.",
+      "misses": "Set-points and curtailment orders, maintenance and part changes beyond the event files, turbine positions and model, the real time of the five fleets against each other. Min, Max and Std columns are called implausible by the provider and are not used."
+    },
+    "limits": [
+      {
+        "signal": "all signals",
+        "kind": "none",
+        "note": "No limit, specification or set-point is given; every comparison is against a baseline computed from the data."
+      }
+    ],
+    "events": [
+      {
+        "source": "event_info.csv per farm",
+        "status": "covered for each file's prediction section; held back until the rules are committed"
+      },
+      {
+        "source": "status codes per row",
+        "status": "covered; training sections read"
+      },
+      {
+        "source": "maintenance, part changes, curtailment",
+        "status": "not covered"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "Files share clocks: five fleets once shifts of exactly 1 or 365 days are undone",
+      "basis": "wind correlation at equal stamps; identical readings at shared stamps, no disagreement over about 1.5 million stamps (out/census-known-duplicate-stamps.csv)"
+    },
+    {
+      "meaning": "Farm C's 'Ambient temperature' is not outside air; 'Nacelle outside temperature' is used",
+      "basis": "agreement with peers at the same moment, r 0.58-0.61 against 0.989-0.994 (out/first-look-outside-candidates.csv)"
+    },
+    {
+      "meaning": "Farm B's -273.2 is a placeholder for a missing value",
+      "basis": "absolute zero; three readings (out/census-implausible-values.csv)"
+    },
+    {
+      "meaning": "Power in farms B and C is held down in high wind by something the status code does not mark",
+      "basis": "median power falls to about 0.5-0.6 of the top above 12 m/s with status 0 (out/first-look-power-curves.csv)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Before a fault, a turbine's parts run hotter against its peers than they usually do.",
+      "prediction_if_true": "Files whose prediction section holds an anomaly score higher on the peer score than normal files of the same farm: within-farm AUC of 0.70 or more.",
+      "prediction_if_false": "Anomaly files score no higher than normal files: within-farm AUC of 0.55 or less.",
+      "decision_rule": "Within-farm AUC of the peer score over the scorable files. Supported at 0.70 or more; rejected at 0.55 or less; otherwise cannot tell. Fewer than 10 anomaly or 10 normal files scored: cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "Peers tell more than the turbine's own past.",
+      "prediction_if_true": "The within-farm AUC of the peer score exceeds that of the own-past score by 0.15 or more, on the same files and parts.",
+      "prediction_if_false": "The own-past score's AUC exceeds the peer score's by 0.15 or more.",
+      "decision_rule": "AUC(peer) minus AUC(own). Supported at +0.15 or more; rejected at -0.15 or less; otherwise cannot tell. The line sits at the 95% range of the difference under meaningless labels (out/rehearsal-null-summary.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "In ordinary weeks a healthy turbine stays the same as its peers.",
+      "prediction_if_true": "Over the normal files, 90% or more of (file, part temperature) pairs have a peer score within plus or minus 2.",
+      "prediction_if_false": "85% or fewer are within plus or minus 2.",
+      "decision_rule": "Share of (normal file, part temperature) pairs with |peer score| <= 2. Supported at 0.90 or more; rejected at 0.85 or less; otherwise cannot tell.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/h1-h2-auc.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/h1-h2-auc.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/h3-share.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.6479,
+      "deciding_text": "within-farm AUC of the peer score 0.648 over 42 anomaly and 46 normal files (supported >= 0.70, rejected <= 0.55)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.0147,
+      "deciding_text": "AUC peer 0.648 minus AUC own 0.633 = +0.015 (supported >= +0.15, rejected <= -0.15)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "supported",
+      "deciding_number": 0.9237,
+      "deciding_text": "share of (normal file, part) pairs with |peer score| <= 2: 0.924 over 46 files and 2568 pairs (supported >= 0.90, rejected <= 0.85)",
+      "test": "T3"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "In healthy weeks most parts keep their standing against their peers, but most turbines have one part that strays: 92.4% of (normal file, part) pairs stayed within two usual fortnight swings of their usual difference to the peers' median at the same moments; only 5 of 46 normal files had every part within two swings. The share rests on the rule's swing floor (89.95% at half of it).",
+      "tests": [
+        "T3"
+      ],
+      "evidence": "out/h3-share.csv, out/after-h3-per-file.csv, out/after-sensitivity-floor.csv"
+    },
+    {
+      "id": "F2",
+      "statement": "In the labelled weeks leading up to a fault, the parts run somewhat hotter against their peers: anomaly files score higher than normal files of the same farm in 64.8% of pairs, above chance (p 0.018) but below the 70% the rule asked; against a cruder own-past baseline, 63.3%. Warning before the labelled weeks was not tested.",
+      "tests": [
+        "T1",
+        "T2"
+      ],
+      "evidence": "out/h1-h2-auc.csv, out/after-h1-uncertainty.csv"
+    },
+    {
+      "id": "F3",
+      "statement": "Described after the tests: in 3 of 13 files grouped as pitch or hub faults by a crude keyword rule, the hottest part was a pitch motor, 9.6 to 29.9 swings above the same motor on the peers. Not tested.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": "out/after-anomaly-files.csv, out/after-auc-by-fault-kind.csv"
+    },
+    {
+      "id": "F4",
+      "statement": "Described after the tests, found in review: files with a fault have fewer producing moments in their judged weeks (within-farm AUC 0.81; farm C 71% against 88%). Whether this comes before the fault or is the fault cannot be told here. Not tested.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": "out/after-producing-share-summary.csv"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "Watch a part's temperature minus its peers' median at the same moment, and set the alarm per turbine well above two swings: 28 of 46 healthy files had a part beyond two."
+    },
+    {
+      "id": "A2",
+      "finding": "F2",
+      "action": "Do not expect a temperature watch to warn of every fault; over all faults it separates faulty from healthy turbines only modestly, and only for the labelled weeks."
+    },
+    {
+      "id": "A3",
+      "finding": "F3",
+      "action": "If a peer watch is tried first, try it on the pitch motors, and check it on new faults before relying on it."
+    },
+    {
+      "id": "A4",
+      "finding": "F4",
+      "action": "Count each turbine's producing moments against its peers'; it is simple and caught more than any temperature score here, but it is not shown to warn."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Is the pitch-fault signal real?",
+      "why_data_cannot_answer": "F3 was found after the tests by a grouping made knowing the scores; every labelled event of this dataset has now been used, so a new hypothesis needs faults from another record."
+    },
+    {
+      "item": "The score in farm A moves in steps (whole-degree sensors, 0.5 C swing floor): 45% of its part scores are whole numbers; the rehearsal showed 38.5% and was not looked at.",
+      "why_data_cannot_answer": "A score built for coarse sensors would need a new test, and this dataset's labels are spent."
+    },
+    {
+      "item": "How many independent events were judged?",
+      "why_data_cannot_answer": "Files of one turbine share weeks (five pairs share judged weeks); the real dates are hidden, so the events cannot be untangled."
+    },
+    {
+      "item": "Why power is held down in high wind in farms B and C.",
+      "why_data_cannot_answer": "No set-point or curtailment order is in the data."
+    },
+    {
+      "item": "Does the rise against the peers come before the anomaly weeks?",
+      "why_data_cannot_answer": "H1 judged the labelled weeks themselves; a test of warning needs windows ending before each event, and the labels are now read, so it would not be blind."
+    },
+    {
+      "item": "The other fixed numbers (own-past cells, 200-moment minimum, 17-day rehearsal windows) were not varied; rows with no outside temperature form cells of their own in the own-past score.",
+      "why_data_cannot_answer": "Varying them now would be done knowing the labels; a fair check needs new labelled events."
+    }
+  ]
+}

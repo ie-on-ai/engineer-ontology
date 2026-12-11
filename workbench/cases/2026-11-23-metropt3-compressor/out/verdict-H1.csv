@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H1,supported,3,3 of 4 judged failures have an under-load share of at least 1.5 times baseline. failure 1: 0.987 against 0.088 (11.24 times); failure 2: 0.242 against 0.174 (1.39 times); failure 3: 0.988 against 0.166 (5.96 times); failure 4: 0.467 against 0.126 (3.70 times)
