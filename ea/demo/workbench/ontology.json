@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "prefix": "ea",
+  "lists": [
+    {"name": "equipment", "file": "lists/equipment.json", "ids": "[].machines[].id"},
+    {"name": "equipment-groups", "file": "lists/equipment.json", "ids": "[].id"},
+    {"name": "goes-wrong", "file": "lists/goes-wrong.json", "ids": "[].id"},
+    {"name": "faults-from", "file": "lists/faults-from.json", "ids": "[].id"},
+    {"name": "hold-back", "file": "lists/hold-back.json", "ids": "[].id"},
+    {"name": "hypothesis-kinds", "file": "lists/hypothesis-kinds.json", "ids": "[].id"},
+    {"name": "methods", "file": "lists/methods.json", "ids": "[].id"},
+    {"name": "data-shape", "file": "lists/data-shape.json", "ids": "[].ticks[].id"},
+    {"name": "data-shape-questions", "file": "lists/data-shape.json", "ids": "[].question"}
+  ],
+  "uses": [
+    {"files": "cases/*/tags.json", "field": "machine", "list": "equipment", "when": {"file": "case.json", "field": "status", "equals": "done"}},
+    {"files": "cases/*/tags.json", "field": "goes_wrong[]", "list": "goes-wrong", "when": {"file": "case.json", "field": "status", "equals": "done"}},
+    {"files": "cases/*/tags.json", "field": "faults_from[]", "list": "faults-from", "when": {"file": "case.json", "field": "status", "equals": "done"}},
+    {"files": "cases/*/tags.json", "field": "hold_back[]", "list": "hold-back", "when": {"file": "case.json", "field": "status", "equals": "done"}},
+    {"files": "cases/*/tags.json", "field": "methods[]", "list": "methods", "when": {"file": "case.json", "field": "status", "equals": "done"}},
+    {"files": "cases/*/tags.json", "field": "hypotheses.*", "list": "hypothesis-kinds", "when": {"file": "case.json", "field": "status", "equals": "done"}}
+  ]
+}

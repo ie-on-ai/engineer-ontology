@@ -1,0 +1,11 @@
+[
+  {
+    "id": "fluid-machines",
+    "title": "Fluid machines",
+    "does": "move a liquid or a gas",
+    "machines": [
+      {"id": "centrifugal-pump", "title": "centrifugal pump"},
+      {"id": "compressor", "title": "compressor"}
+    ]
+  }
+]

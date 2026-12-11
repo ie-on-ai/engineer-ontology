@@ -4,6 +4,109 @@ A server-free, zero-LLM **file ontology, Data Catalog, and typed Knowledge Graph
 
 Built to plug straight into terminal AI coding harnesses — **Claude Code**, **Codex**, and **Antigravity** — in under 5 minutes.
 
+## See the Loop in One Minute
+
+`ea/demo/` holds a small made-up workbench: one pump case, tested but not yet closed. One script closes it and asks the workbench before and after (the first run builds `ea` with cargo):
+
+```sh
+sh ea/demo/loop.sh
+```
+
+```text
+# A made-up workbench: one pump case, tested but not closed. What has the workbench learned?
+
+$ ea lessons --machine centrifugal-pump
+no lesson
+
+# The case closes: its verdicts go in, and the engineer approves the rule it found.
+
+$ ea write
+wrote cases/index.json
+
+$ ea check
+books ok (1 done, 0 in progress)
+
+# The next analysis, on another pump, asks first:
+
+$ ea lessons --machine centrifugal-pump
+pump-seal  Pump seal
+    centrifugal pump; own-baseline
+    review  The first count took in the day of the seal change itself.
+    rule    count-first: Count the units and the events before any statistics.
+
+2 lessons in 1 closed case
+
+$ ea like --record pump-b
+Like data: pump-b has one-unit, normal-period, slow
+  no closed case has: slow
+
+  2 shared  pump-seal  Pump seal
+      one-unit, normal-period
+  (ea show CASE gives a case's verdicts, what review caught and the rules it added)
+```
+
+Before the case closes, the workbench has nothing to serve. Once its verdicts are in and the engineer approves the rule it found, `ea check` passes, and the next analysis on a pump is served that rule. `ea like` also names the one trait of the new data that no closed case has. What the script prints is pinned in `ea/demo/loop.txt`: `cargo test` fails if `ea` ever prints anything else.
+
+## How It Grows
+
+The workbench grows with every case you close. Nothing in it learns on its own: AI proposes the hypotheses and the rules, the engineer approves each rule when the case closes, and `ea check` refuses books that disagree with each other. Each analysis runs in three parts, as the PVD coating case did:
+
+![A flow chart of the order of work handed to AI, in eight steps. Make: 1 the ontology serves fitting methods and past lessons, 2 AI lays out the machine and data first, 3 proposes seven hypotheses and stops, 4 the engineer sets the direction at the checkpoint. Test: 5 AI writes the deciding numbers and tests by script, 6 the analysis repository assembles and checks the verdicts. Carry forward: 7 AI feeds new rules and template sections back into the repository, 8 the ontology files the case with its tags, and the next case starts again at 1](docs/images/how-it-grows-loop.png)
+
+*The order of work of the PVD coating case, and who did each step. Drawn from the case's plans and record; not data. From [Ontology, part 2](https://ie-on-ai.blogspot.com/2026/12/equipment-ontology-for-automating.html).*
+
+- **Make.** Before any analysis code, AI asks the workbench: `ea methods` for the methods the data allow, `ea like` for the closed cases with similar data, and `ea lessons` for what their reviews caught and the rules they left. AI then lays out the machine and the data first (a full count of every file, what one run is, pictures), proposes hypotheses, each with what we would see if it is true and if it is false, and stops. The engineer sets the direction at one checkpoint.
+- **Test.** The number that decides each hypothesis is written into the plan before its test runs. Each hypothesis has one script that writes one verdict file, and the verdicts are collected by script, never typed by hand. A second AI reviews the plans and the results.
+- **Carry forward.** The case closes with its tags and the rules it found, once the engineer approves them, and `ea check` and `onto check` both pass. The next analysis starts again at step 1, and is served those rules.
+
+[`AGENTS.md`](AGENTS.md) wires the look-ups before any analysis code and the check before closing a case into Claude Code, Codex or Antigravity; [Ontology, part 1](https://ie-on-ai.blogspot.com/2026/12/snowflake-and-databricks-shipped.html) walks through the four commands.
+
+The PVD coating case, [`workbench/cases/2026-11-23-kamp-pvd-coating`](workbench/cases/2026-11-23-kamp-pvd-coating), went round this loop. Its data come from KAMP and are not included here (see the note under the cards below). Its record in the workbench begins (here `ea` stands for `cargo run --quiet --bin ea --`):
+
+```text
+$ ea show --root workbench 2026-11-23-kamp-pvd-coating
+2026-11-23-kamp-pvd-coating    KAMP PVD coating    done
+PVD coating machine PVD06: what normal operation looks like and what stands out
+
+  question      2. Is it running right?
+  data          one Korean coil-coating line, 5 months
+  records       kamp-pvd72
+  machine       PVD coater (Chamber process tools): ion source of a coil coating line
+  goes wrong    drift with no failure
+  faults        none
+  held back     none
+  methods       repeated-event
+```
+
+Asked by its machine kind, the workbench now serves the case's four rules, and the rule on charts it extended, to the next analysis. The five lessons found by independent review are cut here:
+
+```text
+$ ea lessons --root workbench --machine pvd-coater
+2026-11-23-kamp-pvd-coating  KAMP PVD coating
+    PVD coater; repeated-event
+    rule    one-series-check: Before treating a file as one time series, test that time never steps
+            backward along the row order.
+    rule    change-driven-rows: Find out whether rows are written on a clock or on change, before
+            reading a row count or a gap.
+    rule    position-not-time: On a continuous line, compare signals at the same position along the
+            product, not at the same clock time.
+    rule    fix-the-decision-rule: Write the number that will decide a hypothesis before running its
+            test, and build the rule on the stretch you mean to measure.
+    extends charts-in-hanji: Draw charts with `gghanji`: the Hanji light theme, palette colours, and
+            a transparent background.
+
+10 lessons in 1 closed case
+```
+
+Later cases took the rules up. From each rule's tags in the workbench and its "Last used" line in `workbench/rules/`:
+
+| Rule | Where it came from in the PVD case | In other public cases |
+|---|---|---|
+| `one-series-check` | The file was five tables joined end to end | Extended by a wind turbine case; last used by a battery case |
+| `change-driven-rows` | Gaps in the record (H5) | Last used by a wind turbine case |
+| `position-not-time` | Current compared at the same position along the strip (H1) | Only the PVD case so far |
+| `fix-the-decision-rule` | H2, which could not be judged: its rule read from the counter reset, not from the stretch it meant to measure | Extended by five cases (a compressor, a battery and three wind turbine cases); last used by a fourth wind turbine case |
+
 ## Why This Exists
 
 Since the 19th-century Industrial Revolution, **equipment** has been the physical engine of manufacturing productivity. Enterprise ontology platforms (Palantir, Snowflake, Databricks) solve company-wide governance and ERP write-back, but a plant engineer or small team does not need a year-long rollout or a graph database server to stop AI agents from picking wrong models or repeating past analytical mistakes.
@@ -17,6 +120,7 @@ Since the 19th-century Industrial Revolution, **equipment** has been the physica
 | Path | Role |
 |---|---|
 | `ea/`, `onto/`, `books/`, `frame/` | Zero-LLM Rust CLI tools (`ea`, `onto`) and shared libraries |
+| `ea/demo/` | A made-up workbench and `loop.sh`, the loop in one minute; its printout is pinned in `loop.txt` |
 | `workbench/ontology.json` | Declarative Data Catalog & Knowledge Graph manifest (`lists` + `uses` edge rules) |
 | `workbench/lists/` | 10 controlled vocabulary JSON files (12 typed lists: domains, equipment, machine parts, signals, data shapes, 40 methods, hypothesis kinds, hold-back rules, failure/pitfall tags) |
 | `workbench/datasets/` | 20 public dataset manifests (`shape` ticks, signal context, `publish.decision: "yes"`) |
@@ -63,7 +167,7 @@ The ticks a record can take are in `workbench/lists/data-shape.json`, and the ma
 
 ## 5-Minute Quick Start
 
-Requires Rust (`cargo`).
+Requires Rust (`cargo`). From a fresh clone with an empty cargo cache, the steps below and the demo above took 36 seconds in all on an Apple M5 Max (11 December 2026); 31 of them were the first `cargo test`, which downloads, builds and runs all 753 tests.
 
 ```sh
 # 1. Build and verify all unit & integration tests
