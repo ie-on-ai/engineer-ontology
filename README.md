@@ -193,10 +193,10 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 
 | System | Archive |
 |---|---|
-| macOS 11 or later, Apple silicon | `engineer-ontology-v0.2.0-aarch64-apple-darwin.tar.gz` |
-| Linux, x86_64 | `engineer-ontology-v0.2.0-x86_64-unknown-linux-musl.tar.gz` |
-| Linux, arm64 | `engineer-ontology-v0.2.0-aarch64-unknown-linux-musl.tar.gz` |
-| Windows, x86_64 | `engineer-ontology-v0.2.0-x86_64-pc-windows-msvc.zip` |
+| macOS 11 or later, Apple silicon | `engineer-ontology-v0.2.1-aarch64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `engineer-ontology-v0.2.1-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, arm64 | `engineer-ontology-v0.2.1-aarch64-unknown-linux-musl.tar.gz` |
+| Windows, x86_64 | `engineer-ontology-v0.2.1-x86_64-pc-windows-msvc.zip` |
 
 The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in) and `workbench/`. The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
 
@@ -204,8 +204,8 @@ On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing                     # macOS; on Linux: sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf engineer-ontology-v0.2.0-aarch64-apple-darwin.tar.gz
-cd engineer-ontology-v0.2.0-aarch64-apple-darwin
+tar -xzf engineer-ontology-v0.2.1-aarch64-apple-darwin.tar.gz
+cd engineer-ontology-v0.2.1-aarch64-apple-darwin
 ./ea --version
 ./ea check --root workbench
 ./ea methods --root workbench --for uci-secom
@@ -215,9 +215,9 @@ cd engineer-ontology-v0.2.0-aarch64-apple-darwin
 On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 engineer-ontology-v0.2.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
-Expand-Archive engineer-ontology-v0.2.0-x86_64-pc-windows-msvc.zip -DestinationPath .
-cd engineer-ontology-v0.2.0-x86_64-pc-windows-msvc
+Get-FileHash -Algorithm SHA256 engineer-ontology-v0.2.1-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
+Expand-Archive engineer-ontology-v0.2.1-x86_64-pc-windows-msvc.zip -DestinationPath .
+cd engineer-ontology-v0.2.1-x86_64-pc-windows-msvc
 .\ea.exe --version
 .\ea.exe check --root workbench
 .\ea.exe methods --root workbench --for uci-secom

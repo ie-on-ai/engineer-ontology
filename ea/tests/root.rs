@@ -19,7 +19,7 @@ fn fresh(name: &str, folders: &[&str]) -> PathBuf {
 fn version_prints() {
     let out = Command::new(env!("CARGO_BIN_EXE_ea")).arg("--version").output().unwrap();
     assert!(out.status.success());
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "ea 0.2.0\n");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "ea 0.2.1\n");
 }
 
 #[test]
