@@ -97,6 +97,7 @@ fn a_file_already_there_gets_no_date() {
     let (code, lines, err) = fill(&bench, "fan-hum");
     assert_eq!(code, 0, "{lines:?}{err}");
     assert_eq!(record_text(&bench, "fan-hum"), with_added(&before, &[("bytes", json!(29)), ("sha256", json!(FAN_SHA))]));
+    assert!(lines.contains(&"fill fan-hum retrieved_at left to write by hand (hashed in place): rel_path".to_string()), "{lines:?}");
 }
 
 #[test]
@@ -200,4 +201,55 @@ fn the_main_file_listed_again_gets_its_fields_in_its_entry_too() {
     assert_eq!((&record["bytes"], &record["sha256"]), (&json!(29), &json!(FAN_SHA)));
     assert_eq!((&record["all_files"][0]["bytes"], &record["all_files"][0]["sha256"]), (&json!(29), &json!(FAN_SHA)));
     assert!(lines.contains(&"fill fan-hum datasets/fan-hum.json: 4 fields written".to_string()), "{lines:?}");
+}
+
+#[test]
+fn a_mixed_retry_says_which_places_still_need_a_date() {
+    let bench = bench("reproduce");
+    let address = bench.serve("files/example/belt-a-extra/belt-a-extra.csv");
+    edit(&bench.books.root, "datasets/belt-a.json", |record| {
+        record.as_object_mut().unwrap().remove("bytes");
+        record.as_object_mut().unwrap().remove("sha256");
+        record.as_object_mut().unwrap().remove("retrieved_at");
+        for entry in record["all_files"].as_array_mut().unwrap() {
+            entry.as_object_mut().unwrap().remove("bytes");
+            entry.as_object_mut().unwrap().remove("sha256");
+        }
+        record["all_files"][2]["source_url"] = json!(address);
+    });
+    let (code, lines, err) = fill(&bench, "belt-a");
+    assert_eq!(code, 0, "{lines:?}{err}");
+    assert_eq!(lines[0], "fetch belt-a 3 files, 51 bytes: 2 hashed in place, 1 downloaded");
+    let record: Value = serde_json::from_str(&record_text(&bench, "belt-a")).unwrap();
+    assert_eq!(record["all_files"][2]["retrieved_at"], json!(today()));
+    assert!(record.get("retrieved_at").is_none(), "{record}");
+    assert!(record["all_files"][1].get("retrieved_at").is_none(), "{record}");
+    assert!(
+        lines.contains(&"fill belt-a retrieved_at left to write by hand (hashed in place): rel_path, all_files[1]".to_string()),
+        "{lines:?}"
+    );
+}
+
+#[test]
+fn a_record_that_does_not_read_back_says_the_date_is_left_to_write() {
+    let bench = bench("reproduce");
+    let path = bench.books.root.join("datasets/press-notes.json");
+    let text = fs::read_to_string(&path).unwrap();
+    fs::write(&path, text.replace("\"retrieved_at\": \"2026-03-04\",\n", "")).unwrap();
+    let before = record_text(&bench, "press-notes");
+    let (code, lines, err) = fill(&bench, "press-notes");
+    assert_eq!(code, 1, "{lines:?}{err}");
+    assert!(lines.iter().any(|line| line.contains("write these by hand:")), "{lines:?}");
+    assert!(lines.contains(&"fill press-notes retrieved_at left to write by hand (hashed in place): rel_path".to_string()), "{lines:?}");
+    assert_eq!(record_text(&bench, "press-notes"), before);
+    assert!(bench.books.root.join(PRESS_FOLDER).join("provenance.json").is_file());
+}
+
+#[test]
+fn a_record_that_has_a_date_says_nothing_about_writing_one() {
+    let bench = bench("reproduce");
+    normalised(&bench, "press-notes");
+    let (code, lines, err) = fill(&bench, "press-notes");
+    assert_eq!(code, 0, "{lines:?}{err}");
+    assert!(!lines.iter().any(|line| line.contains("retrieved_at left to write by hand")), "{lines:?}");
 }

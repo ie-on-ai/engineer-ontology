@@ -23,8 +23,14 @@ pub fn fits(method: &Method, ticks: &[String]) -> bool {
 
 /// The done cases whose tags list the method, in id order, each with its note.
 pub fn uses<'a>(repo: &'a Repo, method: &str) -> Vec<Use<'a>> {
-    repo.cases
-        .iter()
+    uses_in(repo.cases.iter(), method)
+}
+
+/// The cases whose tags list the method, in id order, each with its note. Shared by `ea methods`
+/// (all done cases) and `ea export` (only the exported cases).
+pub(crate) fn uses_in<'a, I: IntoIterator<Item = &'a Case>>(cases: I, method: &str) -> Vec<Use<'a>> {
+    cases
+        .into_iter()
         .filter_map(|case| {
             let tags = case.tags.as_ref()?;
             tags.methods.iter().any(|used| used == method).then_some((case, tags.note(method)))
@@ -111,30 +117,30 @@ fn closing(ask: &Ask, chosen: usize, unused: usize, all: usize) -> String {
 
 /// `ea methods --json`: a list, a method to an entry, with its uses under `cases`.
 pub fn json(repo: &Repo, lists: &Lists, ask: &Ask) -> String {
-    let list: Vec<Value> = chosen(repo, lists, ask)
+    let list: Vec<Value> = chosen(repo, lists, ask).iter().map(|(method, uses)| method_value(method, uses)).collect();
+    format!("{:#}\n", Value::Array(list))
+}
+
+/// One method as JSON: the same entry `ea methods --json` prints, shared with `ea export`.
+pub(crate) fn method_value(method: &Method, uses: &[Use]) -> Value {
+    let cases: Vec<Value> = uses
         .iter()
-        .map(|(method, uses)| {
-            let cases: Vec<Value> = uses
-                .iter()
-                .map(|(case, note)| {
-                    let mut entry = Map::new();
-                    entry.insert("id".to_string(), case.id.as_str().into());
-                    entry.insert("short".to_string(), short(case).into());
-                    if let Some(note) = note {
-                        entry.insert("note".to_string(), (*note).into());
-                    }
-                    Value::Object(entry)
-                })
-                .collect();
-            json!({
-                "id": method.id,
-                "title": method.title,
-                "when": method.when,
-                "questions": method.questions,
-                "needs": method.needs,
-                "cases": cases,
-            })
+        .map(|(case, note)| {
+            let mut entry = Map::new();
+            entry.insert("id".to_string(), case.id.as_str().into());
+            entry.insert("short".to_string(), short(case).into());
+            if let Some(note) = note {
+                entry.insert("note".to_string(), (*note).into());
+            }
+            Value::Object(entry)
         })
         .collect();
-    format!("{:#}\n", Value::Array(list))
+    json!({
+        "id": method.id,
+        "title": method.title,
+        "when": method.when,
+        "questions": method.questions,
+        "needs": method.needs,
+        "cases": cases,
+    })
 }

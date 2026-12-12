@@ -77,7 +77,7 @@ fn document(rel: &str, text: &str, prefix: &str, texts: &[(String, String)], cou
         .errors
         .iter()
         .filter(|e| !matches!(e, marks::MarkError::Duplicate { .. }))
-        .map(|e| Problem::new(rel, format!("line {}", e.line() + 1), e.text(prefix)))
+        .map(|e| Problem::new(rel, format!("line {}", e.line() + 1), scan.error_text(e)))
         .collect();
     let body = |name: &str| texts.iter().find(|(known, _)| known == name).map(|(_, generated)| generated.clone());
     for block in &scan.blocks {
@@ -136,7 +136,7 @@ fn expect(rel: &str, prefix: &str, pin: &marks::Pin, counts: &Counts, problems: 
 /// Writes one document of a plan through a temporary file in the same folder, renamed into
 /// place, so that a reader never meets half a file.
 pub fn write(root: &Path, rel: &str, text: &str) -> std::io::Result<()> {
-    frame::plan::write_atomic(&root.join(rel), text, &format!(".onto-{}", std::process::id()))
+    frame::files::write_atomic(&root.join(rel), text, &format!(".onto-{}", std::process::id()))
 }
 
 #[cfg(test)]

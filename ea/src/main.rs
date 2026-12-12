@@ -10,6 +10,7 @@ mod counts;
 mod coverage;
 mod datafiles;
 mod eajson;
+mod export;
 mod fetch;
 mod fill;
 mod generate;
@@ -212,6 +213,8 @@ enum Command {
         #[arg(value_name = "CASE")]
         case: String,
     },
+    /// Write the publishable catalog: `cases`, `records`, `methods`, `hypotheses`, `lists` and `rules` as JSON into `export/`.
+    Export,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -280,6 +283,7 @@ fn main() -> ExitCode {
         Command::Fetch { name, names, fill } => fetch::run(&root, &name, names, fill),
         Command::Reproduce { case } => reproduce::run(&root, &case),
         Command::Steps { case } => steps::run(&root, &case),
+        Command::Export => done(export::export_catalog(&root)),
     }
 }
 

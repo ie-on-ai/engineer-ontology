@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EA Graph &amp; Coverage Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231B1916'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23FCFBF7'%3EEA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">EA</div>
+      <div class="brand-text">
+        <h1 class="brand-title">Graph &amp; Coverage Explorer</h1>
+        <div id="catalog-summary" class="brand-summary">Loading catalog…</div>
+      </div>
+    </div>
+
+    <div class="search-wrap" role="search">
+      <div class="search-input-row">
+        <span class="search-icon" aria-hidden="true">&#8981;</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search cases, hypotheses, methods, parts, rules…"
+          aria-label="Search catalog"
+        >
+        <button id="search-clear" class="search-clear" type="button" hidden aria-label="Clear search">&times;</button>
+        <span class="search-kbd" aria-hidden="true">/ · ⌘K</span>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" hidden></div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="tour-toggle-btn" class="btn" type="button" title="Toggle presentation tour (T)">Tour (T)</button>
+      <label class="btn btn-subtle" title="Open an exported folder locally without a server">
+        Load folder…
+        <input id="folder-input" class="file-input-hidden" type="file" webkitdirectory multiple>
+      </label>
+      <button id="reset-all-btn" class="btn btn-subtle" type="button" hidden>Reset</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Coverage and filters">
+      <section class="panel-card" aria-labelledby="matrix-heading">
+        <div class="panel-head">
+          <h2 id="matrix-heading" class="panel-title">Coverage Matrix</h2>
+          <span id="matrix-meta" class="panel-meta">0 / 0 cells</span>
+        </div>
+        <div id="matrix-container"></div>
+        <div id="matrix-foot" class="matrix-foot"></div>
+      </section>
+
+      <section id="filter-card" class="panel-card" hidden aria-label="Active filters">
+        <div class="panel-head">
+          <h2 class="panel-title">Active Filters</h2>
+          <button id="filter-reset-btn" class="filter-reset-link" type="button">Reset</button>
+        </div>
+        <div id="filter-strip" class="filter-strip"></div>
+      </section>
+
+      <section class="panel-card" aria-labelledby="legend-heading">
+        <div class="panel-head">
+          <h2 id="legend-heading" class="panel-title">Encoding</h2>
+        </div>
+        <div class="legend-list">
+          <div class="legend-row">
+            <span class="legend-swatch" style="background: var(--card); border-color: var(--indigo);"></span>
+            <span><strong>Case</strong> · size = hypotheses, ring = verdict mix</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-line" style="border-color: var(--indigo);"></span>
+            <span>Hypothesis <strong>supported</strong></span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-line" style="border-color: var(--vermilion);"></span>
+            <span>Hypothesis <strong>rejected</strong></span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-line" style="border-color: var(--ochre);"></span>
+            <span>Hypothesis <strong>cannot tell</strong></span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-line" style="border-color: var(--teal);"></span>
+            <span><strong>Method</strong> used (hover edge for note)</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-line" style="border-color: var(--plum);"></span>
+            <span><strong>Rule</strong> added (solid)</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-line is-dashed" style="border-color: var(--plum);"></span>
+            <span><strong>Rule</strong> extended (dashed)</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="Interactive relationship graph">
+      <div id="layer-bar" class="layer-bar" role="group" aria-label="Graph layers"></div>
+
+      <svg id="graph-svg" class="graph-svg" role="img" aria-label="Cases, hypothesis kinds, methods, and rules graph">
+        <g id="graph-viewport">
+          <g id="graph-edges"></g>
+          <g id="graph-nodes"></g>
+        </g>
+      </svg>
+
+      <div id="edge-tooltip" class="edge-tooltip" hidden></div>
+
+      <div id="stage-controls" class="stage-controls" aria-label="Zoom controls">
+        <button id="zoom-in-btn" class="icon-btn" type="button" title="Zoom in (+)">+</button>
+        <button id="zoom-out-btn" class="icon-btn" type="button" title="Zoom out (-)">&minus;</button>
+        <button id="zoom-fit-btn" class="icon-btn" type="button" title="Fit graph to view">Fit</button>
+        <button id="relayout-btn" class="icon-btn" type="button" title="Reset node positions">&#8635;</button>
+      </div>
+
+      <div id="tour-bar" class="tour-bar" hidden role="region" aria-label="Presentation tour">
+        <div class="tour-copy">
+          <div id="tour-kicker" class="tour-kicker">Tour 1 / 1</div>
+          <h3 id="tour-title" class="tour-title"></h3>
+          <p id="tour-caption" class="tour-caption"></p>
+        </div>
+        <div class="tour-actions">
+          <button id="tour-prev-btn" class="btn btn-subtle" type="button" title="Previous stop (Left arrow)">&larr; Prev</button>
+          <button id="tour-next-btn" class="btn" type="button" title="Next stop (Right arrow)">Next &rarr;</button>
+          <button id="tour-exit-btn" class="btn btn-subtle" type="button" title="Exit tour (Escape)">Explore freely</button>
+        </div>
+      </div>
+
+      <div id="load-overlay" class="load-overlay" hidden>
+        <div class="load-card">
+          <h2>Open an exported catalog</h2>
+          <p id="load-message">
+            Run <code>ea export</code> in a working repository to write <code>export/*.json</code>, then either serve this folder over HTTP or pick the exported folder directly below.
+          </p>
+          <div class="pill-row">
+            <label class="btn is-active">
+              Choose export folder…
+              <input id="overlay-folder-input" class="file-input-hidden" type="file" webkitdirectory multiple>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="inspector" class="inspector" aria-label="Node inspector"></aside>
+  </main>
+
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Expanded media preview">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" class="lightbox-img" alt="">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption"></span>
+        <button id="lightbox-close" class="btn btn-subtle" type="button">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

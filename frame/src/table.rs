@@ -9,8 +9,8 @@ pub struct Style {
     pub empty_is_one_space: bool,
 }
 
-/// `ea`'s style: backslashes kept, an empty cell one space wide.
-pub const EA: Style = Style { escape_backslash: false, empty_is_one_space: true };
+/// Backslashes kept as written, an empty cell one space wide.
+pub const PLAIN: Style = Style { escape_backslash: false, empty_is_one_space: true };
 
 /// Backslashes doubled, an empty cell two spaces wide: the style of the generated tables that
 /// `books` writes.
@@ -46,31 +46,31 @@ mod tests {
 
     #[test]
     fn a_cell_is_kept_on_one_line_and_its_bars_are_escaped() {
-        assert_eq!(cell("  2 years | 3 shifts,\n  day and night ", EA), "2 years \\| 3 shifts, day and night");
+        assert_eq!(cell("  2 years | 3 shifts,\n  day and night ", PLAIN), "2 years \\| 3 shifts, day and night");
     }
 
     #[test]
     fn an_empty_cell_is_one_space_wide() {
-        assert_eq!(row(&["a".to_string(), String::new(), " ".to_string(), "b".to_string()], EA), "| a | | | b |\n");
+        assert_eq!(row(&["a".to_string(), String::new(), " ".to_string(), "b".to_string()], PLAIN), "| a | | | b |\n");
     }
 
     #[test]
-    fn sim_style_escapes_backslashes_before_bars() {
+    fn escaped_style_escapes_backslashes_before_bars() {
         assert_eq!(row(&["a \\| b", "lone \\ slash"], ESCAPED), "| a \\\\\\| b | lone \\\\ slash |\n");
     }
 
     #[test]
-    fn sim_style_empty_cell_is_two_spaces_wide() {
+    fn escaped_style_empty_cell_is_two_spaces_wide() {
         assert_eq!(row(&["a", "", "b"], ESCAPED), "| a |  | b |\n");
     }
 
     #[test]
-    fn sim_style_keeps_a_cell_on_one_line_and_escapes_a_bar() {
+    fn escaped_style_keeps_a_cell_on_one_line_and_escapes_a_bar() {
         assert_eq!(row(&["a\nb", "c|d"], ESCAPED), "| a b | c\\|d |\n");
     }
 
     #[test]
-    fn ea_style_keeps_backslashes() {
-        assert_eq!(row(&["a\\b"], EA), "| a\\b |\n");
+    fn plain_style_keeps_backslashes() {
+        assert_eq!(row(&["a\\b"], PLAIN), "| a\\b |\n");
     }
 }

@@ -1,50 +1,7 @@
-//! The pieces of a write plan: which documents to scan, writing a file safely, and whether it differs.
+//! Writing a file through a temporary one in the same folder, and whether a file's text differs.
 
 use std::io;
 use std::path::Path;
-
-/// The Markdown files in `root` and, recursively, under `docs/`, other than those under each of `skip`. Each `skip`
-/// is a path relative to `root` with forward slashes, such as `docs/superpowers`: a folder whose path equals one is not
-/// entered. Plain files and folders only (links are skipped), in path order, with forward slashes.
-pub fn documents(root: &Path, skip: &[&str]) -> Vec<String> {
-    let mut found = Vec::new();
-    for (name, is_dir) in entries(root) {
-        if !is_dir && name.ends_with(".md") {
-            found.push(name);
-        }
-    }
-    under(root, "docs", skip, &mut found);
-    found.sort();
-    found
-}
-
-fn under(root: &Path, rel: &str, skip: &[&str], found: &mut Vec<String>) {
-    if skip.contains(&rel) {
-        return;
-    }
-    for (name, is_dir) in entries(&root.join(rel)) {
-        let here = format!("{rel}/{name}");
-        if is_dir {
-            under(root, &here, skip, found);
-        } else if name.ends_with(".md") {
-            found.push(here);
-        }
-    }
-}
-
-/// The plain files and the folders in a folder, each with whether it is a folder. A link is neither, so no document is
-/// reached twice and no walk goes round.
-fn entries(dir: &Path) -> Vec<(String, bool)> {
-    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
-    entries
-        .filter_map(Result::ok)
-        .filter_map(|entry| {
-            let kind = entry.file_type().ok()?;
-            let name = entry.file_name().into_string().ok()?;
-            (kind.is_dir() || kind.is_file()).then_some((name, kind.is_dir()))
-        })
-        .collect()
-}
 
 /// Writes `text` through a temporary file `.{name}{tag}` in the same folder, keeping the permissions the file had, then
 /// renames it into place, so that a reader never meets half a file. The temporary file is removed when a step fails.
@@ -75,33 +32,10 @@ mod tests {
     use std::path::PathBuf;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("frame-plan-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("frame-files-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
-    }
-
-    fn touch(root: &Path, rel: &str) {
-        let path = root.join(rel);
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(path, "x\n").unwrap();
-    }
-
-    #[test]
-    fn documents_skip_the_given_folder_and_links_and_other_files() {
-        let root = scratch("documents");
-        for rel in ["a.md", "b.txt", "docs/one.md", "docs/deep/two.md", "docs/superpowers/plan.md", "other/three.md"] {
-            touch(&root, rel);
-        }
-        #[cfg(unix)]
-        {
-            std::os::unix::fs::symlink(root.join("docs/one.md"), root.join("docs/link.md")).unwrap();
-            std::os::unix::fs::symlink(root.join("docs/deep"), root.join("docs/linkdir")).unwrap();
-        }
-        assert_eq!(documents(&root, &["docs/superpowers"]), ["a.md", "docs/deep/two.md", "docs/one.md"]);
-        assert_eq!(documents(&root, &[]), ["a.md", "docs/deep/two.md", "docs/one.md", "docs/superpowers/plan.md"]);
-        assert_eq!(documents(&root, &["docs/deep", "docs/superpowers"]), ["a.md", "docs/one.md"]);
-        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

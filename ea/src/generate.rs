@@ -54,7 +54,7 @@ fn verdicts(case: &Case, word: Verdict) -> usize {
 
 /// One table row. An empty cell is one space wide.
 pub fn row(cells: &[String]) -> String {
-    frame::table::row(cells, frame::table::EA)
+    frame::table::row(cells, frame::table::PLAIN)
 }
 
 /// One row for each method in the order of the list: what the data must have, the method, the

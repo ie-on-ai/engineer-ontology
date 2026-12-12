@@ -10,6 +10,10 @@
 //! The record is written only when it reads back the same: parsed with its key order kept and
 //! written again as `serde_json` writes it, it must give the file's own bytes. Otherwise nothing
 //! moves in it, and the values are printed for the author to write by hand.
+//!
+//! A file hashed in place (already there, with no checksum in the record) never gets a
+//! `retrieved_at`: `ea` does not invent an arrival date. Where such a file has no `retrieved_at`
+//! in the record, `fill` leaves it out and prints the places left to write it by hand.
 
 use crate::clock;
 use crate::datafiles::{self, RecordFiles};
@@ -72,6 +76,25 @@ pub fn write(root: &Path, data_root: &Path, record: &RecordFiles, found: &[Optio
     let Some(mut value) = text.as_deref().and_then(|text| serde_json::from_str::<Value>(text).ok()) else {
         return (say(&format!("{rel} cannot be read again, so it is not written")), false);
     };
+    // The places hashed in place whose record gives no `retrieved_at`: `ea` does not invent an
+    // arrival date, so these stay unwritten, and their places are said for the author to write.
+    let mut missing_date: Vec<String> = Vec::new();
+    for (file, found) in record.files.iter().zip(found) {
+        let Some(found) = found else { continue };
+        if file.place == "manifest" || file.sha256.is_some() || found.downloaded {
+            continue;
+        }
+        if let Some(object) = object_at(&mut value, &file.place)
+            && !object.contains_key("retrieved_at")
+        {
+            missing_date.push(file.place.clone());
+        }
+    }
+    let notice = if missing_date.is_empty() {
+        String::new()
+    } else {
+        say(&format!("retrieved_at left to write by hand (hashed in place): {}", missing_date.join(", ")))
+    };
     for (place, fields) in &mut wanted {
         let there = object_at(&mut value, place).map(|object| object.keys().cloned().collect::<Vec<_>>()).unwrap_or_default();
         fields.retain(|(key, _)| !there.iter().any(|have| have == key));
@@ -96,6 +119,7 @@ pub fn write(root: &Path, data_root: &Path, record: &RecordFiles, found: &[Optio
             let values: Vec<String> = fields.iter().map(|(key, value)| format!("{key} {}", plain(value))).collect();
             out.push_str(&say(&format!("{place}: {}", values.join(", "))));
         }
+        out.push_str(&notice);
         provenance_of(&mut out);
         return (out, false);
     }
@@ -114,6 +138,7 @@ pub fn write(root: &Path, data_root: &Path, record: &RecordFiles, found: &[Optio
         return (say(&format!("{rel} cannot be written ({})", e.kind())), false);
     }
     let mut out = say(&format!("{rel}: {} written", counted(n, "field", "fields")));
+    out.push_str(&notice);
     provenance_of(&mut out);
     (out, true)
 }

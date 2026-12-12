@@ -8,7 +8,7 @@
 
 use crate::ask;
 use crate::generate::row;
-use crate::model::{Case, Hypothesis, Item, Record, Repo, Status, Tags, Verdict};
+use crate::model::{Case, Hypothesis, Item, Lists, Record, Repo, Status, Tags, Verdict};
 use crate::text;
 use clap::builder::PossibleValue;
 use serde_json::{Map, Value, json};
@@ -309,42 +309,7 @@ pub fn cases(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitCod
                 .collect();
             closed(&text::rows(&rows, ""), &text::counted(cases.len(), "closed case", "closed cases"))
         }
-        Form::Json => as_json(
-            cases
-                .iter()
-                .map(|case| {
-                    let verdicts = verdicts(case);
-                    let tags = case.tags.as_ref();
-                    let mut entry = Map::new();
-                    let mut put = |key: &str, value: Value| entry.insert(key.to_string(), value);
-                    put("id", json!(case.id));
-                    if let Some(tags) = tags {
-                        put("short", json!(tags.short));
-                    }
-                    put("title", json!(case.title));
-                    put("status", json!(Status::Done.word()));
-                    put("questions", json!(case.questions()));
-                    if let Some(tags) = tags {
-                        put("machine", json!(tags.machine));
-                        if let Some(group) = lists.and_then(|lists| lists.group_of(&tags.machine)) {
-                            put("group", json!(group.id));
-                        }
-                        put("part", json!(tags.part));
-                        put("parts", json!(tags.parts));
-                        put("goes_wrong", json!(tags.goes_wrong));
-                        put("faults_from", json!(tags.faults_from));
-                        put("hold_back", json!(tags.hold_back));
-                        put("methods", json!(tags.methods));
-                    }
-                    put("records", json!(case.records_read()));
-                    put("hypotheses", json!(verdicts.len()));
-                    for verdict in [Verdict::Supported, Verdict::Rejected, Verdict::CannotTell] {
-                        put(verdict.word(), json!(count(&verdicts, verdict)));
-                    }
-                    Value::Object(entry)
-                })
-                .collect(),
-        ),
+        Form::Json => as_json(cases.iter().map(|case| case_value(case, lists)).collect()),
         Form::Md => table(
             &["Case", "Short name", "Question", "Machine", "Methods", "Hypotheses", "Supported", "Rejected", "Cannot tell"],
             cases
@@ -391,29 +356,7 @@ pub fn hypotheses(repo: &Repo, filter: &Filter, form: Form) -> Result<String, Ex
             let verdicts: Vec<Option<Verdict>> = listed.iter().map(|(case, hypothesis)| verdict_of(case, hypothesis)).collect();
             closed(&text::rows(&rows, ""), &tally(&verdicts))
         }
-        Form::Json => as_json(
-            listed
-                .iter()
-                .map(|(case, hypothesis)| {
-                    let entry_of = case.verdict_of(&hypothesis.id);
-                    let mut entry = Map::new();
-                    let mut put = |key: &str, value: Value| entry.insert(key.to_string(), value);
-                    put("case", json!(case.id));
-                    put("id", json!(hypothesis.id));
-                    if let Some(kind) = case.kind_of(&hypothesis.id) {
-                        put("kind", json!(kind));
-                    }
-                    if let Some(found) = entry_of {
-                        put("verdict", json!(found.verdict.word()));
-                    }
-                    put("statement", json!(hypothesis.statement));
-                    if let Some(said) = entry_of.and_then(|found| found.deciding_text.as_deref()) {
-                        put("deciding_text", json!(said));
-                    }
-                    Value::Object(entry)
-                })
-                .collect(),
-        ),
+        Form::Json => as_json(listed.iter().map(|(case, hypothesis)| hypothesis_value(case, hypothesis)).collect()),
         Form::Md => table(
             &["Case", "Hypothesis", "Kind", "Verdict", "Statement"],
             listed
@@ -629,37 +572,7 @@ pub fn records(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitC
             }
             closed(&text::rows(&rows, ""), &closing)
         }
-        Form::Json => as_json(
-            listed
-                .iter()
-                .map(|(name, record)| {
-                    let mut entry = Map::new();
-                    let mut put = |key: &str, value: Value| entry.insert(key.to_string(), value);
-                    put("name", json!(name));
-                    if let Some(title) = record.and_then(|record| record.title.as_deref()) {
-                        put("title", json!(title));
-                    }
-                    put("read_by", json!(read_by(name)));
-                    if let Some(record) = record {
-                        let publish = record.publish.as_ref().map(|publish| publish.decision.clone());
-                        let fields = [
-                            ("shape", record.shape.as_ref().map(|ticks| json!(ticks))),
-                            ("access", record.access.as_ref().map(|access| json!(access))),
-                        ];
-                        let more = [
-                            ("licence", record.licence.as_ref().map(|licence| json!(licence))),
-                            ("publish", publish.map(|decision| json!(decision))),
-                        ];
-                        for (key, value) in fields.into_iter().chain(more) {
-                            if let Some(value) = value {
-                                put(key, value);
-                            }
-                        }
-                    }
-                    Value::Object(entry)
-                })
-                .collect(),
-        ),
+        Form::Json => as_json(listed.iter().map(|(name, record)| record_value(name, *record, &read_by(name))).collect()),
         Form::Md => table(
             &["Record", "Read by", "Ticks", "Access", "Licence", "Publish"],
             listed
@@ -753,8 +666,86 @@ fn closed(rows: &str, closing: &str) -> String {
     if rows.is_empty() { closing } else { format!("{rows}\n{closing}") }
 }
 
+/// One case as JSON: the same entry `ea cases --json` prints, shared with `ea export`.
+pub(crate) fn case_value(case: &Case, lists: Option<&Lists>) -> Value {
+    let verdicts: Vec<Option<Verdict>> = case.hypotheses.iter().map(|hypothesis| verdict_of(case, hypothesis)).collect();
+    let tags = case.tags.as_ref();
+    let mut entry = Map::new();
+    let mut put = |key: &str, value: Value| entry.insert(key.to_string(), value);
+    put("id", json!(case.id));
+    if let Some(tags) = tags {
+        put("short", json!(tags.short));
+    }
+    put("title", json!(case.title));
+    put("status", json!(Status::Done.word()));
+    put("questions", json!(case.questions()));
+    if let Some(tags) = tags {
+        put("machine", json!(tags.machine));
+        if let Some(group) = lists.and_then(|lists| lists.group_of(&tags.machine)) {
+            put("group", json!(group.id));
+        }
+        put("part", json!(tags.part));
+        put("parts", json!(tags.parts));
+        put("goes_wrong", json!(tags.goes_wrong));
+        put("faults_from", json!(tags.faults_from));
+        put("hold_back", json!(tags.hold_back));
+        put("methods", json!(tags.methods));
+    }
+    put("records", json!(case.records_read()));
+    put("hypotheses", json!(verdicts.len()));
+    for verdict in [Verdict::Supported, Verdict::Rejected, Verdict::CannotTell] {
+        put(verdict.word(), json!(count(&verdicts, verdict)));
+    }
+    Value::Object(entry)
+}
+
+/// One hypothesis as JSON: the same entry `ea hypotheses --json` prints, shared with `ea export`.
+pub(crate) fn hypothesis_value(case: &Case, hypothesis: &Hypothesis) -> Value {
+    let entry_of = case.verdict_of(&hypothesis.id);
+    let mut entry = Map::new();
+    let mut put = |key: &str, value: Value| entry.insert(key.to_string(), value);
+    put("case", json!(case.id));
+    put("id", json!(hypothesis.id));
+    if let Some(kind) = case.kind_of(&hypothesis.id) {
+        put("kind", json!(kind));
+    }
+    if let Some(found) = entry_of {
+        put("verdict", json!(found.verdict.word()));
+    }
+    put("statement", json!(hypothesis.statement));
+    if let Some(said) = entry_of.and_then(|found| found.deciding_text.as_deref()) {
+        put("deciding_text", json!(said));
+    }
+    Value::Object(entry)
+}
+
+/// One record as JSON: the same entry `ea records --json` prints, shared with `ea export`.
+/// `read_by` is given, so `ea export` may name only the cases it exported.
+pub(crate) fn record_value(name: &str, record: Option<&Record>, read_by: &[&str]) -> Value {
+    let mut entry = Map::new();
+    let mut put = |key: &str, value: Value| entry.insert(key.to_string(), value);
+    put("name", json!(name));
+    if let Some(title) = record.and_then(|record| record.title.as_deref()) {
+        put("title", json!(title));
+    }
+    put("read_by", json!(read_by));
+    if let Some(record) = record {
+        let publish = record.publish.as_ref().map(|publish| publish.decision.clone());
+        let fields =
+            [("shape", record.shape.as_ref().map(|ticks| json!(ticks))), ("access", record.access.as_ref().map(|access| json!(access)))];
+        let more =
+            [("licence", record.licence.as_ref().map(|licence| json!(licence))), ("publish", publish.map(|decision| json!(decision)))];
+        for (key, value) in fields.into_iter().chain(more) {
+            if let Some(value) = value {
+                put(key, value);
+            }
+        }
+    }
+    Value::Object(entry)
+}
+
 /// A listing as JSON: a list, an entry a row.
-fn as_json(list: Vec<Value>) -> String {
+pub(crate) fn as_json(list: Vec<Value>) -> String {
     format!("{:#}\n", Value::Array(list))
 }
 

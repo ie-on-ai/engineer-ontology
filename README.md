@@ -120,6 +120,7 @@ Since the 19th-century Industrial Revolution, **equipment** has been the physica
 | Path | Role |
 |---|---|
 | `ea/`, `onto/`, `books/`, `frame/` | Zero-LLM Rust CLI tools (`ea`, `onto`) and shared libraries |
+| `ea/explorer/` | Static Hanji light Graph & Coverage Explorer consuming `ea export` JSON and optional `media.json` |
 | `ea/demo/` | A made-up workbench and `loop.sh`, the loop in one minute; its printout is pinned in `loop.txt` |
 | `workbench/ontology.json` | Declarative Data Catalog & Knowledge Graph manifest (`lists` + `uses` edge rules) |
 | `workbench/lists/` | 10 controlled vocabulary JSON files (12 typed lists: domains, equipment, machine parts, signals, data shapes, 40 methods, hypothesis kinds, hold-back rules, failure/pitfall tags) |
@@ -174,10 +175,10 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 
 | System | Archive |
 |---|---|
-| macOS 11 or later, Apple silicon | `engineer-ontology-v0.1.1-aarch64-apple-darwin.tar.gz` |
-| Linux, x86_64 | `engineer-ontology-v0.1.1-x86_64-unknown-linux-musl.tar.gz` |
-| Linux, arm64 | `engineer-ontology-v0.1.1-aarch64-unknown-linux-musl.tar.gz` |
-| Windows, x86_64 | `engineer-ontology-v0.1.1-x86_64-pc-windows-msvc.zip` |
+| macOS 11 or later, Apple silicon | `engineer-ontology-v0.2.0-aarch64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `engineer-ontology-v0.2.0-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, arm64 | `engineer-ontology-v0.2.0-aarch64-unknown-linux-musl.tar.gz` |
+| Windows, x86_64 | `engineer-ontology-v0.2.0-x86_64-pc-windows-msvc.zip` |
 
 The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in) and `workbench/`. The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
 
@@ -185,8 +186,8 @@ On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing                     # macOS; on Linux: sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf engineer-ontology-v0.1.1-aarch64-apple-darwin.tar.gz
-cd engineer-ontology-v0.1.1-aarch64-apple-darwin
+tar -xzf engineer-ontology-v0.2.0-aarch64-apple-darwin.tar.gz
+cd engineer-ontology-v0.2.0-aarch64-apple-darwin
 ./ea --version
 ./ea check --root workbench
 ./ea methods --root workbench --for uci-secom
@@ -196,9 +197,9 @@ cd engineer-ontology-v0.1.1-aarch64-apple-darwin
 On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 engineer-ontology-v0.1.1-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
-Expand-Archive engineer-ontology-v0.1.1-x86_64-pc-windows-msvc.zip -DestinationPath .
-cd engineer-ontology-v0.1.1-x86_64-pc-windows-msvc
+Get-FileHash -Algorithm SHA256 engineer-ontology-v0.2.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
+Expand-Archive engineer-ontology-v0.2.0-x86_64-pc-windows-msvc.zip -DestinationPath .
+cd engineer-ontology-v0.2.0-x86_64-pc-windows-msvc
 .\ea.exe --version
 .\ea.exe check --root workbench
 .\ea.exe methods --root workbench --for uci-secom
@@ -291,6 +292,10 @@ cargo run --quiet --bin ea -- lessons --root workbench
 # 5. Build the ephemeral SQLite Knowledge Graph index and run read-only SQL
 cargo run --quiet --bin onto -- index --root workbench
 cargo run --quiet --bin onto -- sql --root workbench "SELECT list, COUNT(*) AS items FROM item GROUP BY list ORDER BY list"
+
+# 6. Export the publishable catalog and explore it in ea/explorer/
+cargo run --quiet --bin ea -- export --root workbench
+# Open ea/explorer/index.html over a static server (?data=...) or with the folder picker
 ```
 
 ## Wiring Into Claude Code, Codex, or Antigravity

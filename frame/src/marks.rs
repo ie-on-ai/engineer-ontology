@@ -13,12 +13,35 @@ pub struct Block {
     pub end: usize,
 }
 
-/// An expect line: its line, the block it stands in (if any), and its items as written, each `name=number`.
+/// An expect line: its line, the block it stands in (if any), and its items, each a `PinItem`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pin {
     pub line: usize,
     pub within: Option<String>,
-    pub items: Vec<String>,
+    pub items: Vec<PinItem>,
+}
+
+/// One whitespace-separated item of an `expect` line, parsed when the document is scanned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PinItem {
+    /// A `name=number` pin with a non-empty name and a whole number.
+    Count { name: String, written: u64 },
+    /// No `=`, or nothing before `=`.
+    NotNameNumber { item: String },
+    /// Written as `name=number`, but `number` is not a whole number.
+    NotWholeNumber { name: String, number: String },
+}
+
+impl PinItem {
+    pub fn parse(token: &str) -> PinItem {
+        let Some((name, number)) = token.split_once('=').filter(|(name, _)| !name.is_empty()) else {
+            return PinItem::NotNameNumber { item: token.to_string() };
+        };
+        match number.parse::<u64>() {
+            Ok(written) => PinItem::Count { name: name.to_string(), written },
+            Err(_) => PinItem::NotWholeNumber { name: name.to_string(), number: number.to_string() },
+        }
+    }
 }
 
 /// A fault in the markers of a document.
@@ -75,6 +98,15 @@ pub struct Scan {
     pub blocks: Vec<Block>,
     pub pins: Vec<Pin>,
     pub errors: Vec<MarkError>,
+    /// The prefix the document was scanned with, so an error can be put into words.
+    pub prefix: String,
+}
+
+impl Scan {
+    /// The error in words, for this scan's prefix.
+    pub fn error_text(&self, error: &MarkError) -> String {
+        error.text(&self.prefix)
+    }
 }
 
 /// The lines of a document, each with its line end.
@@ -140,7 +172,7 @@ pub fn scan(prefix: &str, doc: &str) -> Scan {
             Some(Mark::Expect(items)) => pins.push(Pin {
                 line: i,
                 within: open.map(|(_, name)| name.to_string()),
-                items: items.split_whitespace().map(str::to_string).collect(),
+                items: items.split_whitespace().map(PinItem::parse).collect(),
             }),
             Some(Mark::Other) => errors.push(MarkError::NotAMarker { line: i }),
         }
@@ -149,7 +181,7 @@ pub fn scan(prefix: &str, doc: &str) -> Scan {
         errors.push(MarkError::NoEnd { line: begin, name: name.to_string() });
     }
     errors.sort_by_key(MarkError::line);
-    Scan { blocks, pins, errors }
+    Scan { blocks, pins, errors, prefix: prefix.to_string() }
 }
 
 /// A pin item that does not hold.
@@ -165,19 +197,16 @@ pub enum PinFault {
 pub fn check_pin(pin: &Pin, count: &dyn Fn(&str) -> Option<u64>) -> Vec<PinFault> {
     let mut faults = Vec::new();
     for item in &pin.items {
-        // An item with no name before its `=` names no count: it is not written as name=number.
-        let Some((name, number)) = item.split_once('=').filter(|(name, _)| !name.is_empty()) else {
-            faults.push(PinFault::NotNameNumber { item: item.clone() });
-            continue;
-        };
-        let Ok(written) = number.parse::<u64>() else {
-            faults.push(PinFault::NotWholeNumber { name: name.to_string(), number: number.to_string() });
-            continue;
-        };
-        match count(name) {
-            None => faults.push(PinFault::NoSuchCount { name: name.to_string(), written }),
-            Some(now) if now != written => faults.push(PinFault::Moved { name: name.to_string(), written, now }),
-            Some(_) => {}
+        match item {
+            PinItem::NotNameNumber { item } => faults.push(PinFault::NotNameNumber { item: item.clone() }),
+            PinItem::NotWholeNumber { name, number } => {
+                faults.push(PinFault::NotWholeNumber { name: name.clone(), number: number.clone() })
+            }
+            PinItem::Count { name, written } => match count(name) {
+                None => faults.push(PinFault::NoSuchCount { name: name.clone(), written: *written }),
+                Some(now) if now != *written => faults.push(PinFault::Moved { name: name.clone(), written: *written, now }),
+                Some(_) => {}
+            },
         }
     }
     faults
@@ -219,7 +248,14 @@ mod tests {
     fn a_block_and_a_pin_with_two_pairs() {
         let s = scan("x", "intro\n<!-- x:begin a -->\nold\n<!-- x:end a -->\n<!-- x:expect n=1 m=2 -->\n");
         assert_eq!(s.blocks, [block("a", 1, 3)]);
-        assert_eq!(s.pins, [Pin { line: 4, within: None, items: vec!["n=1".into(), "m=2".into()] }]);
+        assert_eq!(
+            s.pins,
+            [Pin {
+                line: 4,
+                within: None,
+                items: vec![PinItem::Count { name: "n".into(), written: 1 }, PinItem::Count { name: "m".into(), written: 2 }]
+            }]
+        );
         assert!(s.errors.is_empty());
     }
 
@@ -240,7 +276,7 @@ mod tests {
     #[test]
     fn indented_and_upper_case_markers_are_ignored() {
         let s = scan("x", "  <!-- x:begin a -->\n<!-- X:begin a -->\n    <!-- x:oops -->\nprose <!-- x:begin a -->\n");
-        assert_eq!(s, Scan { blocks: vec![], pins: vec![], errors: vec![] });
+        assert_eq!(s, Scan { blocks: vec![], pins: vec![], errors: vec![], prefix: "x".into() });
     }
 
     #[test]
@@ -283,7 +319,7 @@ mod tests {
     #[test]
     fn markers_and_pins_in_fenced_code_are_ignored() {
         let s = scan("x", "```\n<!-- x:begin a -->\n<!-- x:expect n=1 -->\n<!-- x:oops -->\n```\n");
-        assert_eq!(s, Scan { blocks: vec![], pins: vec![], errors: vec![] });
+        assert_eq!(s, Scan { blocks: vec![], pins: vec![], errors: vec![], prefix: "x".into() });
     }
 
     #[test]
@@ -301,12 +337,30 @@ mod tests {
     }
 
     #[test]
+    fn a_scan_holds_its_prefix_and_writes_its_errors_with_it() {
+        let s = scan("or", "<!-- or:end a -->\n");
+        assert_eq!(s.prefix, "or");
+        assert_eq!(s.errors, [MarkError::NoBegin { line: 0, name: "a".into() }]);
+        assert_eq!(s.error_text(&s.errors[0]), "or:end a has no open or:begin");
+    }
+
+    #[test]
+    fn pin_items_parse_each_shape() {
+        assert_eq!(PinItem::parse("n=5"), PinItem::Count { name: "n".into(), written: 5 });
+        assert_eq!(PinItem::parse("n=005"), PinItem::Count { name: "n".into(), written: 5 });
+        assert_eq!(PinItem::parse("n"), PinItem::NotNameNumber { item: "n".into() });
+        assert_eq!(PinItem::parse("=5"), PinItem::NotNameNumber { item: "=5".into() });
+        assert_eq!(PinItem::parse("n=1x"), PinItem::NotWholeNumber { name: "n".into(), number: "1x".into() });
+        assert_eq!(PinItem::parse("n=-1"), PinItem::NotWholeNumber { name: "n".into(), number: "-1".into() });
+    }
+
+    #[test]
     fn check_pin_names_each_fault_in_item_order_and_none_when_it_holds() {
         let count = |name: &str| match name {
             "n" => Some(5),
             _ => None,
         };
-        let pin = |items: &[&str]| Pin { line: 0, within: None, items: items.iter().map(|s| s.to_string()).collect() };
+        let pin = |items: &[&str]| Pin { line: 0, within: None, items: items.iter().map(|s| PinItem::parse(s)).collect() };
         assert!(check_pin(&pin(&["n=5", "n=005"]), &count).is_empty());
         assert_eq!(
             check_pin(&pin(&["n", "=5", "n=1x", "q=3", "n=4", "n=-1"]), &count),

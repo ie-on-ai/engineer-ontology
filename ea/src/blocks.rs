@@ -34,7 +34,7 @@ pub struct Plan {
 pub fn plan(repo: &Repo, counts: &Counts) -> Plan {
     let mut plan = Plan::default();
     let index = generate::index(repo);
-    if frame::plan::differs(&repo.root.join(INDEX), &index) {
+    if frame::files::differs(&repo.root.join(INDEX), &index) {
         plan.stale.push(Problem::new(INDEX, "file", STALE));
         plan.changes.push((INDEX.to_string(), index));
     }
@@ -61,7 +61,50 @@ pub fn plan(repo: &Repo, counts: &Counts) -> Plan {
 /// The Markdown files that may carry markers: those in the root, and those under `docs/` except
 /// under `docs/superpowers/`, whose designs and plans quote markers as examples.
 pub fn documents(root: &Path) -> Vec<String> {
-    frame::plan::documents(root, &["docs/superpowers"])
+    markdown_documents(root, &["docs/superpowers"])
+}
+
+/// The Markdown files in `root` and, recursively, under `docs/`, other than those under each of `skip`. Each `skip`
+/// is a path relative to `root` with forward slashes, such as `docs/superpowers`: a folder whose path equals one is not
+/// entered. Plain files and folders only (links are skipped), in path order, with forward slashes.
+fn markdown_documents(root: &Path, skip: &[&str]) -> Vec<String> {
+    let mut found = Vec::new();
+    for (name, is_dir) in entries(root) {
+        if !is_dir && name.ends_with(".md") {
+            found.push(name);
+        }
+    }
+    under(root, "docs", skip, &mut found);
+    found.sort();
+    found
+}
+
+fn under(root: &Path, rel: &str, skip: &[&str], found: &mut Vec<String>) {
+    if skip.contains(&rel) {
+        return;
+    }
+    for (name, is_dir) in entries(&root.join(rel)) {
+        let here = format!("{rel}/{name}");
+        if is_dir {
+            under(root, &here, skip, found);
+        } else if name.ends_with(".md") {
+            found.push(here);
+        }
+    }
+}
+
+/// The plain files and the folders in a folder, each with whether it is a folder. A link is neither, so no document is
+/// reached twice and no walk goes round.
+fn entries(dir: &Path) -> Vec<(String, bool)> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    entries
+        .filter_map(Result::ok)
+        .filter_map(|entry| {
+            let kind = entry.file_type().ok()?;
+            let name = entry.file_name().into_string().ok()?;
+            (kind.is_dir() || kind.is_file()).then_some((name, kind.is_dir()))
+        })
+        .collect()
 }
 
 /// One document: its markers, its expect lines, and its new text if `ea write` would change it.
@@ -71,7 +114,7 @@ fn document(rel: &str, text: &str, texts: &[(&str, Option<String>)], counts: &Co
         .errors
         .iter()
         .filter(|e| !matches!(e, marks::MarkError::Duplicate { .. }))
-        .map(|e| Problem::new(rel, format!("line {}", e.line() + 1), e.text("ea")))
+        .map(|e| Problem::new(rel, format!("line {}", e.line() + 1), scan.error_text(e)))
         .collect();
     for block in &scan.blocks {
         if !texts.iter().any(|(known, _)| *known == block.name) {
@@ -131,12 +174,44 @@ fn expect(rel: &str, pin: &marks::Pin, counts: &Counts, problems: &mut Vec<Probl
 /// Writes one file of a plan: through a temporary file in the same folder, renamed into place,
 /// so that a reader never meets half a file. The file keeps the permissions it had.
 pub fn write(root: &Path, rel: &str, text: &str) -> std::io::Result<()> {
-    frame::plan::write_atomic(&root.join(rel), text, &format!(".ea-{}", std::process::id()))
+    frame::files::write_atomic(&root.join(rel), text, &format!(".ea-{}", std::process::id()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
+    use std::path::PathBuf;
+
+    fn scratch(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("ea-blocks-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn touch(root: &Path, rel: &str) {
+        let path = root.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "x\n").unwrap();
+    }
+
+    #[test]
+    fn documents_skip_the_given_folder_and_links_and_other_files() {
+        let root = scratch("documents");
+        for rel in ["a.md", "b.txt", "docs/one.md", "docs/deep/two.md", "docs/superpowers/plan.md", "other/three.md"] {
+            touch(&root, rel);
+        }
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(root.join("docs/one.md"), root.join("docs/link.md")).unwrap();
+            std::os::unix::fs::symlink(root.join("docs/deep"), root.join("docs/linkdir")).unwrap();
+        }
+        assert_eq!(markdown_documents(&root, &["docs/superpowers"]), ["a.md", "docs/deep/two.md", "docs/one.md"]);
+        assert_eq!(markdown_documents(&root, &[]), ["a.md", "docs/deep/two.md", "docs/one.md", "docs/superpowers/plan.md"]);
+        assert_eq!(markdown_documents(&root, &["docs/deep", "docs/superpowers"]), ["a.md", "docs/one.md"]);
+        fs::remove_dir_all(&root).unwrap();
+    }
 
     /// The four texts are each empty or end in a line end, which `replace_blocks` relies on: it
     /// adds a line end to a body without one, and the stale test compares the raw text.
