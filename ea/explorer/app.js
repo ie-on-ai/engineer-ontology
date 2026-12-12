@@ -8,15 +8,18 @@
     REQUIRED_FILES,
     UNGROUPED_ID,
     buildCatalog,
+    buildTourStops,
     computeForceLayout,
     filterCases,
     getNeighborhood,
     getPeerCases,
+    normalizeLang,
     resolveMedia,
     searchCatalog,
   } = globalThis.__EA_EXPLORER_MODEL__;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const LANG_STORAGE_KEY = 'ea-explorer-lang';
 
 const COLORS = {
   paper: '#f3eddf',
@@ -37,13 +40,359 @@ const COLORS = {
 };
 
 const LAYER_META = [
-  { id: 'case', label: 'Cases', color: COLORS.supported },
-  { id: 'kind', label: 'Hypothesis kinds', color: COLORS.kind },
-  { id: 'method', label: 'Methods', color: COLORS.method },
-  { id: 'rule', label: 'Rules', color: COLORS.rule },
+  { id: 'case', color: COLORS.supported },
+  { id: 'kind', color: COLORS.kind },
+  { id: 'method', color: COLORS.method },
+  { id: 'rule', color: COLORS.rule },
 ];
 
+const I18N = {
+  en: {
+    pageTitle: 'EA Graph & Coverage Explorer',
+    brandTitle: 'Graph & Coverage Explorer',
+    languageGroupAria: 'Language',
+    searchPlaceholder: 'Search cases, hypotheses, methods, parts, rules…',
+    searchAria: 'Search catalog',
+    searchClearAria: 'Clear search',
+    searchEmpty: 'No matching cases, hypotheses, methods, or rules.',
+    tourButton: 'Tour (T)',
+    tourButtonTitle: 'Toggle presentation tour (T)',
+    tourRegionAria: 'Presentation tour',
+    loadFolder: 'Load folder…',
+    loadFolderTitle: 'Open an exported folder locally without a server',
+    reset: 'Reset',
+    sidebarAria: 'Coverage and filters',
+    matrixHeading: 'Coverage Matrix',
+    matrixMeta: (populated, total) => `${populated} / ${total} cells`,
+    matrixEmpty: 'No equipment groups listed in export/lists.json.',
+    matrixQTitle: (q, count) => `Filter by Question ${q} (${count} ${count === 1 ? 'case' : 'cases'})`,
+    matrixCellTitle: (title, q, count) => `${title} × Q${q}: ${count} ${count === 1 ? 'case' : 'cases'}`,
+    matrixFoot: (openGroups) =>
+      openGroups > 0
+        ? `Click any cell, group, or Q header to filter · ${openGroups} empty ${openGroups === 1 ? 'group' : 'groups'}`
+        : 'Click any cell, group, or Q header to filter',
+    noGroup: 'No group',
+    ungroupedDoes: 'cases without an equipment group',
+    activeFiltersHeading: 'Active Filters',
+    activeFiltersAria: 'Active filters',
+    filterGroupChip: (label) => `Group: ${label}`,
+    filterQuestionChip: (q) => `Question: Q${q}`,
+    filterPeerPrefix: { kind: 'Peer kind', method: 'Peer method', rule: 'Peer rule' },
+    removeFilterAria: (label) => `Remove ${label}`,
+    legendHeading: 'Encoding',
+    legendRows: [
+      { kind: 'swatch', style: 'background: var(--card); border-color: var(--indigo);', strong: 'Case', rest: ' · size = hypotheses, ring = verdict mix', order: 'strong-first' },
+      { kind: 'line', style: 'border-color: var(--indigo);', strong: 'supported', lead: 'Hypothesis ', order: 'lead-first' },
+      { kind: 'line', style: 'border-color: var(--vermilion);', strong: 'rejected', lead: 'Hypothesis ', order: 'lead-first' },
+      { kind: 'line', style: 'border-color: var(--ochre);', strong: 'cannot tell', lead: 'Hypothesis ', order: 'lead-first' },
+      { kind: 'line', style: 'border-color: var(--teal);', strong: 'Method', rest: ' used (hover edge for note)', order: 'strong-first' },
+      { kind: 'line', style: 'border-color: var(--plum);', strong: 'Rule', rest: ' added (solid)', order: 'strong-first' },
+      { kind: 'line', dashed: true, style: 'border-color: var(--plum);', strong: 'Rule', rest: ' extended (dashed)', order: 'strong-first' },
+    ],
+    stageAria: 'Interactive relationship graph',
+    layerBarAria: 'Graph layers',
+    graphSvgAria: 'Cases, hypothesis kinds, methods, and rules graph',
+    zoomControlsAria: 'Zoom controls',
+    zoomInTitle: 'Zoom in (+)',
+    zoomOutTitle: 'Zoom out (-)',
+    zoomFit: 'Fit',
+    zoomFitTitle: 'Fit graph to view',
+    relayoutTitle: 'Reset node positions',
+    tourKicker: (idx, total) => `Presentation Tour · ${idx} / ${total}`,
+    tourPrev: '← Prev',
+    tourPrevTitle: 'Previous stop (Left arrow)',
+    tourNext: 'Next →',
+    tourNextTitle: 'Next stop (Right arrow)',
+    tourExit: 'Explore freely',
+    tourExitTitle: 'Exit tour (Escape)',
+    loadOverlayTitle: 'Open an exported catalog',
+    overlayFolder: 'Choose export folder…',
+    summaryLoading: 'Loading catalog…',
+    summarySelectFolder: 'Select exported folder to load',
+    summaryNone: 'No catalog loaded',
+    summaryCounts: (counts) =>
+      [
+        `${counts.cases} ${counts.cases === 1 ? 'case' : 'cases'}`,
+        `${counts.hypotheses} ${counts.hypotheses === 1 ? 'hypothesis' : 'hypotheses'}`,
+        `${counts.methods} ${counts.methods === 1 ? 'method' : 'methods'}`,
+        `${counts.rules} ${counts.rules === 1 ? 'rule' : 'rules'}`,
+      ].join(' · '),
+    loadMsgFile: 'Opened directly from disk (file://). Pick your export/ folder below to load the six JSON files client-side with no server.',
+    loadMsgFetchError: (base, detail) =>
+      `Could not load export files from "${base}" (${detail}). Serve an export directory or pick a local export/ folder below.`,
+    loadMsgMissing: (missing) =>
+      `Selected folder is missing required export files: ${missing.join(', ')}. Run "ea export" first.`,
+    loadMsgParseError: (detail) => `Could not parse JSON in selected folder: ${detail}`,
+    lightboxAria: 'Expanded media preview',
+    lightboxClose: 'Close (Esc)',
+    layers: {
+      case: { plural: 'Cases', singular: 'case', badge: 'case' },
+      kind: { plural: 'Hypothesis kinds', singular: 'Hypothesis kind', badge: 'kind' },
+      method: { plural: 'Methods', singular: 'method', badge: 'method' },
+      rule: { plural: 'Rules', singular: 'rule', badge: 'rule' },
+    },
+    verdicts: {
+      supported: 'supported',
+      rejected: 'rejected',
+      cannot_tell: 'cannot tell',
+      unknown: 'unknown',
+    },
+    relations: {
+      added: 'added',
+      extended: 'extended',
+    },
+    relationsCap: {
+      added: 'Added',
+      extended: 'Extended',
+    },
+    mediaMatchKinds: {
+      case: 'case',
+      part: 'part',
+      machine: 'machine',
+      group: 'group',
+    },
+    methodSubCases: (n) => `${n} ${n === 1 ? 'case' : 'cases'}`,
+    edgeDeciding: (text) => `Deciding: ${text}`,
+    edgeMethodNote: (note) => (note ? `Note: ${note}` : 'Used in this case (no case-specific method note).'),
+    edgeRuleRelation: (rel) =>
+      rel === 'added' ? 'Added by this case (solid plum)' : 'Extended by this case (dashed plum)',
+    ruleSearchSub: (added, extended) => `${added} added · ${extended} extended`,
+    inspectorAria: 'Node inspector',
+    inspectorCloseAria: 'Close inspector',
+    emptyTitle: 'Inspect any node',
+    emptyIntro:
+      'Click a case, hypothesis kind, method, or rule in the graph to highlight its 1-hop neighborhood and inspect details here.',
+    emptyCasesHeading: 'Exported cases',
+    shortcutsHeading: 'Keyboard shortcuts',
+    shortcuts: [
+      ['/ or ⌘K', 'Focus instant search'],
+      ['T', 'Start or toggle presentation tour'],
+      ['← / →', 'Step through tour stops'],
+      ['Esc', 'Close lightbox, tour, or clear selection'],
+    ],
+    mediaSectionHeading: 'Animated preview',
+    mediaExpandTitle: 'Click to expand preview',
+    peerBanner: (type, label, count) =>
+      `Peer filter (${type}: ${label}) · ${count} ${count === 1 ? 'case' : 'cases'}`,
+    clear: 'Clear',
+    metaLabels: {
+      group: 'Group',
+      machine: 'Machine',
+      part: 'Part',
+      questions: 'Questions',
+      goesWrong: 'Goes wrong',
+      faultsFrom: 'Faults from',
+      holdBack: 'Hold-back',
+      records: 'Records',
+    },
+    hypothesesHeading: (n) => `Hypotheses (${n})`,
+    verdictCount: (v, n, label) => `${n} ${label}`,
+    noKind: 'no kind',
+    peerKindTitle: (label, n) => `Highlight ${n} peer ${n === 1 ? 'case' : 'cases'} testing "${label}"`,
+    methodsHeading: (n) => `Methods (${n})`,
+    noMethodsTagged: 'No methods tagged.',
+    peerMethodTitle: (id, n) => `Highlight ${n} peer ${n === 1 ? 'case' : 'cases'} using ${id}`,
+    inspectArrow: 'Inspect →',
+    rulesHeading: 'Rules',
+    noRulesTagged: 'No rules added or extended.',
+    rulePillTitle: (relCap, n) => `${relCap} · click to highlight ${n} peer ${n === 1 ? 'case' : 'cases'}`,
+    verdictTallyHeading: 'Verdict tally',
+    noHypothesesOfKind: 'No exported hypotheses of this kind yet.',
+    methodMetaQuestions: 'Questions',
+    methodMetaNeeds: 'Needs',
+    methodNeedsOr: ' or ',
+    exportedCasesHeading: (n) => `Exported cases (${n})`,
+    notUsedInExportedCases: 'Not yet used in exported cases.',
+    ruleIdSub: 'rule id',
+    rulePublicNote:
+      'Public export includes rule IDs and exported case links only; rule prose stays in the working repository.',
+    addedByHeading: 'Added by (solid)',
+    extendedByHeading: 'Extended by (dashed)',
+    noneInExported: 'None in exported catalog.',
+  },
+  ko: {
+    pageTitle: 'EA 그래프·커버리지 탐색기',
+    brandTitle: '그래프·커버리지 탐색기',
+    languageGroupAria: '언어',
+    searchPlaceholder: '사례, 가설, 기법, 부품, 규칙 검색…',
+    searchAria: '카탈로그 검색',
+    searchClearAria: '검색어 지우기',
+    searchEmpty: '일치하는 사례, 가설, 기법 또는 규칙이 없습니다.',
+    tourButton: '안내 (T)',
+    tourButtonTitle: '안내 투어 시작/종료 (T)',
+    tourRegionAria: '안내 투어',
+    loadFolder: '폴더 열기…',
+    loadFolderTitle: '서버 없이 로컬 내보내기 폴더 열기',
+    reset: '초기화',
+    sidebarAria: '커버리지 및 필터',
+    matrixHeading: '커버리지 매트릭스',
+    matrixMeta: (populated, total) => `${populated} / ${total} 셀`,
+    matrixEmpty: 'export/lists.json에 설비 그룹이 없습니다.',
+    matrixQTitle: (q, count) => `질문 Q${q} 필터 (사례 ${count}건)`,
+    matrixCellTitle: (title, q, count) => `${title} × Q${q}: 사례 ${count}건`,
+    matrixFoot: (openGroups) =>
+      openGroups > 0
+        ? `셀·그룹·Q 헤더를 클릭해 필터 · 빈 그룹 ${openGroups}개`
+        : '셀·그룹·Q 헤더를 클릭해 필터',
+    noGroup: '그룹 없음',
+    ungroupedDoes: '설비 그룹 미지정 사례',
+    activeFiltersHeading: '적용된 필터',
+    activeFiltersAria: '적용된 필터',
+    filterGroupChip: (label) => `그룹: ${label}`,
+    filterQuestionChip: (q) => `질문: Q${q}`,
+    filterPeerPrefix: { kind: '공유 가설 유형', method: '공유 분석 기법', rule: '공유 규칙' },
+    removeFilterAria: (label) => `${label} 필터 해제`,
+    legendHeading: '표기 범례',
+    legendRows: [
+      { kind: 'swatch', style: 'background: var(--card); border-color: var(--indigo);', strong: '사례', rest: ' · 크기 = 가설 수, 테두리 = 판정 비율', order: 'strong-first' },
+      { kind: 'line', style: 'border-color: var(--indigo);', strong: '지지됨', lead: '가설 ', order: 'lead-first' },
+      { kind: 'line', style: 'border-color: var(--vermilion);', strong: '기각됨', lead: '가설 ', order: 'lead-first' },
+      { kind: 'line', style: 'border-color: var(--ochre);', strong: '판정 불가', lead: '가설 ', order: 'lead-first' },
+      { kind: 'line', style: 'border-color: var(--teal);', strong: '분석 기법', rest: ' 사용 (선 위에 마우스를 올려 메모 확인)', order: 'strong-first' },
+      { kind: 'line', style: 'border-color: var(--plum);', strong: '규칙', rest: ' 추가 (실선)', order: 'strong-first' },
+      { kind: 'line', dashed: true, style: 'border-color: var(--plum);', strong: '규칙', rest: ' 확장 (점선)', order: 'strong-first' },
+    ],
+    stageAria: '상호작용 관계 그래프',
+    layerBarAria: '그래프 레이어',
+    graphSvgAria: '사례, 가설 유형, 분석 기법, 규칙 그래프',
+    zoomControlsAria: '확대/축소 제어',
+    zoomInTitle: '확대 (+)',
+    zoomOutTitle: '축소 (-)',
+    zoomFit: '맞춤',
+    zoomFitTitle: '화면에 맞추기',
+    relayoutTitle: '노드 위치 초기화',
+    tourKicker: (idx, total) => `안내 투어 · ${idx} / ${total}`,
+    tourPrev: '← 이전',
+    tourPrevTitle: '이전 단계 (왼쪽 화살표)',
+    tourNext: '다음 →',
+    tourNextTitle: '다음 단계 (오른쪽 화살표)',
+    tourExit: '자유 탐색',
+    tourExitTitle: '투어 종료 (Esc)',
+    loadOverlayTitle: '내보낸 카탈로그 열기',
+    overlayFolder: '내보내기 폴더 선택…',
+    summaryLoading: '카탈로그 불러오는 중…',
+    summarySelectFolder: '불러올 내보내기 폴더 선택',
+    summaryNone: '불러온 카탈로그 없음',
+    summaryCounts: (counts) =>
+      `사례 ${counts.cases}건 · 가설 ${counts.hypotheses}건 · 기법 ${counts.methods}종 · 규칙 ${counts.rules}개`,
+    loadMsgFile: '디스크에서 직접 열었습니다 (file://). 아래에서 export/ 폴더를 선택하면 서버 없이 6개 JSON 파일을 바로 불러옵니다.',
+    loadMsgFetchError: (base, detail) =>
+      `"${base}"에서 내보내기 파일을 불러오지 못했습니다 (${detail}). 정적 서버로 열거나 아래에서 로컬 export/ 폴더를 선택하세요.`,
+    loadMsgMissing: (missing) =>
+      `선택한 폴더에 필수 내보내기 파일이 없습니다: ${missing.join(', ')}. 먼저 "ea export"를 실행하세요.`,
+    loadMsgParseError: (detail) => `선택한 폴더의 JSON을 읽지 못했습니다: ${detail}`,
+    lightboxAria: '확대 미디어 미리보기',
+    lightboxClose: '닫기 (Esc)',
+    layers: {
+      case: { plural: '사례', singular: '사례', badge: '사례' },
+      kind: { plural: '가설 유형', singular: '가설 유형', badge: '유형' },
+      method: { plural: '분석 기법', singular: '분석 기법', badge: '기법' },
+      rule: { plural: '규칙', singular: '규칙', badge: '규칙' },
+    },
+    verdicts: {
+      supported: '지지됨',
+      rejected: '기각됨',
+      cannot_tell: '판정 불가',
+      unknown: '미상',
+    },
+    relations: {
+      added: '추가',
+      extended: '확장',
+    },
+    relationsCap: {
+      added: '추가됨',
+      extended: '확장됨',
+    },
+    mediaMatchKinds: {
+      case: '사례',
+      part: '부품',
+      machine: '설비',
+      group: '그룹',
+    },
+    methodSubCases: (n) => `사례 ${n}건`,
+    edgeDeciding: (text) => `판정 근거: ${text}`,
+    edgeMethodNote: (note) => (note ? `메모: ${note}` : '이 사례에 사용됨 (사례별 메모 없음).'),
+    edgeRuleRelation: (rel) =>
+      rel === 'added' ? '이 사례에서 추가됨 (실선 보라)' : '이 사례에서 확장됨 (점선 보라)',
+    ruleSearchSub: (added, extended) => `추가 ${added} · 확장 ${extended}`,
+    inspectorAria: '노드 상세 패널',
+    inspectorCloseAria: '상세 패널 닫기',
+    emptyTitle: '노드 상세 보기',
+    emptyIntro:
+      '그래프에서 사례, 가설 유형, 분석 기법, 또는 규칙을 클릭하면 1-홉 연결망이 강조되고 세부 내용이 여기에 표시됩니다.',
+    emptyCasesHeading: '내보낸 사례',
+    shortcutsHeading: '키보드 단축키',
+    shortcuts: [
+      ['/ 또는 ⌘K', '검색창으로 바로 이동'],
+      ['T', '안내 투어 시작 또는 전환'],
+      ['← / →', '투어 단계 이동'],
+      ['Esc', '큰 화면 닫기, 투어 종료, 선택 해제'],
+    ],
+    mediaSectionHeading: '미리보기',
+    mediaExpandTitle: '클릭하여 크게 보기',
+    peerBanner: (type, label, count) => `공유 필터 (${type}: ${label}) · 사례 ${count}건`,
+    clear: '해제',
+    metaLabels: {
+      group: '설비 그룹',
+      machine: '설비',
+      part: '부품',
+      questions: '질문',
+      goesWrong: '이상 양상',
+      faultsFrom: '고장 출처',
+      holdBack: '검증 분할',
+      records: '데이터 기록',
+    },
+    hypothesesHeading: (n) => `가설 (${n})`,
+    verdictCount: (_v, n, label) => `${label} ${n}`,
+    noKind: '유형 없음',
+    peerKindTitle: (label, n) => `"${label}" 유형을 검증한 공유 사례 ${n}건 강조`,
+    methodsHeading: (n) => `분석 기법 (${n})`,
+    noMethodsTagged: '태그된 분석 기법이 없습니다.',
+    peerMethodTitle: (id, n) => `${id} 기법을 사용한 공유 사례 ${n}건 강조`,
+    inspectArrow: '상세 보기 →',
+    rulesHeading: '규칙',
+    noRulesTagged: '추가되거나 확장된 규칙이 없습니다.',
+    rulePillTitle: (relCap, n) => `${relCap} · 클릭해 공유 사례 ${n}건 강조`,
+    verdictTallyHeading: '판정 집계',
+    noHypothesesOfKind: '이 유형으로 내보낸 가설이 아직 없습니다.',
+    methodMetaQuestions: '질문',
+    methodMetaNeeds: '필요 조건',
+    methodNeedsOr: ' 또는 ',
+    exportedCasesHeading: (n) => `내보낸 사례 (${n})`,
+    notUsedInExportedCases: '내보낸 사례에서 아직 사용되지 않았습니다.',
+    ruleIdSub: '규칙 ID',
+    rulePublicNote:
+      '공개 내보내기에는 규칙 ID와 공개 사례 연결만 포함되며, 규칙 본문은 작업 저장소에 남습니다.',
+    addedByHeading: '추가한 사례 (실선)',
+    extendedByHeading: '확장한 사례 (점선)',
+    noneInExported: '내보낸 카탈로그에 해당 사례가 없습니다.',
+  },
+};
+
+function resolveInitialLang() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const param = params.get('lang');
+    if (param && /^(en|ko)\b/i.test(param.trim())) {
+      return normalizeLang(param);
+    }
+  } catch {
+    // Ignore query parse failures.
+  }
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved && /^(en|ko)\b/i.test(saved.trim())) {
+      return normalizeLang(saved);
+    }
+  } catch {
+    // Ignore storage access errors.
+  }
+  return 'en';
+}
+
 const state = {
+  lang: resolveInitialLang(),
+  loadStatus: { mode: 'loading', base: '', detail: '', missing: [] },
   catalog: null,
   positions: new Map(),
   activeLayers: new Set(ALL_LAYERS),
@@ -63,21 +412,43 @@ const state = {
   localObjectUrls: new Map(),
 };
 
+function dict() {
+  return I18N[state.lang] || I18N.en;
+}
+
+function layerLabel(layer, form = 'plural') {
+  const entry = dict().layers[layer];
+  return entry ? entry[form] || entry.singular : layer;
+}
+
 const dom = {
+  brandTitle: document.getElementById('brand-title'),
   summary: document.getElementById('catalog-summary'),
   searchInput: document.getElementById('search-input'),
   searchClear: document.getElementById('search-clear'),
   searchResults: document.getElementById('search-results'),
+  langSwitch: document.getElementById('lang-switch'),
+  langEnBtn: document.getElementById('lang-en-btn'),
+  langKoBtn: document.getElementById('lang-ko-btn'),
   tourToggleBtn: document.getElementById('tour-toggle-btn'),
+  loadFolderLabel: document.getElementById('load-folder-label'),
+  loadFolderText: document.getElementById('load-folder-text'),
   folderInput: document.getElementById('folder-input'),
   overlayFolderInput: document.getElementById('overlay-folder-input'),
+  overlayFolderText: document.getElementById('overlay-folder-text'),
   resetAllBtn: document.getElementById('reset-all-btn'),
+  sidebarAside: document.getElementById('sidebar-aside'),
+  matrixHeading: document.getElementById('matrix-heading'),
   matrixMeta: document.getElementById('matrix-meta'),
   matrixContainer: document.getElementById('matrix-container'),
   matrixFoot: document.getElementById('matrix-foot'),
   filterCard: document.getElementById('filter-card'),
+  activeFiltersHeading: document.getElementById('active-filters-heading'),
   filterStrip: document.getElementById('filter-strip'),
   filterResetBtn: document.getElementById('filter-reset-btn'),
+  legendHeading: document.getElementById('legend-heading'),
+  legendList: document.getElementById('legend-list'),
+  stageSection: document.getElementById('stage-section'),
   layerBar: document.getElementById('layer-bar'),
   svg: document.getElementById('graph-svg'),
   viewport: document.getElementById('graph-viewport'),
@@ -97,6 +468,7 @@ const dom = {
   tourNextBtn: document.getElementById('tour-next-btn'),
   tourExitBtn: document.getElementById('tour-exit-btn'),
   loadOverlay: document.getElementById('load-overlay'),
+  loadOverlayTitle: document.getElementById('load-overlay-title'),
   loadMessage: document.getElementById('load-message'),
   inspector: document.getElementById('inspector'),
   lightbox: document.getElementById('lightbox'),
@@ -132,8 +504,140 @@ function svgEl(tag, attrs = {}) {
 }
 
 function formatVerdict(verdict) {
-  if (verdict === 'cannot_tell') return 'cannot tell';
-  return verdict || 'unknown';
+  const key = verdict || 'unknown';
+  return dict().verdicts[key] || dict().verdicts.unknown;
+}
+
+function renderLegendList() {
+  const strings = dict();
+  dom.legendList.innerHTML = '';
+  for (const row of strings.legendRows) {
+    const marker = el('span', {
+      className:
+        row.kind === 'swatch'
+          ? 'legend-swatch'
+          : `legend-line${row.dashed ? ' is-dashed' : ''}`,
+      style: row.style,
+    });
+    const textSpan =
+      row.order === 'lead-first'
+        ? el('span', {}, [row.lead || '', el('strong', { textContent: row.strong })])
+        : el('span', {}, [el('strong', { textContent: row.strong }), row.rest || '']);
+    dom.legendList.appendChild(el('div', { className: 'legend-row' }, [marker, textSpan]));
+  }
+}
+
+function renderLoadStatus() {
+  const strings = dict();
+  const status = state.loadStatus;
+  if (status.mode === 'loading') {
+    dom.summary.textContent = strings.summaryLoading;
+  } else if (status.mode === 'file') {
+    dom.summary.textContent = strings.summarySelectFolder;
+    dom.loadMessage.textContent = strings.loadMsgFile;
+  } else if (status.mode === 'fetch_error') {
+    dom.summary.textContent = strings.summaryNone;
+    dom.loadMessage.textContent = strings.loadMsgFetchError(status.base, status.detail);
+  } else if (status.mode === 'missing') {
+    dom.summary.textContent = strings.summaryNone;
+    dom.loadMessage.textContent = strings.loadMsgMissing(status.missing);
+  } else if (status.mode === 'parse_error') {
+    dom.summary.textContent = strings.summaryNone;
+    dom.loadMessage.textContent = strings.loadMsgParseError(status.detail);
+  }
+}
+
+function applyStaticTranslations() {
+  const strings = dict();
+  document.documentElement.lang = state.lang;
+  document.title = strings.pageTitle;
+  dom.brandTitle.textContent = strings.brandTitle;
+
+  dom.searchInput.placeholder = strings.searchPlaceholder;
+  dom.searchInput.setAttribute('aria-label', strings.searchAria);
+  dom.searchClear.setAttribute('aria-label', strings.searchClearAria);
+
+  dom.langSwitch.setAttribute('aria-label', strings.languageGroupAria);
+  dom.langEnBtn.classList.toggle('is-active', state.lang === 'en');
+  dom.langKoBtn.classList.toggle('is-active', state.lang === 'ko');
+  dom.langEnBtn.setAttribute('aria-pressed', String(state.lang === 'en'));
+  dom.langKoBtn.setAttribute('aria-pressed', String(state.lang === 'ko'));
+
+  dom.tourToggleBtn.textContent = strings.tourButton;
+  dom.tourToggleBtn.title = strings.tourButtonTitle;
+  dom.loadFolderLabel.title = strings.loadFolderTitle;
+  dom.loadFolderText.textContent = strings.loadFolder;
+  dom.resetAllBtn.textContent = strings.reset;
+
+  dom.sidebarAside.setAttribute('aria-label', strings.sidebarAria);
+  dom.matrixHeading.textContent = strings.matrixHeading;
+  if (!state.catalog) {
+    dom.matrixMeta.textContent = strings.matrixMeta(0, 0);
+  }
+  dom.filterCard.setAttribute('aria-label', strings.activeFiltersAria);
+  dom.activeFiltersHeading.textContent = strings.activeFiltersHeading;
+  dom.filterResetBtn.textContent = strings.reset;
+  dom.legendHeading.textContent = strings.legendHeading;
+  renderLegendList();
+
+  dom.stageSection.setAttribute('aria-label', strings.stageAria);
+  dom.layerBar.setAttribute('aria-label', strings.layerBarAria);
+  dom.svg.setAttribute('aria-label', strings.graphSvgAria);
+  dom.stageControls.setAttribute('aria-label', strings.zoomControlsAria);
+  dom.zoomInBtn.title = strings.zoomInTitle;
+  dom.zoomOutBtn.title = strings.zoomOutTitle;
+  dom.zoomFitBtn.textContent = strings.zoomFit;
+  dom.zoomFitBtn.title = strings.zoomFitTitle;
+  dom.relayoutBtn.title = strings.relayoutTitle;
+
+  dom.tourBar.setAttribute('aria-label', strings.tourRegionAria);
+  dom.tourPrevBtn.textContent = strings.tourPrev;
+  dom.tourPrevBtn.title = strings.tourPrevTitle;
+  dom.tourNextBtn.textContent = strings.tourNext;
+  dom.tourNextBtn.title = strings.tourNextTitle;
+  dom.tourExitBtn.textContent = strings.tourExit;
+  dom.tourExitBtn.title = strings.tourExitTitle;
+
+  dom.loadOverlayTitle.textContent = strings.loadOverlayTitle;
+  dom.overlayFolderText.textContent = strings.overlayFolder;
+  dom.inspector.setAttribute('aria-label', strings.inspectorAria);
+  dom.lightbox.setAttribute('aria-label', strings.lightboxAria);
+  dom.lightboxClose.textContent = strings.lightboxClose;
+}
+
+function setLanguage(lang, { persist = true, syncUrl = true } = {}) {
+  const nextLang = normalizeLang(lang);
+  state.lang = nextLang;
+  if (persist) {
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+    } catch {
+      // Ignore storage access errors (private browsing or sandboxed contexts).
+    }
+  }
+  if (syncUrl && window.location && /^https?:$/i.test(window.location.protocol)) {
+    try {
+      const url = new URL(window.location.href);
+      if (nextLang === 'en') url.searchParams.delete('lang');
+      else url.searchParams.set('lang', nextLang);
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      // Ignore history API restrictions.
+    }
+  }
+  applyStaticTranslations();
+  if (state.catalog) {
+    state.catalog.tourStops = buildTourStops(state.catalog, state.lang);
+    renderAll();
+    if (!dom.searchResults.hidden) {
+      renderSearchResults();
+    }
+  } else {
+    renderLoadStatus();
+    if (dom.inspector.childElementCount > 0) {
+      renderEmptyInspector();
+    }
+  }
 }
 
 function verdictColor(verdict) {
@@ -182,7 +686,9 @@ function resetAllState({ keepTour = false } = {}) {
 
 function loadRawData(raw, assetBaseUrl = null) {
   state.assetBaseUrl = assetBaseUrl;
+  state.loadStatus = { mode: 'loaded', base: '', detail: '', missing: [] };
   state.catalog = buildCatalog(raw);
+  state.catalog.tourStops = buildTourStops(state.catalog, state.lang);
   state.selectedId = null;
   state.filter = { group: null, question: null, peer: null };
   state.activeLayers = new Set(ALL_LAYERS);
@@ -229,10 +735,9 @@ async function bootstrapData() {
   }
 
   if (window.location.protocol === 'file:') {
-    dom.summary.textContent = 'Select exported folder to load';
+    state.loadStatus = { mode: 'file', base: '', detail: '', missing: [] };
     dom.loadOverlay.hidden = false;
-    dom.loadMessage.textContent =
-      'Opened directly from disk (file://). Pick your export/ folder below to load the six JSON files client-side with no server.';
+    renderLoadStatus();
     renderEmptyInspector();
     return;
   }
@@ -267,12 +772,14 @@ async function bootstrapData() {
       assetBase,
     );
   } catch (err) {
-    dom.summary.textContent = 'No catalog loaded';
+    state.loadStatus = {
+      mode: window.location.protocol === 'file:' ? 'file' : 'fetch_error',
+      base,
+      detail: err.message,
+      missing: [],
+    };
     dom.loadOverlay.hidden = false;
-    dom.loadMessage.textContent =
-      window.location.protocol === 'file:'
-        ? 'Opened directly from disk (file://). Pick your export/ folder below to load the six JSON files client-side with no server.'
-        : `Could not load export files from "${base}" (${err.message}). Serve an export directory or pick a local export/ folder below.`;
+    renderLoadStatus();
     renderEmptyInspector();
   }
 }
@@ -303,8 +810,9 @@ async function handleFolderSelection(fileList) {
 
   const missing = REQUIRED_FILES.filter((name) => !byName.has(name));
   if (missing.length > 0) {
+    state.loadStatus = { mode: 'missing', base: '', detail: '', missing };
     dom.loadOverlay.hidden = false;
-    dom.loadMessage.textContent = `Selected folder is missing required export files: ${missing.join(', ')}. Run "ea export" first.`;
+    renderLoadStatus();
     return;
   }
 
@@ -318,8 +826,9 @@ async function handleFolderSelection(fileList) {
     }
     loadRawData(parsed, null);
   } catch (err) {
+    state.loadStatus = { mode: 'parse_error', base: '', detail: err.message, missing: [] };
     dom.loadOverlay.hidden = false;
-    dom.loadMessage.textContent = `Could not parse JSON in selected folder: ${err.message}`;
+    renderLoadStatus();
   }
 }
 
@@ -338,13 +847,7 @@ function renderAll() {
 
 function renderTopSummary() {
   const { counts } = state.catalog;
-  const parts = [
-    `${counts.cases} ${counts.cases === 1 ? 'case' : 'cases'}`,
-    `${counts.hypotheses} ${counts.hypotheses === 1 ? 'hypothesis' : 'hypotheses'}`,
-    `${counts.methods} ${counts.methods === 1 ? 'method' : 'methods'}`,
-    `${counts.rules} ${counts.rules === 1 ? 'rule' : 'rules'}`,
-  ];
-  dom.summary.textContent = parts.join(' · ');
+  dom.summary.textContent = dict().summaryCounts(counts);
   dom.resetAllBtn.hidden = !(state.selectedId || hasActiveFilters() || state.activeLayers.size !== ALL_LAYERS.length);
   dom.tourToggleBtn.classList.toggle('is-active', state.tourActive);
 }
@@ -366,7 +869,7 @@ function renderLayerBar() {
       },
       [
         el('span', { className: 'layer-dot', style: `background:${meta.color}` }),
-        el('span', { textContent: meta.label }),
+        el('span', { textContent: layerLabel(meta.id, 'plural') }),
         el('span', { className: 'layer-count', textContent: String(count) }),
       ],
     );
@@ -389,6 +892,7 @@ function toggleLayer(layerId) {
 }
 
 function renderCoverageMatrix() {
+  const strings = dict();
   const { matrix } = state.catalog;
   const selectedNode = state.selectedId ? state.catalog.nodesById.get(state.selectedId) : null;
   const selectedCase = selectedNode && selectedNode.layer === 'case' ? selectedNode : null;
@@ -398,14 +902,14 @@ function renderCoverageMatrix() {
       : UNGROUPED_ID
     : null;
 
-  dom.matrixMeta.textContent = `${matrix.populatedCells} / ${matrix.totalCells} cells`;
+  dom.matrixMeta.textContent = strings.matrixMeta(matrix.populatedCells, matrix.totalCells);
   dom.matrixContainer.innerHTML = '';
 
   if (matrix.rows.length === 0) {
     dom.matrixContainer.appendChild(
       el('p', {
         className: 'panel-meta',
-        textContent: 'No equipment groups listed in export/lists.json.',
+        textContent: strings.matrixEmpty,
       }),
     );
     dom.matrixFoot.textContent = '';
@@ -426,7 +930,7 @@ function renderCoverageMatrix() {
           type: 'button',
           className: `matrix-q-btn${active ? ' is-active' : ''}${caseMatch ? ' is-case-match' : ''}`,
           textContent: `Q${q}`,
-          title: `Filter by Question ${q} (${matrix.questionTotals[q]} cases)`,
+          title: strings.matrixQTitle(q, matrix.questionTotals[q]),
           dataset: { question: String(q) },
           onClick: () => toggleQuestionFilter(q),
         }),
@@ -441,6 +945,8 @@ function renderCoverageMatrix() {
     const groupActive = state.filter.group === row.id && state.filter.question == null;
     const groupMatch = selectedCaseGroup === row.id;
     const machinesLabel = row.machines.map((m) => m.title).join(', ');
+    const rowTitle = row.ungrouped ? strings.noGroup : row.title;
+    const rowDoes = row.ungrouped ? strings.ungroupedDoes : row.does;
 
     const tr = el('tr', {}, [
       el(
@@ -452,12 +958,12 @@ function renderCoverageMatrix() {
             type: 'button',
             className: `matrix-group-btn${groupActive ? ' is-active' : ''}${groupMatch ? ' is-case-match' : ''}`,
             dataset: { group: row.id },
-            title: row.does ? `${row.title}: ${row.does}` : row.title,
+            title: rowDoes ? `${rowTitle}: ${rowDoes}` : rowTitle,
             onClick: () => toggleGroupFilter(row.id),
           },
           [
-            el('span', { className: 'matrix-group-name', textContent: row.title }),
-            row.does ? el('span', { className: 'matrix-group-does', textContent: row.does }) : null,
+            el('span', { className: 'matrix-group-name', textContent: rowTitle }),
+            rowDoes ? el('span', { className: 'matrix-group-does', textContent: rowDoes }) : null,
             machinesLabel ? el('span', { className: 'matrix-group-machines', textContent: machinesLabel }) : null,
           ],
         ),
@@ -473,7 +979,7 @@ function renderCoverageMatrix() {
             type: 'button',
             className: `matrix-cell-btn ${count > 0 ? 'is-populated' : 'is-empty'}${cellActive ? ' is-active' : ''}${cellMatch ? ' is-case-match' : ''}`,
             textContent: count > 0 ? String(count) : '·',
-            title: `${row.title} × Q${q}: ${count} ${count === 1 ? 'case' : 'cases'}`,
+            title: strings.matrixCellTitle(rowTitle, q, count),
             dataset: { group: row.id, question: String(q) },
             onClick: () => toggleCellFilter(row.id, q),
           }),
@@ -486,10 +992,7 @@ function renderCoverageMatrix() {
   dom.matrixContainer.appendChild(table);
 
   const openGroups = matrix.rows.filter((r) => r.caseIds.length === 0).length;
-  dom.matrixFoot.textContent =
-    openGroups > 0
-      ? `Click any cell, group, or Q header to filter · ${openGroups} empty ${openGroups === 1 ? 'group' : 'groups'}`
-      : 'Click any cell, group, or Q header to filter';
+  dom.matrixFoot.textContent = strings.matrixFoot(openGroups);
 }
 
 function toggleGroupFilter(groupId) {
@@ -533,6 +1036,7 @@ function togglePeerFilter(peer) {
 }
 
 function renderFilterCard() {
+  const strings = dict();
   const active = hasActiveFilters();
   dom.filterCard.hidden = !active;
   dom.filterStrip.innerHTML = '';
@@ -540,9 +1044,9 @@ function renderFilterCard() {
 
   if (state.filter.group) {
     const groupMeta = state.catalog.groupsById.get(state.filter.group);
-    const label = state.filter.group === UNGROUPED_ID ? 'No group' : groupMeta ? groupMeta.title : state.filter.group;
+    const label = state.filter.group === UNGROUPED_ID ? strings.noGroup : groupMeta ? groupMeta.title : state.filter.group;
     dom.filterStrip.appendChild(
-      makeFilterChip(`Group: ${label}`, () => {
+      makeFilterChip(strings.filterGroupChip(label), () => {
         state.filter.group = null;
         renderAll();
       }),
@@ -550,7 +1054,7 @@ function renderFilterCard() {
   }
   if (state.filter.question != null) {
     dom.filterStrip.appendChild(
-      makeFilterChip(`Question: Q${state.filter.question}`, () => {
+      makeFilterChip(strings.filterQuestionChip(state.filter.question), () => {
         state.filter.question = null;
         renderAll();
       }),
@@ -558,7 +1062,7 @@ function renderFilterCard() {
   }
   if (state.filter.peer) {
     const p = state.filter.peer;
-    const prefix = p.type === 'kind' ? 'Peer kind' : p.type === 'method' ? 'Peer method' : 'Peer rule';
+    const prefix = strings.filterPeerPrefix[p.type] || p.type;
     dom.filterStrip.appendChild(
       makeFilterChip(`${prefix}: ${p.label || p.id}`, () => {
         state.filter.peer = null;
@@ -575,7 +1079,7 @@ function makeFilterChip(label, onRemove) {
       type: 'button',
       className: 'filter-chip-close',
       textContent: '×',
-      'aria-label': `Remove ${label}`,
+      'aria-label': dict().removeFilterAria(label),
       onClick: onRemove,
     }),
   ]);
@@ -746,7 +1250,7 @@ function renderGraph() {
       'data-node-id': node.id,
       tabindex: '0',
       role: 'button',
-      'aria-label': `${node.layer}: ${node.label}`,
+      'aria-label': `${layerLabel(node.layer, 'singular')}: ${node.label}`,
     });
 
     if (node.layer === 'case') {
@@ -867,7 +1371,7 @@ function drawHubNode(g, node) {
     node.layer === 'kind'
       ? node.rawId
       : node.layer === 'method'
-        ? `${node.caseIds.length} ${node.caseIds.length === 1 ? 'case' : 'cases'}`
+        ? dict().methodSubCases(node.caseIds.length)
         : `${node.addedBy.length}+ / ${node.extendedBy.length}~`;
 
   const w = Math.max(88, Math.min(176, Math.max(text.length, sub.length) * 6.8 + 24));
@@ -928,6 +1432,7 @@ function drawHubNode(g, node) {
 }
 
 function showEdgeTooltip(edge, evt) {
+  const strings = dict();
   const caseNode = state.catalog.casesById.get(edge.caseId);
   const caseLabel = caseNode ? caseNode.label : edge.caseId;
   dom.edgeTooltip.innerHTML = '';
@@ -954,7 +1459,7 @@ function showEdgeTooltip(edge, evt) {
         el('div', {
           className: 'edge-tooltip-body',
           style: 'margin-top:4px;color:var(--muted)',
-          textContent: `Deciding: ${edge.deciding_text}`,
+          textContent: strings.edgeDeciding(edge.deciding_text),
         }),
       );
     }
@@ -967,7 +1472,7 @@ function showEdgeTooltip(edge, evt) {
     dom.edgeTooltip.appendChild(
       el('div', {
         className: 'edge-tooltip-body',
-        textContent: edge.note ? `Note: ${edge.note}` : 'Used in this case (no case-specific method note).',
+        textContent: strings.edgeMethodNote(edge.note),
       }),
     );
   } else if (edge.kind === 'rule') {
@@ -979,7 +1484,7 @@ function showEdgeTooltip(edge, evt) {
     dom.edgeTooltip.appendChild(
       el('div', {
         className: 'edge-tooltip-body',
-        textContent: edge.relation === 'added' ? 'Added by this case (solid plum)' : 'Extended by this case (dashed plum)',
+        textContent: strings.edgeRuleRelation(edge.relation),
       }),
     );
   }
@@ -1188,12 +1693,12 @@ function renderInspector() {
 }
 
 function renderEmptyInspector() {
+  const strings = dict();
   dom.inspector.innerHTML = '';
   const wrap = el('div', { className: 'empty-guide' }, [
-    el('h2', { textContent: 'Inspect any node' }),
+    el('h2', { textContent: strings.emptyTitle }),
     el('p', {
-      textContent:
-        'Click a case, hypothesis kind, method, or rule in the graph to highlight its 1-hop neighborhood and inspect details here.',
+      textContent: strings.emptyIntro,
     }),
   ]);
 
@@ -1212,7 +1717,7 @@ function renderEmptyInspector() {
             el('span', { className: 'link-row-title', textContent: c.label }),
             el('span', {
               className: 'link-row-sub',
-              textContent: `${c.machineTitle || c.machine || 'case'} · ${c.questions.map((q) => `Q${q}`).join(', ')} · ${c.hypothesisCount}H`,
+              textContent: `${c.machineTitle || c.machine || layerLabel('case', 'singular')} · ${c.questions.map((q) => `Q${q}`).join(', ')} · ${c.hypothesisCount}H`,
             }),
           ],
         ),
@@ -1220,25 +1725,21 @@ function renderEmptyInspector() {
     }
     wrap.appendChild(
       el('div', { className: 'inspector-section' }, [
-        el('h3', { className: 'inspector-section-title', textContent: 'Exported cases' }),
+        el('h3', { className: 'inspector-section-title', textContent: strings.emptyCasesHeading }),
         list,
       ]),
     );
   }
 
+  const shortcutNodes = [];
+  for (const [keyLabel, desc] of strings.shortcuts) {
+    shortcutNodes.push(el('span', { className: 'kbd', textContent: keyLabel }));
+    shortcutNodes.push(el('span', { textContent: desc }));
+  }
   wrap.appendChild(
     el('div', { className: 'inspector-section' }, [
-      el('h3', { className: 'inspector-section-title', textContent: 'Keyboard shortcuts' }),
-      el('div', { className: 'shortcut-grid' }, [
-        el('span', { className: 'kbd', textContent: '/ or ⌘K' }),
-        el('span', { textContent: 'Focus instant search' }),
-        el('span', { className: 'kbd', textContent: 'T' }),
-        el('span', { textContent: 'Start or toggle presentation tour' }),
-        el('span', { className: 'kbd', textContent: '← / →' }),
-        el('span', { textContent: 'Step through tour stops' }),
-        el('span', { className: 'kbd', textContent: 'Esc' }),
-        el('span', { textContent: 'Close lightbox, tour, or clear selection' }),
-      ]),
+      el('h3', { className: 'inspector-section-title', textContent: strings.shortcutsHeading }),
+      el('div', { className: 'shortcut-grid' }, shortcutNodes),
     ]),
   );
 
@@ -1248,7 +1749,7 @@ function renderEmptyInspector() {
 function renderInspectorHeader(layer, label, idText, subtitle) {
   return el('div', { className: 'inspector-head' }, [
     el('div', {}, [
-      el('span', { className: `layer-badge layer-${layer}`, textContent: layer === 'kind' ? 'Hypothesis kind' : layer }),
+      el('span', { className: `layer-badge layer-${layer}`, textContent: layerLabel(layer, 'singular') }),
       el('h2', { className: 'inspector-title', textContent: label }),
       el('div', { className: 'inspector-id', textContent: idText }),
       subtitle ? el('p', { className: 'inspector-subtitle', textContent: subtitle }) : null,
@@ -1257,7 +1758,7 @@ function renderInspectorHeader(layer, label, idText, subtitle) {
       type: 'button',
       className: 'inspector-close',
       textContent: '×',
-      'aria-label': 'Close inspector',
+      'aria-label': dict().inspectorCloseAria,
       onClick: () => {
         state.selectedId = null;
         state.filter.peer = null;
@@ -1268,7 +1769,8 @@ function renderInspectorHeader(layer, label, idText, subtitle) {
 }
 
 function renderMediaPreview(caseNode) {
-  const media = resolveMedia(state.catalog, caseNode);
+  const strings = dict();
+  const media = resolveMedia(state.catalog, caseNode, state.lang);
   if (!media) return null;
 
   const primaryUrl = resolveAssetUrl(media.src);
@@ -1295,27 +1797,29 @@ function renderMediaPreview(caseNode) {
     {
       type: 'button',
       className: 'media-frame',
-      title: 'Click to expand preview',
+      title: strings.mediaExpandTitle,
       onClick: () => openLightbox(img.src, media.alt, media.caption || media.alt),
     },
     img,
   );
 
+  const matchKind = strings.mediaMatchKinds[media.matchedBy] || media.matchedBy;
   const card = el('div', { className: 'media-card', dataset: { mediaMatch: media.matchedBy } }, [
     frameBtn,
     el('div', { className: 'media-caption-bar' }, [
       el('span', { textContent: media.caption || media.alt }),
-      el('span', { className: 'media-match-tag', textContent: `${media.matchedBy}: ${media.matchedKey}` }),
+      el('span', { className: 'media-match-tag', textContent: `${matchKind}: ${media.matchedKey}` }),
     ]),
   ]);
 
   return el('section', { className: 'inspector-section' }, [
-    el('h3', { className: 'inspector-section-title', textContent: 'Animated preview' }),
+    el('h3', { className: 'inspector-section-title', textContent: strings.mediaSectionHeading }),
     card,
   ]);
 }
 
 function renderCaseInspector(node) {
+  const strings = dict();
   dom.inspector.appendChild(renderInspectorHeader('case', node.label, node.rawId, node.title));
 
   // Media preview (hidden cleanly if no match).
@@ -1325,15 +1829,16 @@ function renderCaseInspector(node) {
   // Active peer filter banner if active.
   if (state.filter.peer) {
     const peers = getPeerCases(state.catalog, state.filter.peer);
+    const peerTypeLabel = layerLabel(state.filter.peer.type, 'singular');
     dom.inspector.appendChild(
       el('div', { className: 'peer-banner' }, [
         el('span', {
-          textContent: `Peer filter (${state.filter.peer.type}: ${state.filter.peer.label || state.filter.peer.id}) · ${peers.length} ${peers.length === 1 ? 'case' : 'cases'}`,
+          textContent: strings.peerBanner(peerTypeLabel, state.filter.peer.label || state.filter.peer.id, peers.length),
         }),
         el('button', {
           type: 'button',
           className: 'filter-reset-link',
-          textContent: 'Clear',
+          textContent: strings.clear,
           onClick: () => {
             state.filter.peer = null;
             renderAll();
@@ -1345,14 +1850,14 @@ function renderCaseInspector(node) {
 
   // Metadata summary grid.
   const metaRows = [
-    ['Group', node.groupTitle || 'No group'],
-    ['Machine', node.machineTitle || node.machine || '—'],
-    ['Part', [...new Set([node.part, ...node.parts].filter(Boolean))].join(', ') || '—'],
-    ['Questions', node.questions.map((q) => `Q${q}`).join(', ') || '—'],
-    ['Goes wrong', node.goes_wrong.join(', ') || '—'],
-    ['Faults from', node.faults_from.join(', ') || '—'],
-    ['Hold-back', node.hold_back.join(', ') || '—'],
-    ['Records', node.records.join(', ') || '—'],
+    [strings.metaLabels.group, node.groupTitle || strings.noGroup],
+    [strings.metaLabels.machine, node.machineTitle || node.machine || '—'],
+    [strings.metaLabels.part, [...new Set([node.part, ...node.parts].filter(Boolean))].join(', ') || '—'],
+    [strings.metaLabels.questions, node.questions.map((q) => `Q${q}`).join(', ') || '—'],
+    [strings.metaLabels.goesWrong, node.goes_wrong.join(', ') || '—'],
+    [strings.metaLabels.faultsFrom, node.faults_from.join(', ') || '—'],
+    [strings.metaLabels.holdBack, node.hold_back.join(', ') || '—'],
+    [strings.metaLabels.records, node.records.join(', ') || '—'],
   ];
   const grid = el('div', { className: 'meta-grid' });
   for (const [label, value] of metaRows) {
@@ -1371,16 +1876,16 @@ function renderCaseInspector(node) {
   }
   dom.inspector.appendChild(
     el('section', { className: 'inspector-section' }, [
-      el('h3', { className: 'inspector-section-title', textContent: `Hypotheses (${node.hypotheses.length})` }),
+      el('h3', { className: 'inspector-section-title', textContent: strings.hypothesesHeading(node.hypotheses.length) }),
       bar,
       el('div', { className: 'verdict-counts' }, [
-        el('span', { className: 'verdict-count-supported', textContent: `${supported} supported` }),
-        el('span', { className: 'verdict-count-rejected', textContent: `${rejected} rejected` }),
-        el('span', { className: 'verdict-count-cannot_tell', textContent: `${cannotTell} cannot tell` }),
+        el('span', { className: 'verdict-count-supported', textContent: strings.verdictCount('supported', supported, formatVerdict('supported')) }),
+        el('span', { className: 'verdict-count-rejected', textContent: strings.verdictCount('rejected', rejected, formatVerdict('rejected')) }),
+        el('span', { className: 'verdict-count-cannot_tell', textContent: strings.verdictCount('cannot_tell', cannotTell, formatVerdict('cannot_tell')) }),
       ]),
       ...node.hypotheses.map((hyp) => {
         const kindMeta = hyp.kind ? state.catalog.kindsById.get(hyp.kind) : null;
-        const kindLabel = kindMeta ? kindMeta.title : hyp.kind || 'no kind';
+        const kindLabel = kindMeta ? kindMeta.title : hyp.kind || strings.noKind;
         const isPeerActive =
           state.filter.peer && state.filter.peer.type === 'kind' && state.filter.peer.id === hyp.kind;
         const peerCount = hyp.kind ? getPeerCases(state.catalog, { type: 'kind', id: hyp.kind }).length : 0;
@@ -1392,7 +1897,7 @@ function renderCaseInspector(node) {
               ? el('button', {
                   type: 'button',
                   className: `pill-btn verdict-${hyp.verdict}${isPeerActive ? ' is-active' : ''}`,
-                  title: `Highlight ${peerCount} peer ${peerCount === 1 ? 'case' : 'cases'} testing "${kindLabel}"`,
+                  title: strings.peerKindTitle(kindLabel, peerCount),
                   dataset: { peerKind: hyp.kind },
                   textContent: `${kindLabel} · ${formatVerdict(hyp.verdict)} (${peerCount})`,
                   onClick: () => togglePeerFilter({ type: 'kind', id: hyp.kind, label: kindLabel }),
@@ -1409,9 +1914,9 @@ function renderCaseInspector(node) {
   // Methods section.
   dom.inspector.appendChild(
     el('section', { className: 'inspector-section' }, [
-      el('h3', { className: 'inspector-section-title', textContent: `Methods (${node.methodUses.length})` }),
+      el('h3', { className: 'inspector-section-title', textContent: strings.methodsHeading(node.methodUses.length) }),
       node.methodUses.length === 0
-        ? el('p', { className: 'panel-meta', textContent: 'No methods tagged.' })
+        ? el('p', { className: 'panel-meta', textContent: strings.noMethodsTagged })
         : el(
             'div',
             { className: 'link-list' },
@@ -1425,7 +1930,7 @@ function renderCaseInspector(node) {
                     type: 'button',
                     className: `pill-btn pill-method${isPeerActive ? ' is-active' : ''}`,
                     dataset: { peerMethod: use.methodId },
-                    title: `Highlight ${peerCount} peer ${peerCount === 1 ? 'case' : 'cases'} using ${use.methodId}`,
+                    title: strings.peerMethodTitle(use.methodId, peerCount),
                     textContent: `${use.methodId} (${peerCount})`,
                     onClick: () => togglePeerFilter({ type: 'method', id: use.methodId, label: use.methodId }),
                   }),
@@ -1433,7 +1938,7 @@ function renderCaseInspector(node) {
                     type: 'button',
                     className: 'btn-subtle',
                     style: 'border:none;font-size:11px;padding:2px 4px',
-                    textContent: 'Inspect →',
+                    textContent: strings.inspectArrow,
                     onClick: () => selectNode(`method:${use.methodId}`),
                   }),
                 ]),
@@ -1449,9 +1954,9 @@ function renderCaseInspector(node) {
   const hasRules = node.rulesAdded.length > 0 || node.rulesExtended.length > 0;
   dom.inspector.appendChild(
     el('section', { className: 'inspector-section' }, [
-      el('h3', { className: 'inspector-section-title', textContent: 'Rules' }),
+      el('h3', { className: 'inspector-section-title', textContent: strings.rulesHeading }),
       !hasRules
-        ? el('p', { className: 'panel-meta', textContent: 'No rules added or extended.' })
+        ? el('p', { className: 'panel-meta', textContent: strings.noRulesTagged })
         : el('div', { className: 'pill-row' }, [
             ...node.rulesAdded.map((rid) => makeRulePill(rid, 'added')),
             ...node.rulesExtended.map((rid) => makeRulePill(rid, 'extended')),
@@ -1461,38 +1966,42 @@ function renderCaseInspector(node) {
 }
 
 function makeRulePill(ruleId, relation) {
+  const strings = dict();
   const isPeerActive =
     state.filter.peer && state.filter.peer.type === 'rule' && state.filter.peer.id === ruleId;
   const peerCount = getPeerCases(state.catalog, { type: 'rule', id: ruleId }).length;
+  const relText = strings.relations[relation] || relation;
+  const relCap = strings.relationsCap[relation] || relation;
   return el('button', {
     type: 'button',
     className: `pill-btn ${relation === 'added' ? 'pill-rule-added' : 'pill-rule-extended'}${isPeerActive ? ' is-active' : ''}`,
     dataset: { peerRule: ruleId },
-    title: `${relation === 'added' ? 'Added' : 'Extended'} · click to highlight ${peerCount} peer ${peerCount === 1 ? 'case' : 'cases'}`,
-    textContent: `${ruleId} · ${relation} (${peerCount})`,
+    title: strings.rulePillTitle(relCap, peerCount),
+    textContent: `${ruleId} · ${relText} (${peerCount})`,
     onClick: () => togglePeerFilter({ type: 'rule', id: ruleId, label: ruleId }),
   });
 }
 
 function renderKindInspector(node) {
+  const strings = dict();
   dom.inspector.appendChild(renderInspectorHeader('kind', node.title, node.rawId, node.means));
 
   dom.inspector.appendChild(
     el('section', { className: 'inspector-section' }, [
-      el('h3', { className: 'inspector-section-title', textContent: 'Verdict tally' }),
+      el('h3', { className: 'inspector-section-title', textContent: strings.verdictTallyHeading }),
       el('div', { className: 'verdict-counts' }, [
-        el('span', { className: 'verdict-count-supported', textContent: `${node.verdicts.supported} supported` }),
-        el('span', { className: 'verdict-count-rejected', textContent: `${node.verdicts.rejected} rejected` }),
-        el('span', { className: 'verdict-count-cannot_tell', textContent: `${node.verdicts.cannot_tell} cannot tell` }),
+        el('span', { className: 'verdict-count-supported', textContent: strings.verdictCount('supported', node.verdicts.supported, formatVerdict('supported')) }),
+        el('span', { className: 'verdict-count-rejected', textContent: strings.verdictCount('rejected', node.verdicts.rejected, formatVerdict('rejected')) }),
+        el('span', { className: 'verdict-count-cannot_tell', textContent: strings.verdictCount('cannot_tell', node.verdicts.cannot_tell, formatVerdict('cannot_tell')) }),
       ]),
     ]),
   );
 
   dom.inspector.appendChild(
     el('section', { className: 'inspector-section' }, [
-      el('h3', { className: 'inspector-section-title', textContent: `Hypotheses (${node.hypotheses.length})` }),
+      el('h3', { className: 'inspector-section-title', textContent: strings.hypothesesHeading(node.hypotheses.length) }),
       node.hypotheses.length === 0
-        ? el('p', { className: 'panel-meta', textContent: 'No exported hypotheses of this kind yet.' })
+        ? el('p', { className: 'panel-meta', textContent: strings.noHypothesesOfKind })
         : el(
             'div',
             { className: 'link-list' },
@@ -1520,24 +2029,25 @@ function renderKindInspector(node) {
 }
 
 function renderMethodInspector(node) {
+  const strings = dict();
   dom.inspector.appendChild(renderInspectorHeader('method', node.title, node.rawId, node.when));
 
   const grid = el('div', { className: 'meta-grid' }, [
-    el('span', { className: 'meta-label', textContent: 'Questions' }),
+    el('span', { className: 'meta-label', textContent: strings.methodMetaQuestions }),
     el('span', { className: 'meta-val', textContent: node.questions.map((q) => `Q${q}`).join(', ') || '—' }),
-    el('span', { className: 'meta-label', textContent: 'Needs' }),
+    el('span', { className: 'meta-label', textContent: strings.methodMetaNeeds }),
     el('span', {
       className: 'meta-val',
-      textContent: node.needs.map((group) => group.join(' or ')).join('; ') || '—',
+      textContent: node.needs.map((group) => group.join(strings.methodNeedsOr)).join('; ') || '—',
     }),
   ]);
   dom.inspector.appendChild(grid);
 
   dom.inspector.appendChild(
     el('section', { className: 'inspector-section' }, [
-      el('h3', { className: 'inspector-section-title', textContent: `Exported cases (${node.cases.length})` }),
+      el('h3', { className: 'inspector-section-title', textContent: strings.exportedCasesHeading(node.cases.length) }),
       node.cases.length === 0
-        ? el('p', { className: 'panel-meta', textContent: 'Not yet used in exported cases.' })
+        ? el('p', { className: 'panel-meta', textContent: strings.notUsedInExportedCases })
         : el(
             'div',
             { className: 'link-list' },
@@ -1561,12 +2071,13 @@ function renderMethodInspector(node) {
 }
 
 function renderRuleInspector(node) {
+  const strings = dict();
   dom.inspector.appendChild(
     renderInspectorHeader(
       'rule',
       node.rawId,
-      'rule id',
-      'Public export includes rule IDs and exported case links only; rule prose stays in the working repository.',
+      strings.ruleIdSub,
+      strings.rulePublicNote,
     ),
   );
 
@@ -1574,7 +2085,7 @@ function renderRuleInspector(node) {
     el('section', { className: 'inspector-section' }, [
       el('h3', { className: 'inspector-section-title', textContent: `${title} (${ids.length})` }),
       ids.length === 0
-        ? el('p', { className: 'panel-meta', textContent: 'None in exported catalog.' })
+        ? el('p', { className: 'panel-meta', textContent: strings.noneInExported })
         : el(
             'div',
             { className: 'link-list' },
@@ -1596,8 +2107,8 @@ function renderRuleInspector(node) {
           ),
     ]);
 
-  dom.inspector.appendChild(renderCaseLinks('Added by (solid)', node.addedBy));
-  dom.inspector.appendChild(renderCaseLinks('Extended by (dashed)', node.extendedBy));
+  dom.inspector.appendChild(renderCaseLinks(strings.addedByHeading, node.addedBy));
+  dom.inspector.appendChild(renderCaseLinks(strings.extendedByHeading, node.extendedBy));
 }
 
 /* ---------- Instant Search ---------- */
@@ -1615,14 +2126,22 @@ function updateSearch() {
 }
 
 function renderSearchResults() {
+  const strings = dict();
   dom.searchResults.innerHTML = '';
   if (state.searchHits.length === 0) {
-    dom.searchResults.appendChild(el('div', { className: 'search-empty', textContent: 'No matching cases, hypotheses, methods, or rules.' }));
+    dom.searchResults.appendChild(el('div', { className: 'search-empty', textContent: strings.searchEmpty }));
     dom.searchResults.hidden = false;
     return;
   }
 
   state.searchHits.slice(0, 14).forEach((hit, idx) => {
+    let subtitle = hit.subtitle;
+    if (hit.layer === 'rule' && state.catalog) {
+      const ruleNode = state.catalog.nodesById.get(hit.nodeId);
+      if (ruleNode) {
+        subtitle = strings.ruleSearchSub(ruleNode.addedBy.length, ruleNode.extendedBy.length);
+      }
+    }
     const item = el(
       'button',
       {
@@ -1634,9 +2153,9 @@ function renderSearchResults() {
       [
         el('div', { className: 'search-item-head' }, [
           el('span', { className: 'search-item-title', textContent: hit.title }),
-          el('span', { className: `layer-badge layer-${hit.layer}`, textContent: hit.layer === 'kind' ? 'kind' : hit.layer }),
+          el('span', { className: `layer-badge layer-${hit.layer}`, textContent: layerLabel(hit.layer, 'badge') }),
         ]),
-        el('div', { className: 'search-item-sub', textContent: hit.subtitle }),
+        el('div', { className: 'search-item-sub', textContent: subtitle }),
       ],
     );
     dom.searchResults.appendChild(item);
@@ -1702,7 +2221,7 @@ function renderTourBar() {
   if (!visible) return;
 
   const stop = stops[state.tourIndex] || stops[0];
-  dom.tourKicker.textContent = `Presentation Tour · ${state.tourIndex + 1} / ${stops.length}`;
+  dom.tourKicker.textContent = dict().tourKicker(state.tourIndex + 1, stops.length);
   dom.tourTitle.textContent = stop.title;
   dom.tourCaption.textContent = stop.caption;
 }
@@ -1762,6 +2281,9 @@ document.addEventListener('click', (evt) => {
     closeSearchResults();
   }
 });
+
+dom.langEnBtn.addEventListener('click', () => setLanguage('en'));
+dom.langKoBtn.addEventListener('click', () => setLanguage('ko'));
 
 dom.tourToggleBtn.addEventListener('click', startOrToggleTour);
 dom.tourPrevBtn.addEventListener('click', () => applyTourStop(state.tourIndex - 1));
@@ -1861,5 +2383,7 @@ window.addEventListener('resize', () => {
   if (state.catalog) fitGraphToView();
 });
 
+applyStaticTranslations();
+renderLoadStatus();
 bootstrapData();
 })();

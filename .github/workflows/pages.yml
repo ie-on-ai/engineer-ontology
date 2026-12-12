@@ -55,11 +55,46 @@ jobs:
                   shutil.copy2(os.path.join("workbench/export", name), os.path.join("_site/export", name))
 
           figures = [
-              ("2026-11-23-heavy-clay-line", "b-where-the-planned-time-goes.png", "Planned time and stop breakdown across the heavy-clay line"),
-              ("2026-11-23-kamp-pvd-coating", "card-one-run.png", "PVD run 080 current windows across coated strip length (KAMP)"),
-              ("2026-11-23-metropt3-compressor", "four-steps.png", "MetroPT-3 air compressor four-step diagnostic cycle"),
-              ("2026-11-30-secom-yield", "a-fails-by-week.png", "UCI SECOM yield failures by week across held split"),
-              ("2026-12-01-metropt-learned-detectors", "a-unit.png", "MetroPT compressor pressure and learned-detector window"),
+              (
+                  "2026-11-23-heavy-clay-line",
+                  "b-where-the-planned-time-goes.png",
+                  {
+                      "en": "Planned time and stop breakdown across the heavy-clay line",
+                      "ko": "중질 점토 라인의 계획 가동 시간과 정지 내역",
+                  },
+              ),
+              (
+                  "2026-11-23-kamp-pvd-coating",
+                  "card-one-run.png",
+                  {
+                      "en": "PVD run 080 current windows across coated strip length (KAMP)",
+                      "ko": "PVD 080번 런 코팅 스트립 길이 구간별 전류 창 (KAMP)",
+                  },
+              ),
+              (
+                  "2026-11-23-metropt3-compressor",
+                  "four-steps.png",
+                  {
+                      "en": "MetroPT-3 air compressor four-step diagnostic cycle",
+                      "ko": "MetroPT-3 공기 압축기 4단계 진단 주기",
+                  },
+              ),
+              (
+                  "2026-11-30-secom-yield",
+                  "a-fails-by-week.png",
+                  {
+                      "en": "UCI SECOM yield failures by week across held split",
+                      "ko": "UCI SECOM 검증 분할 구간별 주간 수율 불량",
+                  },
+              ),
+              (
+                  "2026-12-01-metropt-learned-detectors",
+                  "a-unit.png",
+                  {
+                      "en": "MetroPT compressor pressure and learned-detector window",
+                      "ko": "MetroPT 압축기 압력과 학습 탐지기 창",
+                  },
+              ),
           ]
 
           media = {"cases": {}}
@@ -76,33 +111,57 @@ jobs:
                   }
 
           with open("_site/export/media.json", "w", encoding="utf-8") as fh:
-              json.dump(media, fh, indent=2)
+              json.dump(media, fh, indent=2, ensure_ascii=False)
 
           tour = [
               {
-                  "title": "Public workbench coverage (20 cases)",
-                  "caption": "Five questions across eight equipment groups, showing covered cells and open gaps.",
+                  "title": {
+                      "en": "Public workbench coverage (20 cases)",
+                      "ko": "공개 워크벤치 커버리지 (사례 20건)",
+                  },
+                  "caption": {
+                      "en": "Five questions across eight equipment groups, showing covered cells and open gaps.",
+                      "ko": "설비 그룹 8개와 5대 질문의 충족 셀과 공백을 한눈에 보여줍니다.",
+                  },
                   "select": None,
                   "filter": None,
                   "layers": ["case", "kind"],
               },
               {
-                  "title": "Full card inspection: KAMP PVD coating",
-                  "caption": "Chamber process tools Q2 case with 8 hypotheses, verdict distribution, and linked run figure.",
+                  "title": {
+                      "en": "Full card inspection: KAMP PVD coating",
+                      "ko": "전체 카드 살펴보기: KAMP PVD 코팅",
+                  },
+                  "caption": {
+                      "en": "Chamber process tools Q2 case with 8 hypotheses, verdict distribution, and linked run figure.",
+                      "ko": "챔버 공정 설비 Q2 사례 — 가설 8건, 판정 분포, 연결된 런 도판을 확인합니다.",
+                  },
                   "select": "case:2026-11-23-kamp-pvd-coating",
                   "filter": None,
                   "layers": ["case", "kind"],
               },
               {
-                  "title": "Fluid machines: MetroPT-3 compressor",
-                  "caption": "Air compressor pressure-cycle case connected to its methods and hypothesis kinds.",
+                  "title": {
+                      "en": "Fluid machines: MetroPT-3 compressor",
+                      "ko": "유체 기계: MetroPT-3 압축기",
+                  },
+                  "caption": {
+                      "en": "Air compressor pressure-cycle case connected to its methods and hypothesis kinds.",
+                      "ko": "공기 압축기 압력 주기 사례가 분석 기법 및 가설 유형과 어떻게 이어지는지 봅니다.",
+                  },
                   "select": "case:2026-11-23-metropt3-compressor",
                   "filter": None,
                   "layers": ["case", "kind", "method"],
               },
               {
-                  "title": "Shared rules across cases",
-                  "caption": "Toggle Rules to trace which rules each closed case added (solid) or extended (dashed).",
+                  "title": {
+                      "en": "Shared rules across cases",
+                      "ko": "사례 간 공유 규칙",
+                  },
+                  "caption": {
+                      "en": "Toggle Rules to trace which rules each closed case added (solid) or extended (dashed).",
+                      "ko": "규칙 레이어를 켜면 각 종료 사례가 추가(실선)하거나 확장(점선)한 규칙을 추적할 수 있습니다.",
+                  },
                   "select": "rule:fix-the-decision-rule",
                   "filter": None,
                   "layers": ["case", "rule"],
@@ -110,7 +169,7 @@ jobs:
           ]
 
           with open("_site/export/tour.json", "w", encoding="utf-8") as fh:
-              json.dump(tour, fh, indent=2)
+              json.dump(tour, fh, indent=2, ensure_ascii=False)
 
           open("_site/.nojekyll", "w").close()
           PY

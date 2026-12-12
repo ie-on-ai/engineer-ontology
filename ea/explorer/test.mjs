@@ -10,10 +10,13 @@ import model from './model.js';
 const {
   ALL_LAYERS,
   buildCatalog,
+  buildTourStops,
   computeForceLayout,
   filterCases,
   getNeighborhood,
   getPeerCases,
+  localizeValue,
+  normalizeLang,
   resolveMedia,
   searchCatalog,
 } = model;
@@ -273,4 +276,118 @@ test('resolveMedia follows case -> part -> machine -> group precedence and prese
   // 5. Null when no media manifest or no matching key.
   const c5 = buildCatalog({ ...base, media: { machines: { compressor: { src: 'comp.gif' } } } });
   assert.equal(resolveMedia(c5, c5.casesById.get('2026-01-05-pump-seal')), null);
+});
+
+test('bilingual localization resolves EN/KO media and tour stops with EN default and plain-string fallback', () => {
+  assert.equal(normalizeLang(undefined), 'en');
+  assert.equal(normalizeLang('en-US'), 'en');
+  assert.equal(normalizeLang('ko'), 'ko');
+  assert.equal(normalizeLang('ko-KR'), 'ko');
+
+  assert.equal(localizeValue('Plain title', 'ko'), 'Plain title');
+  assert.equal(localizeValue({ en: 'English', ko: '한국어' }, 'en'), 'English');
+  assert.equal(localizeValue({ en: 'English', ko: '한국어' }, 'ko'), '한국어');
+  assert.equal(localizeValue({ en: 'Only English' }, 'ko'), 'Only English');
+
+  const rawInput = {
+    cases: [
+      {
+        id: '2026-01-05-pump-seal',
+        short: 'Pump seal',
+        title: 'Pump seal case',
+        status: 'done',
+        questions: [2],
+        machine: 'pump',
+        group: 'fluid-machines',
+        part: 'shaft seal',
+        parts: ['shaft-seal'],
+        goes_wrong: ['leak'],
+        faults_from: ['in-service'],
+        hold_back: ['by-time'],
+        methods: ['own-baseline'],
+        records: ['pump-a'],
+        hypotheses: 1,
+        supported: 1,
+        rejected: 0,
+        cannot_tell: 0,
+      },
+    ],
+    records: [],
+    methods: [],
+    hypotheses: [],
+    lists: {
+      equipment: [
+        { id: 'fluid-machines', title: 'Fluid machines', does: 'move a liquid', machines: [{ id: 'pump', title: 'pump' }] },
+      ],
+      hypothesis_kinds: [],
+      parts: [{ id: 'shaft-seal', title: 'shaft seal', machines: ['pump'] }],
+      goes_wrong: [],
+      faults_from: [],
+      hold_back: [],
+    },
+    rules: [],
+    media: {
+      cases: {
+        '2026-01-05-pump-seal': {
+          src: { en: 'pump-en.gif', ko: 'pump-ko.gif' },
+          alt: 'Shaft seal figure',
+          alt_ko: '축 씰 도판',
+          caption: { en: 'English caption', ko: '한국어 캡션' },
+          fallback: { en: 'pump-en.png', ko: 'pump-ko.png' },
+        },
+      },
+      parts: {
+        'shaft-seal': {
+          src: 'seal.png',
+          caption: 'Plain string fallback',
+        },
+      },
+    },
+    tour: [
+      {
+        title: { en: 'Overview', ko: '개요' },
+        caption: 'English tour caption',
+        caption_ko: '한국어 투어 설명',
+        select: 'case:2026-01-05-pump-seal',
+        filter: null,
+        layers: ['case'],
+      },
+    ],
+  };
+
+  const catalog = buildCatalog(rawInput);
+
+  const caseNode = catalog.casesById.get('2026-01-05-pump-seal');
+  const enMedia = resolveMedia(catalog, caseNode, 'en');
+  assert.equal(enMedia.src, 'pump-en.gif');
+  assert.equal(enMedia.alt, 'Shaft seal figure');
+  assert.equal(enMedia.caption, 'English caption');
+  assert.equal(enMedia.fallback, 'pump-en.png');
+
+  const koMedia = resolveMedia(catalog, caseNode, 'ko');
+  assert.equal(koMedia.src, 'pump-ko.gif');
+  assert.equal(koMedia.alt, '축 씰 도판');
+  assert.equal(koMedia.caption, '한국어 캡션');
+  assert.equal(koMedia.fallback, 'pump-ko.png');
+
+  // Plain-string entries still work unchanged in both languages.
+  const plainMedia = resolveMedia(catalog, { layer: 'part', part: 'shaft-seal' }, 'ko');
+  assert.equal(plainMedia.src, 'seal.png');
+  assert.equal(plainMedia.caption, 'Plain string fallback');
+
+  // Custom tour.json bilingual resolution.
+  const enTour = buildTourStops(catalog, 'en');
+  const koTour = buildTourStops(catalog, 'ko');
+  assert.equal(enTour[0].title, 'Overview');
+  assert.equal(enTour[0].caption, 'English tour caption');
+  assert.equal(koTour[0].title, '개요');
+  assert.equal(koTour[0].caption, '한국어 투어 설명');
+
+  // Auto-generated default tour stops also localize to Korean.
+  const autoCatalog = buildCatalog({ ...rawInput, media: null, tour: null });
+  const autoEn = buildTourStops(autoCatalog, 'en');
+  const autoKo = buildTourStops(autoCatalog, 'ko');
+  assert.equal(autoEn[0].title, 'Publishable catalog overview');
+  assert.equal(autoKo[0].title, '공개 카탈로그 개요');
+  assert.match(autoKo[0].caption, /사례 1건/);
 });

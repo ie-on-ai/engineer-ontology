@@ -12,7 +12,7 @@
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">EA</div>
       <div class="brand-text">
-        <h1 class="brand-title">Graph &amp; Coverage Explorer</h1>
+        <h1 id="brand-title" class="brand-title">Graph &amp; Coverage Explorer</h1>
         <div id="catalog-summary" class="brand-summary">Loading catalog…</div>
       </div>
     </div>
@@ -36,9 +36,13 @@
     </div>
 
     <div class="topbar-actions">
+      <div id="lang-switch" class="lang-switch" role="group" aria-label="Language">
+        <button id="lang-en-btn" class="lang-btn is-active" type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button id="lang-ko-btn" class="lang-btn" type="button" data-lang="ko" aria-pressed="false">한국어</button>
+      </div>
       <button id="tour-toggle-btn" class="btn" type="button" title="Toggle presentation tour (T)">Tour (T)</button>
-      <label class="btn btn-subtle" title="Open an exported folder locally without a server">
-        Load folder…
+      <label id="load-folder-label" class="btn btn-subtle" title="Open an exported folder locally without a server">
+        <span id="load-folder-text">Load folder…</span>
         <input id="folder-input" class="file-input-hidden" type="file" webkitdirectory multiple>
       </label>
       <button id="reset-all-btn" class="btn btn-subtle" type="button" hidden>Reset</button>
@@ -46,7 +50,7 @@
   </header>
 
   <main class="workspace">
-    <aside class="sidebar" aria-label="Coverage and filters">
+    <aside id="sidebar-aside" class="sidebar" aria-label="Coverage and filters">
       <section class="panel-card" aria-labelledby="matrix-heading">
         <div class="panel-head">
           <h2 id="matrix-heading" class="panel-title">Coverage Matrix</h2>
@@ -58,7 +62,7 @@
 
       <section id="filter-card" class="panel-card" hidden aria-label="Active filters">
         <div class="panel-head">
-          <h2 class="panel-title">Active Filters</h2>
+          <h2 id="active-filters-heading" class="panel-title">Active Filters</h2>
           <button id="filter-reset-btn" class="filter-reset-link" type="button">Reset</button>
         </div>
         <div id="filter-strip" class="filter-strip"></div>
@@ -68,7 +72,7 @@
         <div class="panel-head">
           <h2 id="legend-heading" class="panel-title">Encoding</h2>
         </div>
-        <div class="legend-list">
+        <div id="legend-list" class="legend-list">
           <div class="legend-row">
             <span class="legend-swatch" style="background: var(--card); border-color: var(--indigo);"></span>
             <span><strong>Case</strong> · size = hypotheses, ring = verdict mix</span>
@@ -101,7 +105,7 @@
       </section>
     </aside>
 
-    <section class="stage" aria-label="Interactive relationship graph">
+    <section id="stage-section" class="stage" aria-label="Interactive relationship graph">
       <div id="layer-bar" class="layer-bar" role="group" aria-label="Graph layers"></div>
 
       <svg id="graph-svg" class="graph-svg" role="img" aria-label="Cases, hypothesis kinds, methods, and rules graph">
@@ -135,13 +139,13 @@
 
       <div id="load-overlay" class="load-overlay" hidden>
         <div class="load-card">
-          <h2>Open an exported catalog</h2>
+          <h2 id="load-overlay-title">Open an exported catalog</h2>
           <p id="load-message">
             Run <code>ea export</code> in a working repository to write <code>export/*.json</code>, then either serve this folder over HTTP or pick the exported folder directly below.
           </p>
           <div class="pill-row">
             <label class="btn is-active">
-              Choose export folder…
+              <span id="overlay-folder-text">Choose export folder…</span>
               <input id="overlay-folder-input" class="file-input-hidden" type="file" webkitdirectory multiple>
             </label>
           </div>

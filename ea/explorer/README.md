@@ -39,6 +39,7 @@ A self-contained static viewer for the publishable catalog written by `ea export
 - **Instant search (`/` or `⌘K`):** Multi-token search across case titles/IDs/machines/parts/failures, hypothesis statements and deciding text, methods and notes, and rule IDs. Use `↓`/`↑`/`Enter` to focus a node.
 - **1-hop highlight & peer filtering:** Clicking a node dims non-neighbors and opens the inspector card on the right. Inside a case inspector, clicking a hypothesis-kind pill, method pill, or rule pill highlights peer cases across the graph.
 - **Presentation tour (`T`, `←` / `→`, `Esc`):** Steps through curated stops from `tour.json` (or stops derived automatically from the loaded catalog), then drops directly into free exploration.
+- **Language switcher (`EN | 한국어`):** English is the default. Toggle between English and Korean live in the top bar without losing selection or filters, pass `?lang=ko` (or `?lang=en`) in the URL, and preserve choice in `localStorage`.
 
 ## Optional `media.json` schema
 
@@ -76,7 +77,7 @@ Place `media.json` inside the `export/` directory (or beside `index.html`) to at
 }
 ```
 
-Lookup precedence for a case is `cases[id]` -> `parts[part]` (checking `parts[]`, `part`, and its slug) -> `machines[machine]` -> `groups[group]`. If `src` fails to load, the viewer automatically falls back to `fallback`.
+Lookup precedence for a case is `cases[id]` -> `parts[part]` (checking `parts[]`, `part`, and its slug) -> `machines[machine]` -> `groups[group]`. If `src` fails to load, the viewer automatically falls back to `fallback`. String fields (`src`, `alt`, `caption`, `fallback`) may be either plain strings or bilingual objects (`{ "en": "...", "ko": "..." }`, or `*_ko` sibling keys).
 
 ## Optional `tour.json` schema
 
@@ -101,7 +102,7 @@ Place `tour.json` inside the `export/` directory (or beside `index.html`) to def
 ]
 ```
 
-Node IDs for `select` use layer prefixes: `case:<id>`, `kind:<id>`, `method:<id>`, or `rule:<id>`.
+Node IDs for `select` use layer prefixes: `case:<id>`, `kind:<id>`, `method:<id>`, or `rule:<id>`. Like `media.json`, `title` and `caption` may be plain strings, `{ "en": "...", "ko": "..." }` objects, or include `title_ko` / `caption_ko` sibling fields.
 
 ## Running the tests
 

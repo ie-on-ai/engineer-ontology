@@ -26,6 +26,43 @@ const REQUIRED_FILES = [
 ];
 
 const OPTIONAL_FILES = ['media.json', 'tour.json'];
+const SUPPORTED_LANGS = ['en', 'ko'];
+
+function normalizeLang(lang) {
+  return typeof lang === 'string' && lang.trim().toLowerCase().startsWith('ko') ? 'ko' : 'en';
+}
+
+/**
+ * Resolve either a plain string or a `{ en, ko }` map for the requested language,
+ * falling back cleanly to English and any available non-empty entry.
+ */
+function localizeValue(value, lang = 'en') {
+  if (typeof value === 'string') return value.trim();
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const code = normalizeLang(lang);
+    const direct = normalizeText(value[code]);
+    if (direct) return direct;
+    const en = normalizeText(value.en);
+    if (en) return en;
+    const ko = normalizeText(value.ko);
+    if (ko) return ko;
+    for (const candidate of Object.values(value)) {
+      const text = normalizeText(candidate);
+      if (text) return text;
+    }
+  }
+  return '';
+}
+
+function localizeField(obj, field, lang = 'en') {
+  if (!obj || typeof obj !== 'object') return '';
+  const code = normalizeLang(lang);
+  if (code !== 'en') {
+    const suffixed = normalizeText(obj[`${field}_${code}`]);
+    if (suffixed) return suffixed;
+  }
+  return localizeValue(obj[field], code);
+}
 
 function emptyLists() {
   return {
@@ -598,7 +635,7 @@ function buildCatalog(raw = {}) {
     },
   };
 
-  catalog.tourStops = buildTourStops(catalog);
+  catalog.tourStops = buildTourStops(catalog, 'en');
   return catalog;
 }
 
@@ -789,13 +826,15 @@ function searchCatalog(catalog, query) {
   return hits;
 }
 
-function normalizeMediaEntry(entry, matchedBy, matchedKey) {
-  if (!entry || typeof entry !== 'object' || !normalizeText(entry.src)) return null;
+function normalizeMediaEntry(entry, matchedBy, matchedKey, lang = 'en') {
+  if (!entry || typeof entry !== 'object') return null;
+  const src = localizeField(entry, 'src', lang);
+  if (!src) return null;
   return {
-    src: normalizeText(entry.src),
-    alt: normalizeText(entry.alt) || `${matchedBy}: ${matchedKey}`,
-    caption: normalizeText(entry.caption),
-    fallback: normalizeText(entry.fallback) || null,
+    src,
+    alt: localizeField(entry, 'alt', lang) || `${matchedBy}: ${matchedKey}`,
+    caption: localizeField(entry, 'caption', lang),
+    fallback: localizeField(entry, 'fallback', lang) || null,
     matchedBy,
     matchedKey,
   };
@@ -805,7 +844,7 @@ function normalizeMediaEntry(entry, matchedBy, matchedKey) {
  * Resolve linked media (GIF / figure) using strict precedence:
  *   case -> part (checks `parts[]`, then `part` and its slug) -> machine -> group
  */
-function resolveMedia(catalog, target) {
+function resolveMedia(catalog, target, lang = 'en') {
   const manifest = catalog.media;
   if (!manifest || typeof manifest !== 'object' || !target) return null;
 
@@ -816,7 +855,7 @@ function resolveMedia(catalog, target) {
 
   if (target.layer === 'case') {
     if (casesMap[target.rawId]) {
-      const found = normalizeMediaEntry(casesMap[target.rawId], 'case', target.rawId);
+      const found = normalizeMediaEntry(casesMap[target.rawId], 'case', target.rawId, lang);
       if (found) return found;
     }
 
@@ -831,31 +870,31 @@ function resolveMedia(catalog, target) {
     }
     for (const key of partCandidates) {
       if (partsMap[key]) {
-        const found = normalizeMediaEntry(partsMap[key], 'part', key);
+        const found = normalizeMediaEntry(partsMap[key], 'part', key, lang);
         if (found) return found;
       }
     }
 
     if (target.machine && machinesMap[target.machine]) {
-      const found = normalizeMediaEntry(machinesMap[target.machine], 'machine', target.machine);
+      const found = normalizeMediaEntry(machinesMap[target.machine], 'machine', target.machine, lang);
       if (found) return found;
     }
 
     if (target.group && groupsMap[target.group]) {
-      const found = normalizeMediaEntry(groupsMap[target.group], 'group', target.group);
+      const found = normalizeMediaEntry(groupsMap[target.group], 'group', target.group, lang);
       if (found) return found;
     }
     return null;
   }
 
   if (target.group && groupsMap[target.group]) {
-    return normalizeMediaEntry(groupsMap[target.group], 'group', target.group);
+    return normalizeMediaEntry(groupsMap[target.group], 'group', target.group, lang);
   }
   if (target.machine && machinesMap[target.machine]) {
-    return normalizeMediaEntry(machinesMap[target.machine], 'machine', target.machine);
+    return normalizeMediaEntry(machinesMap[target.machine], 'machine', target.machine, lang);
   }
   if (target.part && partsMap[target.part]) {
-    return normalizeMediaEntry(partsMap[target.part], 'part', target.part);
+    return normalizeMediaEntry(partsMap[target.part], 'part', target.part, lang);
   }
   return null;
 }
@@ -864,13 +903,14 @@ function resolveMedia(catalog, target) {
  * Build tour stops from optional `tour.json` or derive sensible default stops
  * directly from the loaded catalog.
  */
-function buildTourStops(catalog) {
+function buildTourStops(catalog, lang = 'en') {
+  const code = normalizeLang(lang);
   if (Array.isArray(catalog.rawTour) && catalog.rawTour.length > 0) {
     return catalog.rawTour
-      .filter((stop) => stop && typeof stop === 'object' && normalizeText(stop.title))
+      .filter((stop) => stop && typeof stop === 'object' && localizeField(stop, 'title', code))
       .map((stop) => ({
-        title: normalizeText(stop.title),
-        caption: normalizeText(stop.caption),
+        title: localizeField(stop, 'title', code),
+        caption: localizeField(stop, 'caption', code),
         select: normalizeText(stop.select) || null,
         filter: stop.filter && typeof stop.filter === 'object' ? { ...stop.filter } : null,
         layers: Array.isArray(stop.layers) ? stop.layers.filter((l) => ALL_LAYERS.includes(l)) : [...ALL_LAYERS],
@@ -883,8 +923,11 @@ function buildTourStops(catalog) {
   const gapGroups = matrix.rows.filter((r) => r.caseIds.length === 0).length;
 
   stops.push({
-    title: 'Publishable catalog overview',
-    caption: `${counts.cases} exported ${counts.cases === 1 ? 'case' : 'cases'}, ${counts.hypotheses} ${counts.hypotheses === 1 ? 'hypothesis' : 'hypotheses'}, ${counts.methods} ${counts.methods === 1 ? 'method' : 'methods'}, and ${counts.rules} ${counts.rules === 1 ? 'rule' : 'rules'} across ${coveredGroups} covered equipment ${coveredGroups === 1 ? 'group' : 'groups'}${gapGroups > 0 ? ` (${gapGroups} still open)` : ''}.`,
+    title: code === 'ko' ? '공개 카탈로그 개요' : 'Publishable catalog overview',
+    caption:
+      code === 'ko'
+        ? `사례 ${counts.cases}건, 가설 ${counts.hypotheses}건, 분석 기법 ${counts.methods}종, 규칙 ${counts.rules}개가 설비 그룹 ${coveredGroups}개에 걸쳐 연결되어 있습니다${gapGroups > 0 ? ` (미충원 그룹 ${gapGroups}개)` : ''}.`
+        : `${counts.cases} exported ${counts.cases === 1 ? 'case' : 'cases'}, ${counts.hypotheses} ${counts.hypotheses === 1 ? 'hypothesis' : 'hypotheses'}, ${counts.methods} ${counts.methods === 1 ? 'method' : 'methods'}, and ${counts.rules} ${counts.rules === 1 ? 'rule' : 'rules'} across ${coveredGroups} covered equipment ${coveredGroups === 1 ? 'group' : 'groups'}${gapGroups > 0 ? ` (${gapGroups} still open)` : ''}.`,
     select: null,
     filter: null,
     layers: [...ALL_LAYERS],
@@ -893,8 +936,11 @@ function buildTourStops(catalog) {
   const populatedRow = matrix.rows.find((r) => r.caseIds.length > 0);
   if (populatedRow) {
     stops.push({
-      title: `Coverage focus: ${populatedRow.title}`,
-      caption: `Filtering by ${populatedRow.title}${populatedRow.does ? ` (${populatedRow.does})` : ''} highlights its ${populatedRow.caseIds.length} ${populatedRow.caseIds.length === 1 ? 'case' : 'cases'} while empty cells show remaining question gaps.`,
+      title: code === 'ko' ? `커버리지 초점: ${populatedRow.title}` : `Coverage focus: ${populatedRow.title}`,
+      caption:
+        code === 'ko'
+          ? `${populatedRow.title}${populatedRow.does ? ` (${populatedRow.does})` : ''} 필터를 적용하면 해당 사례 ${populatedRow.caseIds.length}건이 강조되고, 빈 셀은 아직 다루지 않은 질문 공백을 보여줍니다.`
+          : `Filtering by ${populatedRow.title}${populatedRow.does ? ` (${populatedRow.does})` : ''} highlights its ${populatedRow.caseIds.length} ${populatedRow.caseIds.length === 1 ? 'case' : 'cases'} while empty cells show remaining question gaps.`,
       select: null,
       filter: { group: populatedRow.id, question: null },
       layers: ['case', 'kind', 'method'],
@@ -906,8 +952,11 @@ function buildTourStops(catalog) {
   )[0];
   if (richestCase) {
     stops.push({
-      title: `Case neighborhood: ${richestCase.label}`,
-      caption: `Selecting a case highlights its 1-hop hypothesis kinds, methods, and rules. Click any kind, method, or rule pill in the inspector to highlight peer cases.`,
+      title: code === 'ko' ? `사례 연결망: ${richestCase.label}` : `Case neighborhood: ${richestCase.label}`,
+      caption:
+        code === 'ko'
+          ? '사례를 선택하면 1-홉 가설 유형, 분석 기법, 규칙이 강조됩니다. 우측 상세 패널에서 유형·기법·규칙 배지를 클릭하면 공유 사례를 한눈에 비교할 수 있습니다.'
+          : `Selecting a case highlights its 1-hop hypothesis kinds, methods, and rules. Click any kind, method, or rule pill in the inspector to highlight peer cases.`,
       select: richestCase.id,
       filter: null,
       layers: [...ALL_LAYERS],
@@ -918,9 +967,14 @@ function buildTourStops(catalog) {
     .filter((n) => (n.layer === 'kind' || n.layer === 'method') && n.caseIds.length >= 2)
     .sort((a, b) => b.caseIds.length - a.caseIds.length || a.id.localeCompare(b.id))[0];
   if (sharedHub) {
+    const kindLabelKo = sharedHub.layer === 'kind' ? '가설 유형' : '분석 기법';
+    const kindLabelEn = sharedHub.layer === 'kind' ? 'hypothesis kind' : 'method';
     stops.push({
-      title: `Shared ${sharedHub.layer === 'kind' ? 'hypothesis kind' : 'method'}: ${sharedHub.label}`,
-      caption: `This hub connects ${sharedHub.caseIds.length} exported cases, letting you compare verdicts and method notes side by side.`,
+      title: code === 'ko' ? `공유 ${kindLabelKo}: ${sharedHub.label}` : `Shared ${kindLabelEn}: ${sharedHub.label}`,
+      caption:
+        code === 'ko'
+          ? `이 허브는 내보낸 사례 ${sharedHub.caseIds.length}건을 연결해 판정과 기법 메모를 나란히 비교할 수 있게 합니다.`
+          : `This hub connects ${sharedHub.caseIds.length} exported cases, letting you compare verdicts and method notes side by side.`,
       select: sharedHub.id,
       filter: null,
       layers: [...ALL_LAYERS],
@@ -930,8 +984,11 @@ function buildTourStops(catalog) {
   const firstRule = catalog.nodes.find((n) => n.layer === 'rule');
   if (firstRule) {
     stops.push({
-      title: `Rule lineage: ${firstRule.label}`,
-      caption: `Solid plum edges mark cases that added a rule; dashed plum edges mark cases that extended it. Only exported case IDs and rule IDs appear here.`,
+      title: code === 'ko' ? `규칙 계보: ${firstRule.label}` : `Rule lineage: ${firstRule.label}`,
+      caption:
+        code === 'ko'
+          ? '보라색 실선은 규칙을 추가한 사례, 점선은 규칙을 확장한 사례를 뜻합니다. 공개 내보내기에는 사례 ID와 규칙 ID만 포함됩니다.'
+          : `Solid plum edges mark cases that added a rule; dashed plum edges mark cases that extended it. Only exported case IDs and rule IDs appear here.`,
       select: firstRule.id,
       filter: null,
       layers: ['case', 'rule'],
@@ -1103,6 +1160,9 @@ const api = {
   ALL_LAYERS,
   REQUIRED_FILES,
   OPTIONAL_FILES,
+  SUPPORTED_LANGS,
+  normalizeLang,
+  localizeValue,
   buildCatalog,
   filterCases,
   getPeerCases,

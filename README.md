@@ -111,7 +111,7 @@ Later cases took the rules up. From each rule's tags in the workbench and its "L
 
 [**Explore the 20 public cases live →**](https://ie-on-ai.github.io/engineer-ontology/)
 
-[`ea/explorer/`](ea/explorer/) is a zero-backend static viewer over the publishable JSON written by `ea export` (`cases.json`, `records.json`, `methods.json`, `hypotheses.json`, `lists.json`, `rules.json`). It syncs the equipment-group × five-question coverage matrix with an interactive four-layer graph (Cases, Hypothesis kinds, Methods, Rules), instant search (`/` or `⌘K`), 1-hop neighborhood highlighting, clickable verdict/kind pills, optional `media.json` figures, and a presentation tour (`T`, `←` / `→`).
+[`ea/explorer/`](ea/explorer/) is a zero-backend static viewer over the publishable JSON written by `ea export` (`cases.json`, `records.json`, `methods.json`, `hypotheses.json`, `lists.json`, `rules.json`). It includes an `EN | 한국어` language toggle (English default, or `?lang=ko`) and syncs the equipment-group × five-question coverage matrix with an interactive four-layer graph (Cases, Hypothesis kinds, Methods, Rules), instant search (`/` or `⌘K`), 1-hop neighborhood highlighting, clickable verdict/kind pills, optional `media.json` figures, and a presentation tour (`T`, `←` / `→`).
 
 ![Graph & Coverage Explorer showing the 20-case public workbench, coverage matrix, four-layer graph, and KAMP PVD coating inspector](docs/images/graph-explorer.png)
 
