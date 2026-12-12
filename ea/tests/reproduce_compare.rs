@@ -356,6 +356,9 @@ fn no_case_by_that_name_is_a_wrong_command_line() {
     assert_eq!(err, "ea: compare: no case cases/no-such/\n");
 }
 
+// Unix only: the fixture's run.R ends ea with `kill -KILL "$PPID"`, which the sh that stands in
+// for R on Windows cannot do to a Windows process.
+#[cfg(unix)]
 #[test]
 fn a_second_run_that_did_not_end_is_not_reproduced() {
     let bench = committed();
@@ -409,7 +412,9 @@ fn a_cell_holding_a_path_is_not_printed_whole() {
     fs::write(case_file(&bench, "out/parts/b.csv"), format!("part,count\nb,{cell}\n")).unwrap();
     let (code, lines, _) = compare(&bench, &[]);
     assert_eq!(code, 3, "{lines:?}");
-    assert!(lines.contains(&"different out/parts/b.csv row 1, column count: ./data against 40".to_string()), "{lines:?}");
+    // The root is written as `.`; the rest of the cell stays as the run wrote it.
+    let shown = format!("different out/parts/b.csv row 1, column count: .{}data against 40", std::path::MAIN_SEPARATOR);
+    assert!(lines.contains(&shown), "{lines:?}");
 }
 
 #[test]

@@ -34,7 +34,7 @@ fn part_of(path: &Path) -> std::path::PathBuf {
 
 /// A `file://` address in the copy's `origin/` where nothing is.
 fn nowhere(bench: &Bench) -> String {
-    format!("file://{}/origin/nothing.csv", bench.books.root.canonicalize().unwrap().display())
+    file_url(&bench.books.root.canonicalize().unwrap().join("origin").join("nothing.csv"))
 }
 
 fn set_download_url(bench: &Bench, record: &str, address: &str) {

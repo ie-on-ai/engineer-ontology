@@ -86,8 +86,9 @@ pub fn remove(root: &Path, rel: &str) {
     }
 }
 
-/// The stand-in for `Rscript` that the reproduce commands' tests put first on `PATH`. A fixture's
-/// `run.R` is a shell script, so no test needs R. Asked for the data root, it answers as
+/// The stand-in for `Rscript` that the reproduce commands' tests put first on `PATH`, on Unix. A
+/// fixture's `run.R` is a shell script, so no test needs R. On Windows, which cannot run a shell
+/// script as a program, the example `stand_in_rscript` does the same, as `Rscript.exe`. Asked for the data root, it answers as
 /// `R/paths.R` does: `EA_DATA_ROOT` when that is set, else `EA_TEST_DATA_ROOT`; it fails when
 /// neither is.
 const STAND_IN_RSCRIPT: &str = "#!/bin/sh
@@ -100,6 +101,10 @@ exec sh \"$@\"
 
 /// The variables a test of the reproduce commands sets itself; none is taken from the machine.
 const TEST_VARIABLES: [&str; 6] = ["EA_ROOT", "EA_DATA_ROOT", "EA_CACHE", "EA_TEST_MAKE", "EA_TEST_SEEN", "EA_TEST_DATA_ROOT"];
+
+/// Where the stand-in sits in the bench's tools, under the name `ea` runs: `bin/Rscript`, or
+/// `bin/Rscript.exe` on Windows.
+pub const STAND_IN: &str = if cfg!(windows) { "bin/Rscript.exe" } else { "bin/Rscript" };
 
 /// A copy of a fixture, with a folder of tools beside it: `bin/Rscript`, the stand-in, and
 /// `cache/`, which is the cache the tests give `ea` in place of the machine's.
@@ -116,13 +121,15 @@ pub fn bench(fixture: &str) -> Bench {
     let _ = fs::remove_dir_all(&tools);
     fs::create_dir_all(tools.join("bin")).unwrap();
     fs::create_dir_all(tools.join("cache")).unwrap();
-    let rscript = tools.join("bin/Rscript");
-    fs::write(&rscript, STAND_IN_RSCRIPT).unwrap();
+    let rscript = tools.join(STAND_IN);
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
+        fs::write(&rscript, STAND_IN_RSCRIPT).unwrap();
         fs::set_permissions(&rscript, fs::Permissions::from_mode(0o755)).unwrap();
     }
+    #[cfg(windows)]
+    fs::copy(stand_in_exe(), &rscript).unwrap();
     Bench { books, tools: Scratch { root: tools } }
 }
 
@@ -135,9 +142,10 @@ impl Bench {
         for name in TEST_VARIABLES {
             command.env_remove(name);
         }
-        let path = format!("{}:{}", self.tools.root.join("bin").display(), std::env::var("PATH").unwrap_or_default());
+        let old = std::env::var_os("PATH").unwrap_or_default();
+        let path = std::env::join_paths(std::iter::once(self.tools.root.join("bin")).chain(std::env::split_paths(&old))).unwrap();
         command.env("PATH", path).env("XDG_CACHE_HOME", self.tools.root.join("cache"));
-        command.env("GIT_CONFIG_GLOBAL", "/dev/null").env("GIT_CONFIG_NOSYSTEM", "1");
+        command.env("GIT_CONFIG_GLOBAL", null_device()).env("GIT_CONFIG_NOSYSTEM", "1");
         for (name, value) in env {
             command.env(name, value);
         }
@@ -161,7 +169,7 @@ impl Bench {
         let to = self.books.root.join("origin").join(rel);
         fs::create_dir_all(to.parent().unwrap()).unwrap();
         fs::rename(&from, &to).unwrap_or_else(|e| panic!("{rel}: {e}"));
-        format!("file://{}", to.canonicalize().unwrap().display())
+        file_url(&to.canonicalize().unwrap())
     }
 
     /// The scratch `ea` keeps for the copy: `cache/ea/<key>`, where the key is the first 16 hex
@@ -181,7 +189,7 @@ impl Bench {
         };
         let digest = Sha256::digest(&bytes);
         let key: String = digest.iter().map(|b| format!("{b:02x}")).collect::<String>()[..16].to_string();
-        self.tools.root.join("cache/ea").join(key)
+        self.tools.root.join("cache").join("ea").join(key)
     }
 
     /// Makes the copy a git checkout with everything committed. Data and the scratch files a
@@ -210,7 +218,7 @@ impl Bench {
             .arg("-C")
             .arg(&self.books.root)
             .args(args)
-            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_GLOBAL", null_device())
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .output()
             .unwrap();
@@ -246,4 +254,55 @@ pub fn no_path_in(text: &str, paths: &[&Path]) {
 /// Each line as its words joined by one space.
 pub fn squeezed(out: &str) -> Vec<String> {
     out.lines().map(|line| line.split_whitespace().collect::<Vec<_>>().join(" ")).collect()
+}
+
+/// The file that reads as empty: `/dev/null` on Unix, `NUL` on Windows.
+pub fn null_device() -> &'static str {
+    if cfg!(windows) { "NUL" } else { "/dev/null" }
+}
+
+/// The `file://` address of an absolute path: `file:///C:/...` on Windows, without the `\\?\`
+/// that a canonical Windows path starts with.
+pub fn file_url(path: &Path) -> String {
+    if cfg!(windows) {
+        let text = path.display().to_string();
+        let text = text.strip_prefix(r"\\?\").unwrap_or(&text);
+        format!("file:///{}", text.replace('\\', "/"))
+    } else {
+        format!("file://{}", path.display())
+    }
+}
+
+/// The stand-in on Windows: the example `stand_in_rscript`, which `cargo test` builds into
+/// `examples/`, beside the `deps/` folder that holds the running test.
+#[cfg(windows)]
+fn stand_in_exe() -> PathBuf {
+    let test = std::env::current_exe().unwrap();
+    let exe = test.parent().unwrap().parent().unwrap().join("examples").join("stand_in_rscript.exe");
+    assert!(exe.is_file(), "{}: missing; build it with cargo build -p ea --examples", exe.display());
+    exe
+}
+
+/// Where `program` is on `PATH`, as a run would find it: with `.exe` on Windows.
+pub fn which(program: &str) -> Option<PathBuf> {
+    let name = if cfg!(windows) { format!("{program}.exe") } else { program.to_string() };
+    std::env::split_paths(&std::env::var_os("PATH")?).map(|folder| folder.join(&name)).find(|path| path.is_file())
+}
+
+impl Bench {
+    /// A `PATH` on which a run finds git and no `Rscript`, even on a machine whose R sits beside git
+    /// in `/usr/bin`: the bench's `bin/`, holding a link to git on Unix; on Windows, `bin/` and then
+    /// git's own folder, which R's installer does not share.
+    pub fn path_with_git_alone(&self) -> String {
+        let git = which("git").expect("git is on PATH");
+        let bin = self.tools.root.join("bin");
+        #[cfg(unix)]
+        let folders = {
+            std::os::unix::fs::symlink(&git, bin.join("git")).unwrap();
+            vec![bin]
+        };
+        #[cfg(windows)]
+        let folders = vec![bin, git.parent().unwrap().to_path_buf()];
+        std::env::join_paths(folders).unwrap().into_string().unwrap()
+    }
 }

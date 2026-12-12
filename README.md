@@ -129,6 +129,7 @@ Since the 19th-century Industrial Revolution, **equipment** has been the physica
 | `workbench/docs/five-questions.md` | The 5 shop-floor equipment questions |
 | `skills/equipment-analysis/SKILL.md` | Agent skill wiring the 5 questions to algorithm selection and hypothesis verification |
 | `AGENTS.md`, `CLAUDE.md` | Drop-in harness instructions for Claude Code, Codex, and Antigravity |
+| `.github/` | The release workflow, and its two scripts: the archive for one system, and that system's third-party license notices |
 
 ## Included 5 Public Equipment Cards
 
@@ -167,6 +168,49 @@ The ticks a record can take are in `workbench/lists/data-shape.json`, and the ma
 
 ## Install
 
+### Download
+
+Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontology/releases) carries `ea` and `onto` built for four systems, ready to run without Rust or a C compiler:
+
+| System | Archive |
+|---|---|
+| macOS 11 or later, Apple silicon | `engineer-ontology-v0.1.1-aarch64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `engineer-ontology-v0.1.1-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, arm64 | `engineer-ontology-v0.1.1-aarch64-unknown-linux-musl.tar.gz` |
+| Windows, x86_64 | `engineer-ontology-v0.1.1-x86_64-pc-windows-msvc.zip` |
+
+The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in) and `workbench/`. The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
+
+On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
+
+```sh
+shasum -a 256 -c SHA256SUMS --ignore-missing                     # macOS; on Linux: sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf engineer-ontology-v0.1.1-aarch64-apple-darwin.tar.gz
+cd engineer-ontology-v0.1.1-aarch64-apple-darwin
+./ea --version
+./ea check --root workbench
+./ea methods --root workbench --for uci-secom
+./onto index --root workbench
+```
+
+On Windows, in PowerShell:
+
+```powershell
+Get-FileHash -Algorithm SHA256 engineer-ontology-v0.1.1-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
+Expand-Archive engineer-ontology-v0.1.1-x86_64-pc-windows-msvc.zip -DestinationPath .
+cd engineer-ontology-v0.1.1-x86_64-pc-windows-msvc
+.\ea.exe --version
+.\ea.exe check --root workbench
+.\ea.exe methods --root workbench --for uci-secom
+.\onto.exe index --root workbench
+```
+
+The programs are not signed. When macOS will not open `ea` because it cannot check it for malicious software, remove the mark the download left: `xattr -d com.apple.quarantine ea onto`. When Windows SmartScreen stops a program, choose "More info", then "Run anyway".
+
+`ea reproduce` runs a case again from its data. It needs git, curl and R's `Rscript` on `PATH`, and a workbench that git tracks, such as a clone of this repository.
+
+### Build from source
+
 Every system needs the same three things:
 - **Rust 1.89 or later, with `cargo`**;
 - **a C compiler**, for `onto`, which builds SQLite into itself, so no system SQLite is needed;
@@ -174,7 +218,7 @@ Every system needs the same three things:
 
 Everything else comes from crates.io, at the versions in `Cargo.lock`, on the first build.
 
-### macOS
+#### macOS
 
 ```sh
 xcode-select --install                                            # the C compiler and git
@@ -183,7 +227,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust and carg
 
 A package manager's Rust works as well, if it is 1.89 or later: check with `rustc --version`. Tested on 11 December 2026 on an Apple M5 Max with Rust 1.100 from MacPorts: the build, all 753 tests, and both checks.
 
-### Linux
+#### Linux
 
 ```sh
 sudo apt install build-essential git curl                         # Debian, Ubuntu; elsewhere gcc, git and curl from the distribution
@@ -194,9 +238,9 @@ A distribution's own Rust package can be older than 1.89: check with `rustc --ve
 
 Tested on 11 December 2026 with Rust 1.89 on Debian 12 (arm64, in a container, as an ordinary user): the build, all 753 tests, and `ea check` and `onto check` on `workbench/`.
 
-### Windows
+#### Windows
 
-The programs build on Windows itself. That has been checked by compiling every program and test for Windows (Rust 1.89, target `x86_64-pc-windows-gnu`, 11 December 2026), not by running them there.
+The programs build and run on Windows itself. The release workflow builds them on Windows Server 2025 with Rust 1.89 (target `x86_64-pc-windows-msvc`), after running the tests there: all but the six below.
 
 1. Install [Git for Windows](https://git-scm.com) and Rust with [rustup](https://rustup.rs). rustup's installer offers the Visual Studio Build Tools it needs, which also give the C compiler.
 2. In PowerShell:
@@ -207,11 +251,11 @@ cd engineer-ontology
 cargo build --release --locked                    # ea.exe and onto.exe, in target\release\
 .\target\release\ea.exe check --root workbench
 .\target\release\onto.exe check --root workbench
-$env:HOME = $env:USERPROFILE                      # for this session: see the first point below
 ```
 
-- `ea run`, `ea compare` and `ea reproduce` keep a scratch folder under `HOME` (or `XDG_CACHE_HOME`), which Windows does not set; the last line above sets it for the session. `ea reproduce` also needs `Rscript.exe` in a folder on `PATH`.
-- `cargo test` and `ea/demo/loop.sh` have been run only on macOS and Linux: run them in WSL.
+- `ea run`, `ea compare` and `ea reproduce` keep a scratch folder under `HOME` (or `XDG_CACHE_HOME`), or `USERPROFILE` when Windows has no `HOME`. `ea reproduce` also needs `Rscript.exe` in a folder on `PATH`.
+- Run `cargo test` in Git Bash, which Git for Windows installs: the tests of `ea reproduce` run their made-up `run.R` files with its `sh`, in place of R. Six tests run only on macOS and Linux: the three of the demo, which runs `ea/demo/loop.sh`, and three that need a file link, Unix file modes, or `ea` ended by its process id. Four others leave out one check on Windows: three of a link or of file modes, and one of the temporary folder that the `sh` standing in for R reports.
+- `ea/demo/loop.sh` has been run only on macOS and Linux: run it in WSL.
 
 **WSL** runs Linux inside Windows and takes the Linux steps as they are. In PowerShell, as administrator:
 
@@ -221,7 +265,7 @@ wsl --install                                     # installs WSL with Ubuntu; re
 
 Then open Ubuntu and follow the Linux steps there. Keep the clone in Linux's own files (`~/engineer-ontology`), not under `/mnt/c`.
 
-### On your PATH
+#### On your PATH
 
 `cargo install --path ea --locked` and `cargo install --path onto --locked` put `ea` and `onto` in cargo's `bin` folder (`~/.cargo/bin` by default), on every system.
 

@@ -367,19 +367,34 @@ pub fn shown(path: &Path, root: &Path, data_root: &Path) -> String {
     let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     let data_root = data_root.canonicalize().unwrap_or_else(|_| data_root.to_path_buf());
     match data_root.strip_prefix(&root) {
-        Ok(inside) => inside.join(path).display().to_string(),
-        Err(_) => format!("$EA_DATA_ROOT/{}", path.display()),
+        Ok(inside) => slashed(&inside.join(path)),
+        Err(_) => format!("$EA_DATA_ROOT/{}", slashed(path)),
     }
+}
+
+/// A path as printed: its parts joined by `/` on every system, as the books write a path, where
+/// Windows would join them by `\`.
+pub fn slashed(path: &Path) -> String {
+    let text = path.display().to_string();
+    if cfg!(windows) { text.replace('\\', "/") } else { text }
 }
 
 /// Text from another program, as printed: the root written as `.`, the data root as
 /// `$EA_DATA_ROOT`, the scratch's base as `$XDG_CACHE_HOME`, the temporary folder as `$TMPDIR`, and
-/// the home folder as `~`, each as given and in canonical form, the longest first so that a path
-/// inside another is written by the nearer.
+/// the home folder (`HOME`, or on Windows without it `USERPROFILE`) as `~`, each as given and in
+/// canonical form, and on Windows also with `/`, the longest first so that a path inside another is
+/// written by the nearer.
 pub fn tidy(text: &str, root: &Path, data_root: Option<&Path>) -> String {
+    tidy_as(text, root, data_root, cfg!(windows))
+}
+
+/// `tidy`, with `windows` saying whether a path may also be written with `/` where Windows writes
+/// `\`, as R on Windows writes a path it built itself.
+fn tidy_as(text: &str, root: &Path, data_root: Option<&Path>, windows: bool) -> String {
     let mut pairs: Vec<(String, &str)> = Vec::new();
     let from_env = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|path| path.is_absolute());
-    let (home, cache, temporary) = (from_env("HOME"), from_env("XDG_CACHE_HOME"), from_env("TMPDIR"));
+    let home = crate::scratch::home().filter(|path| path.is_absolute());
+    let (cache, temporary) = (from_env("XDG_CACHE_HOME"), from_env("TMPDIR"));
     let named = [
         (Some(root), "."),
         (data_root, "$EA_DATA_ROOT"),
@@ -390,9 +405,15 @@ pub fn tidy(text: &str, root: &Path, data_root: Option<&Path>) -> String {
     for (path, written) in named {
         let Some(path) = path else { continue };
         let plain = |path: &Path| path.display().to_string().trim_end_matches('/').to_string();
-        pairs.push((plain(path), written));
+        let mut forms = vec![plain(path)];
         if let Ok(canonical) = path.canonicalize() {
-            pairs.push((plain(&canonical), written));
+            forms.push(plain(&canonical));
+        }
+        for form in forms {
+            if windows && form.contains('\\') {
+                pairs.push((form.replace('\\', "/"), written));
+            }
+            pairs.push((form, written));
         }
     }
     pairs.retain(|(path, _)| path.len() > 1);
@@ -403,6 +424,21 @@ pub fn tidy(text: &str, root: &Path, data_root: Option<&Path>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_path_is_shown_with_forward_slashes() {
+        let path = Path::new("files").join("example").join("fan-hum.csv");
+        assert_eq!(slashed(&path), "files/example/fan-hum.csv");
+    }
+
+    #[test]
+    fn tidy_on_windows_also_writes_a_path_given_with_forward_slashes() {
+        // R on Windows writes a path it built itself with `/` (`getwd()`, `file.path()`).
+        let root = Path::new(r"C:\work\books");
+        let said = "cannot open file 'C:/work/books/cases/x.rds'; also C:\\work\\books\\cases";
+        assert_eq!(tidy_as(said, root, None, true), "cannot open file './cases/x.rds'; also .\\cases");
+        assert_eq!(tidy_as(said, root, None, false), "cannot open file 'C:/work/books/cases/x.rds'; also .\\cases");
+    }
 
     #[test]
     fn tidy_writes_the_nearer_name_of_a_path() {

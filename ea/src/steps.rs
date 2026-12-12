@@ -201,10 +201,10 @@ fn block(root: &Path, case: &str, records: &[RecordFiles], extras: &crate::eajso
         out.push("export EA_DATA_ROOT=\"$PWD/data\"".to_string());
     }
     let written = |rel: &Path| match &inside {
-        Some(inside) => quoted(&inside.join(rel).display().to_string()),
+        Some(inside) => quoted(&crate::datafiles::slashed(&inside.join(rel))),
         None if rel.as_os_str().is_empty() => "\"$EA_DATA_ROOT\"".to_string(),
         None => {
-            let rest = rel.display().to_string();
+            let rest = crate::datafiles::slashed(rel);
             if quoted(&rest) == rest { format!("\"$EA_DATA_ROOT/{rest}\"") } else { format!("\"$EA_DATA_ROOT\"/{}", quoted(&rest)) }
         }
     };
@@ -318,7 +318,8 @@ fn packages_in(text: &str) -> BTreeSet<String> {
 
 /// A remote as a reader can clone it: an `https` address with no user name, password or token in
 /// it. An `ssh` or `git` remote, or one written `user@host:path`, becomes the `https` address of
-/// the same host and path. None for a folder, a `file://` address, or anything else.
+/// the same host and path. None for a folder (a Windows one, `C:\...` or `C:/...`, among them), a
+/// `file://` address, or anything else.
 fn web_address(remote: &str) -> Option<String> {
     let remote = remote.trim();
     let finish = |scheme: &str, host: &str, path: &str| {
@@ -329,6 +330,10 @@ fn web_address(remote: &str) -> Option<String> {
         // `user@host:path`, as git reads it: a colon before any slash.
         let (host, path) = remote.split_once(':')?;
         if host.contains('/') || remote.starts_with('.') {
+            return None;
+        }
+        // A drive letter, as git reads it on Windows: `C:\...` is a folder, not the host `C`.
+        if host.len() == 1 && host.chars().all(|c| c.is_ascii_alphabetic()) && path.starts_with(['\\', '/']) {
             return None;
         }
         let host = host.rsplit_once('@').map_or(host, |(_, host)| host);
@@ -383,6 +388,8 @@ mod tests {
         assert_eq!(super::web_address("/a/folder"), None);
         assert_eq!(super::web_address("file:///a/folder"), None);
         assert_eq!(super::web_address("../repo"), None);
+        assert_eq!(super::web_address("C:\\work\\repo"), None);
+        assert_eq!(super::web_address("C:/work/repo"), None);
     }
 
     #[test]

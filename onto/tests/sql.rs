@@ -159,7 +159,8 @@ fn with_another_repository() {
 fn a_path_with_odd_characters_attaches() {
     let copy = indexed();
     let odd = common::empty("odd");
-    let home = odd.root.join("a?b#c%d");
+    // `?` cannot be in a file name on Windows; `#` and `%` need percent-encoding as well.
+    let home = odd.root.join(if cfg!(windows) { "a#b%c d" } else { "a?b#c%d" });
     let from = copy_of("track");
     // Copy the indexed track into a folder whose name needs percent-encoding.
     let (code, ..) = onto(&from.root, &["index"]);

@@ -97,7 +97,9 @@ fn a_failed_fresh_run_keeps_its_cache_and_the_next_takes_a_new_one() {
     let seen_text = seen.display().to_string();
     let (code, out, _) = run(&bench, &[C, "--fresh"], &[("EA_TEST_SEEN", &seen_text)]);
     assert_eq!(code, 0, "{out}");
-    assert!(read(&seen).ends_with("fresh/2026-03-01-fan-hum-2"), "{}", read(&seen));
+    // The run is given its cache as a path of the system, with its own separator.
+    let tail = format!("fresh{}2026-03-01-fan-hum-2", std::path::MAIN_SEPARATOR);
+    assert!(read(&seen).ends_with(&tail), "{}", read(&seen));
     assert!(fresh.join(format!("{C}-1")).is_dir());
     assert!(!fresh.join(format!("{C}-2")).exists());
     let log = log_lines(&bench);

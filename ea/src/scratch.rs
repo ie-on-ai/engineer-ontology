@@ -1,5 +1,6 @@
 //! The tool's scratch: `<base>/ea/<key>/`, outside the repository. `<base>` is `XDG_CACHE_HOME`
-//! when that is set and absolute, else `~/.cache`; `<key>` is the first 16 hex characters of the
+//! when that is set and absolute, else `~/.cache`, and on Windows without `HOME`,
+//! `%USERPROFILE%\.cache`; `<key>` is the first 16 hex characters of the
 //! SHA-256 of the root's canonical path, so two checkouts never share a copy or a log, and the
 //! folder names no repository.
 //!
@@ -7,6 +8,7 @@
 //! empty caches of `ea run --fresh`; `runs/<case>-<n>.log`, the output of a run `ea reproduce`
 //! made; and `runs.log`, one line per run.
 
+use std::ffi::OsString;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -70,15 +72,30 @@ pub fn of(root: &Path) -> Result<Scratch, String> {
     let canonical = root.canonicalize().map_err(|e| format!("the root cannot be read ({})", e.kind()))?;
     let digest = <sha2::Sha256 as sha2::Digest>::digest(path_bytes(&canonical));
     let key = crate::hash::hex(&digest)[..16].to_string();
-    let xdg = std::env::var_os("XDG_CACHE_HOME").map(PathBuf::from).filter(|path| path.is_absolute());
-    let (base, from_xdg) = match xdg {
-        Some(base) => (base, true),
-        None => match std::env::var_os("HOME").filter(|home| !home.is_empty()) {
-            Some(home) => (PathBuf::from(home).join(".cache"), false),
-            None => return Err(UNKNOWN.to_string()),
-        },
-    };
+    let profile = if cfg!(windows) { std::env::var_os("USERPROFILE") } else { None };
+    let (base, from_xdg) =
+        cache_base(std::env::var_os("XDG_CACHE_HOME"), std::env::var_os("HOME"), profile).ok_or_else(|| UNKNOWN.to_string())?;
     Ok(Scratch { dir: base.join("ea").join(key), from_xdg })
+}
+
+/// The folder the scratch goes under, and whether it came from `XDG_CACHE_HOME`: that folder when
+/// it is absolute, else `.cache` under `home`, else `.cache` under `profile` (Windows'
+/// `USERPROFILE`, for a Windows that sets no `HOME`). An empty value counts as unset.
+fn cache_base(xdg: Option<OsString>, home: Option<OsString>, profile: Option<OsString>) -> Option<(PathBuf, bool)> {
+    if let Some(base) = xdg.map(PathBuf::from).filter(|path| path.is_absolute()) {
+        return Some((base, true));
+    }
+    Some((home_of(home, profile)?.join(".cache"), false))
+}
+
+/// The home folder: `HOME`, else on Windows `USERPROFILE`, for a Windows that sets no `HOME`.
+pub fn home() -> Option<PathBuf> {
+    home_of(std::env::var_os("HOME"), if cfg!(windows) { std::env::var_os("USERPROFILE") } else { None })
+}
+
+/// `home`, else `profile`; an empty value counts as unset.
+fn home_of(home: Option<OsString>, profile: Option<OsString>) -> Option<PathBuf> {
+    home.filter(|home| !home.is_empty()).or_else(|| profile.filter(|profile| !profile.is_empty())).map(PathBuf::from)
 }
 
 /// The bytes of a path that its key is made from: the path's own bytes on Unix, and on Windows
@@ -127,7 +144,7 @@ impl Scratch {
         let key = self.dir.file_name().map(|key| key.to_string_lossy().into_owned()).unwrap_or_default();
         match path.strip_prefix(&self.dir) {
             Ok(inside) if inside.as_os_str().is_empty() => format!("{base}/ea/{key}"),
-            Ok(inside) => format!("{base}/ea/{key}/{}", inside.display()),
+            Ok(inside) => format!("{base}/ea/{key}/{}", crate::datafiles::slashed(inside)),
             Err(_) => format!("{base}/ea/{key}/..."),
         }
     }
@@ -185,6 +202,20 @@ pub fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_cache_base_is_xdg_then_home_then_the_user_profile() {
+        let s = |v: &str| Some(OsString::from(v));
+        let abs = std::env::temp_dir().join("cache");
+        let (h, p) = (std::env::temp_dir().join("h"), std::env::temp_dir().join("p"));
+        let o = |v: &Path| Some(v.as_os_str().to_owned());
+        assert_eq!(cache_base(o(&abs), o(&h), o(&p)), Some((abs.clone(), true)));
+        assert_eq!(cache_base(s("relative"), o(&h), None), Some((h.join(".cache"), false)));
+        assert_eq!(cache_base(None, s(""), o(&p)), Some((p.join(".cache"), false)));
+        assert_eq!(cache_base(None, None, o(&p)), Some((p.join(".cache"), false)));
+        assert_eq!(cache_base(None, None, None), None);
+        assert_eq!(cache_base(None, None, s("")), None);
+    }
 
     #[test]
     fn a_log_line_reads_back() {

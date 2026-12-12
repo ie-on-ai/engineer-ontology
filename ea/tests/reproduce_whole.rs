@@ -150,8 +150,8 @@ fn a_case_with_no_run_script_is_refused_before_the_fetch() {
 #[test]
 fn without_rscript_nothing_is_fetched() {
     let bench = served();
-    remove(&bench.tools.root, "bin/Rscript");
-    let path = format!("{}:/usr/bin:/bin", bench.tools.root.join("bin").display());
+    remove(&bench.tools.root, STAND_IN);
+    let path = bench.path_with_git_alone();
     let (code, out, err) = reproduce(&bench, &[("PATH", &path)]);
     assert_eq!((code, out.as_str()), (1, ""));
     assert_eq!(err, "ea: reproduce: Rscript is not on PATH\n");
@@ -167,8 +167,31 @@ fn a_failed_run_names_no_cache_or_temporary_folder_whole() {
     let (code, out, err) = reproduce(&bench, &[("EA_TEST_MAKE", "cachefail"), ("TMPDIR", &tmp)]);
     assert_eq!(code, 1, "{out}{err}");
     let key = key(&bench);
-    assert!(out.contains(&format!("cannot open file $XDG_CACHE_HOME/ea/{key}/fresh/{C}-1/x.rds\n")), "{out}");
-    assert!(out.contains("temporary file $TMPDIR/Rtmp1/y\n"), "{out}");
+    // The cache's base is written as `$XDG_CACHE_HOME`; the rest stays as the run wrote it.
+    let s = std::path::MAIN_SEPARATOR;
+    assert!(out.contains(&format!("cannot open file $XDG_CACHE_HOME{s}ea{s}{key}{s}fresh{s}{C}-1/x.rds\n")), "{out}");
+    // Unix only: on Windows the sh that stands in for R turns TMPDIR into a path of its own
+    // (`/tmp/...`), which no R prints.
+    if cfg!(unix) {
+        assert!(out.contains("temporary file $TMPDIR/Rtmp1/y\n"), "{out}");
+    }
+}
+
+/// A Windows that sets no `HOME`: the scratch lies under `USERPROFILE`, and a failed run writes that
+/// folder as `~`, never whole.
+#[cfg(windows)]
+#[test]
+fn a_failed_run_without_home_names_no_user_profile_whole() {
+    let bench = served();
+    let profile = bench.tools.root.join("profile");
+    fs::create_dir_all(&profile).unwrap();
+    let profile = profile.display().to_string();
+    let env = [("EA_TEST_MAKE", "cachefail"), ("HOME", ""), ("XDG_CACHE_HOME", ""), ("USERPROFILE", profile.as_str())];
+    let (code, out, err) = reproduce(&bench, &env);
+    assert_eq!(code, 1, "{out}{err}");
+    let key = key(&bench);
+    let s = std::path::MAIN_SEPARATOR;
+    assert!(out.contains(&format!("cannot open file ~{s}.cache{s}ea{s}{key}{s}fresh{s}{C}-1/x.rds\n")), "{out}");
 }
 
 #[test]
