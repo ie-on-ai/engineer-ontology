@@ -17,6 +17,7 @@ const {
   getPeerCases,
   localizeValue,
   normalizeLang,
+  normalizeTheme,
   resolveMedia,
   searchCatalog,
 } = model;
@@ -390,4 +391,91 @@ test('bilingual localization resolves EN/KO media and tour stops with EN default
   assert.equal(autoEn[0].title, 'Publishable catalog overview');
   assert.equal(autoKo[0].title, '공개 카탈로그 개요');
   assert.match(autoKo[0].caption, /사례 1건/);
+});
+
+test('theme-aware media resolution picks src_dark or { light, dark } in dark mode and falls back cleanly', () => {
+  assert.equal(normalizeTheme(undefined), 'light');
+  assert.equal(normalizeTheme('LIGHT'), 'light');
+  assert.equal(normalizeTheme('dark'), 'dark');
+  assert.equal(normalizeTheme('DARK'), 'dark');
+
+  const baseInput = {
+    cases: [
+      {
+        id: '2026-01-05-pump-seal',
+        short: 'Pump seal',
+        title: 'Pump seal case',
+        status: 'done',
+        questions: [2],
+        machine: 'pump',
+        group: 'fluid-machines',
+        part: 'shaft seal',
+        parts: ['shaft-seal'],
+        goes_wrong: ['leak'],
+        faults_from: ['in-service'],
+        hold_back: ['by-time'],
+        methods: ['own-baseline'],
+        records: ['pump-a'],
+        hypotheses: 1,
+        supported: 1,
+        rejected: 0,
+        cannot_tell: 0,
+      },
+    ],
+    records: [],
+    methods: [],
+    hypotheses: [],
+    lists: {
+      equipment: [
+        { id: 'fluid-machines', title: 'Fluid machines', does: 'move a liquid', machines: [{ id: 'pump', title: 'pump' }] },
+      ],
+      hypothesis_kinds: [],
+      parts: [{ id: 'shaft-seal', title: 'shaft seal', machines: ['pump'] }],
+      goes_wrong: [],
+      faults_from: [],
+      hold_back: [],
+    },
+    rules: [],
+    media: {
+      cases: {
+        '2026-01-05-pump-seal': {
+          src: 'pump-light.png',
+          src_dark: 'pump-dark.png',
+          fallback: { light: { en: 'fb-en.png', ko: 'fb-ko.png' }, dark: { en: 'fb-dark-en.png', ko: 'fb-dark-ko.png' } },
+          alt: 'Pump figure',
+        },
+      },
+      parts: {
+        'shaft-seal': {
+          src: { light: 'seal-light.png', dark: 'seal-dark.png' },
+        },
+      },
+      machines: {
+        pump: {
+          src: 'light-only.png',
+        },
+      },
+    },
+  };
+
+  const catalog = buildCatalog(baseInput);
+  const caseNode = catalog.casesById.get('2026-01-05-pump-seal');
+
+  const lightRes = resolveMedia(catalog, caseNode, 'en', 'light');
+  assert.equal(lightRes.src, 'pump-light.png');
+  assert.equal(lightRes.fallback, 'fb-en.png');
+  assert.equal(lightRes.themeMatched, 'light');
+
+  const darkRes = resolveMedia(catalog, caseNode, 'ko', 'dark');
+  assert.equal(darkRes.src, 'pump-dark.png');
+  assert.equal(darkRes.fallback, 'fb-dark-ko.png');
+  assert.equal(darkRes.themeMatched, 'dark');
+
+  const partDark = resolveMedia(catalog, { layer: 'part', part: 'shaft-seal' }, 'en', 'dark');
+  assert.equal(partDark.src, 'seal-dark.png');
+  assert.equal(partDark.themeMatched, 'dark');
+
+  const lightOnlyDark = resolveMedia(catalog, { layer: 'machine', machine: 'pump' }, 'en', 'dark');
+  assert.equal(lightOnlyDark.src, 'light-only.png');
+  assert.equal(lightOnlyDark.themeMatched, 'light');
 });

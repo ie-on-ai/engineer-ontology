@@ -104,11 +104,18 @@ jobs:
                   dst_dir = os.path.join("_site/figures", case_id)
                   os.makedirs(dst_dir, exist_ok=True)
                   shutil.copy2(src, os.path.join(dst_dir, file_name))
-                  media["cases"][case_id] = {
+                  entry = {
                       "src": f"../figures/{case_id}/{file_name}",
                       "alt": caption,
                       "caption": caption,
                   }
+                  stem, ext = os.path.splitext(file_name)
+                  dark_name = f"{stem}-dark{ext}"
+                  dark_src = os.path.join("workbench/cases", case_id, "figures", dark_name)
+                  if os.path.exists(dark_src):
+                      shutil.copy2(dark_src, os.path.join(dst_dir, dark_name))
+                      entry["src_dark"] = f"../figures/{case_id}/{dark_name}"
+                  media["cases"][case_id] = entry
 
           with open("_site/export/media.json", "w", encoding="utf-8") as fh:
               json.dump(media, fh, indent=2, ensure_ascii=False)

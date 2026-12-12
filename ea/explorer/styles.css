@@ -1,6 +1,7 @@
-/* Hanji Light Graph & Coverage Explorer */
+/* Hanji Light & Dark Graph & Coverage Explorer */
 
 :root {
+  color-scheme: light;
   --paper: #f3eddf;
   --panel: #eae2d2;
   --card: #fcfbf7;
@@ -13,19 +14,34 @@
   --ink: #1b1916;
   --ink-2: #3a3733;
   --muted: #7d7871;
+  --brand-bg: #1b1916;
+  --brand-ink: #fcfbf7;
+  --on-accent: #fcfbf7;
 
   --indigo: #23438e;
   --indigo-soft: #e6ecf6;
+  --indigo-border: #b9c8e3;
   --vermilion: #c4181f;
   --vermilion-soft: #fae8e8;
+  --vermilion-border: #e4b6b8;
   --ochre: #956003;
   --ochre-soft: #f7eedb;
+  --ochre-border: #dcc79d;
   --teal: #27757d;
   --teal-soft: #e4f1f2;
+  --teal-border: #accfd3;
   --plum: #7a4fa0;
   --plum-soft: #f1eaf7;
+  --plum-border: #c8b2dc;
   --umber: #6a563d;
   --umber-soft: #f1ece2;
+
+  --focus-ring: rgba(35, 67, 142, 0.14);
+  --stage-dot: rgba(125, 120, 113, 0.22);
+  --float-bg: rgba(252, 251, 247, 0.94);
+  --label-bg: rgba(252, 251, 247, 0.92);
+  --overlay-bg: rgba(243, 237, 223, 0.94);
+  --lightbox-bg: rgba(27, 25, 22, 0.72);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
@@ -36,6 +52,52 @@
   --radius-lg: 10px;
   --shadow-card: 0 2px 8px rgba(27, 25, 22, 0.06);
   --shadow-float: 0 6px 20px rgba(27, 25, 22, 0.11);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1e1c1a;
+  --panel: #1e1c1a;
+  --card: #252320;
+  --card-subtle: #2e2c2a;
+  --border: #3e3a38;
+  --border-strong: #504848;
+  --select: #25334a;
+  --select-border: #5c8cff;
+
+  --ink: #dcd8d4;
+  --ink-2: #b6b0ac;
+  --muted: #9a928a;
+  --brand-bg: #dcd8d4;
+  --brand-ink: #1e1c1a;
+  --on-accent: #1e1c1a;
+
+  --indigo: #5c8cff;
+  --indigo-soft: rgba(92, 140, 255, 0.14);
+  --indigo-border: rgba(92, 140, 255, 0.36);
+  --vermilion: #ff5c5c;
+  --vermilion-soft: rgba(255, 92, 92, 0.14);
+  --vermilion-border: rgba(255, 92, 92, 0.36);
+  --ochre: #fea413;
+  --ochre-soft: rgba(254, 164, 19, 0.14);
+  --ochre-border: rgba(254, 164, 19, 0.36);
+  --teal: #58b8c2;
+  --teal-soft: rgba(88, 184, 194, 0.14);
+  --teal-border: rgba(88, 184, 194, 0.36);
+  --plum: #be94db;
+  --plum-soft: rgba(190, 148, 219, 0.14);
+  --plum-border: rgba(190, 148, 219, 0.36);
+  --umber: #c9b59a;
+  --umber-soft: #2e2a25;
+
+  --focus-ring: rgba(92, 140, 255, 0.24);
+  --stage-dot: rgba(220, 216, 212, 0.065);
+  --float-bg: rgba(37, 35, 32, 0.94);
+  --label-bg: rgba(37, 35, 32, 0.94);
+  --overlay-bg: rgba(30, 28, 26, 0.92);
+  --lightbox-bg: rgba(14, 12, 11, 0.82);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.34);
+  --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.56);
 }
 
 * {
@@ -85,7 +147,7 @@ button {
   background: var(--panel);
   border-bottom: 1px solid var(--border);
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(220px, 420px) auto;
+  grid-template-columns: minmax(200px, 1fr) minmax(200px, 380px) auto;
   align-items: center;
   gap: 14px;
   padding: 0 16px;
@@ -104,8 +166,8 @@ button {
   width: 30px;
   height: 30px;
   border-radius: var(--radius-sm);
-  background: var(--ink);
-  color: var(--card);
+  background: var(--brand-bg);
+  color: var(--brand-ink);
   font-family: var(--font-serif);
   font-weight: 700;
   font-size: 13px;
@@ -159,7 +221,7 @@ button {
 
 .search-input-row:focus-within {
   border-color: var(--indigo);
-  box-shadow: 0 0 0 2px rgba(35, 67, 142, 0.14);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .search-icon {
@@ -315,7 +377,14 @@ button {
 
 .lang-btn.is-active {
   background: var(--indigo);
-  color: var(--card);
+  color: var(--on-accent);
+}
+
+.theme-btn {
+  width: 26px;
+  padding: 0;
+  display: grid;
+  place-items: center;
 }
 
 .btn {
@@ -342,7 +411,7 @@ button {
 .btn.is-active {
   background: var(--indigo);
   border-color: var(--indigo);
-  color: var(--card);
+  color: var(--on-accent);
 }
 
 .btn-subtle {
@@ -448,7 +517,7 @@ button {
 
 .matrix-q-btn.is-active {
   background: var(--indigo);
-  color: var(--card);
+  color: var(--on-accent);
   border-color: var(--indigo);
 }
 
@@ -531,7 +600,7 @@ button {
 
 .matrix-cell-btn.is-populated {
   background: var(--indigo-soft);
-  border: 1px solid #b9c8e3;
+  border: 1px solid var(--indigo-border);
   color: var(--indigo);
 }
 
@@ -543,7 +612,7 @@ button {
 .matrix-cell-btn.is-active {
   background: var(--indigo);
   border: 1px solid var(--indigo);
-  color: var(--card);
+  color: var(--on-accent);
 }
 
 .matrix-cell-btn.is-case-match {
@@ -647,7 +716,7 @@ button {
 .stage {
   position: relative;
   background-color: var(--paper);
-  background-image: radial-gradient(rgba(125, 120, 113, 0.22) 1px, transparent 1px);
+  background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
   background-size: 20px 20px;
   overflow: hidden;
   user-select: none;
@@ -680,7 +749,7 @@ button {
   padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
-  background: rgba(252, 251, 247, 0.94);
+  background: var(--float-bg);
   color: var(--ink-2);
   font-size: 12px;
   font-weight: 500;
@@ -734,7 +803,7 @@ button {
   padding: 0 7px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
-  background: rgba(252, 251, 247, 0.94);
+  background: var(--float-bg);
   color: var(--ink);
   font-size: 12px;
   font-weight: 600;
@@ -834,7 +903,7 @@ button {
 }
 
 .node-label-bg {
-  fill: rgba(252, 251, 247, 0.92);
+  fill: var(--label-bg);
   stroke: var(--border);
   stroke-width: 0.9;
 }
@@ -1068,60 +1137,60 @@ button {
 .pill-btn.is-active {
   background: var(--indigo);
   border-color: var(--indigo);
-  color: var(--card);
+  color: var(--on-accent);
 }
 
 .pill-btn.verdict-supported {
   background: var(--indigo-soft);
-  border-color: #b4c5e4;
+  border-color: var(--indigo-border);
   color: var(--indigo);
 }
 
 .pill-btn.verdict-rejected {
   background: var(--vermilion-soft);
-  border-color: #e4b6b8;
+  border-color: var(--vermilion-border);
   color: var(--vermilion);
 }
 
 .pill-btn.verdict-cannot_tell {
   background: var(--ochre-soft);
-  border-color: #dcc79d;
+  border-color: var(--ochre-border);
   color: var(--ochre);
 }
 
 .pill-btn.verdict-supported.is-active {
   background: var(--indigo);
   border-color: var(--indigo);
-  color: var(--card);
+  color: var(--on-accent);
 }
 
 .pill-btn.verdict-rejected.is-active {
   background: var(--vermilion);
   border-color: var(--vermilion);
-  color: var(--card);
+  color: var(--on-accent);
 }
 
 .pill-btn.verdict-cannot_tell.is-active {
   background: var(--ochre);
   border-color: var(--ochre);
-  color: var(--card);
+  color: var(--on-accent);
 }
 
 .pill-btn.pill-method {
   background: var(--teal-soft);
-  border-color: #accfd3;
+  border-color: var(--teal-border);
   color: var(--teal);
 }
 
 .pill-btn.pill-method.is-active {
   background: var(--teal);
   border-color: var(--teal);
-  color: var(--card);
+  color: var(--on-accent);
 }
 
 .pill-btn.pill-rule-added {
   background: var(--plum-soft);
-  border-color: #c8b2dc;
+  border-color: var(--plum-border);
   color: var(--plum);
 }
 
@@ -1135,7 +1204,7 @@ button {
 .pill-btn.pill-rule-extended.is-active {
   background: var(--plum);
   border-color: var(--plum);
-  color: var(--card);
+  color: var(--on-accent);
 }
 
 .peer-banner {
@@ -1288,6 +1357,12 @@ button {
   background: var(--paper);
 }
 
+:root[data-theme="dark"] .media-frame.is-light-figure,
+:root[data-theme="dark"] .media-frame.is-light-figure .media-img,
+:root[data-theme="dark"] .lightbox-img.is-light-figure {
+  background: #f3eddf;
+}
+
 .media-caption-bar {
   padding: 7px 10px;
   border-top: 1px solid var(--border);
@@ -1353,7 +1428,7 @@ button {
 .load-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(243, 237, 223, 0.94);
+  background: var(--overlay-bg);
   display: grid;
   place-items: center;
   z-index: 45;
@@ -1400,7 +1475,7 @@ button {
 .lightbox {
   position: fixed;
   inset: 0;
-  background: rgba(27, 25, 22, 0.72);
+  background: var(--lightbox-bg);
   display: grid;
   place-items: center;
   padding: 28px;

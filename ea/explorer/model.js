@@ -27,9 +27,14 @@ const REQUIRED_FILES = [
 
 const OPTIONAL_FILES = ['media.json', 'tour.json'];
 const SUPPORTED_LANGS = ['en', 'ko'];
+const SUPPORTED_THEMES = ['light', 'dark'];
 
 function normalizeLang(lang) {
   return typeof lang === 'string' && lang.trim().toLowerCase().startsWith('ko') ? 'ko' : 'en';
+}
+
+function normalizeTheme(theme) {
+  return typeof theme === 'string' && theme.trim().toLowerCase() === 'dark' ? 'dark' : 'light';
 }
 
 /**
@@ -62,6 +67,33 @@ function localizeField(obj, field, lang = 'en') {
     if (suffixed) return suffixed;
   }
   return localizeValue(obj[field], code);
+}
+
+/**
+ * Resolve a media field (`src` / `fallback`) across theme (`light` | `dark`)
+ * and language (`en` | `ko`), returning both the resolved value and whether a
+ * dark-mode asset matched directly.
+ */
+function localizeThemedField(obj, field, lang = 'en', theme = 'light') {
+  if (!obj || typeof obj !== 'object') return { value: '', matchedTheme: 'light' };
+  const themeCode = normalizeTheme(theme);
+  if (themeCode === 'dark') {
+    const darkSuffixed = localizeField(obj, `${field}_dark`, lang);
+    if (darkSuffixed) return { value: darkSuffixed, matchedTheme: 'dark' };
+  }
+  const raw = obj[field];
+  if (raw && typeof raw === 'object' && !Array.isArray(raw) && ('light' in raw || 'dark' in raw)) {
+    if (themeCode === 'dark') {
+      const darkVal = localizeValue(raw.dark, lang);
+      if (darkVal) return { value: darkVal, matchedTheme: 'dark' };
+    }
+    const lightVal = localizeValue(raw.light, lang);
+    if (lightVal) return { value: lightVal, matchedTheme: 'light' };
+    const fallbackDark = localizeValue(raw.dark, lang);
+    if (fallbackDark) return { value: fallbackDark, matchedTheme: 'dark' };
+    return { value: '', matchedTheme: 'light' };
+  }
+  return { value: localizeField(obj, field, lang), matchedTheme: 'light' };
 }
 
 function emptyLists() {
@@ -826,15 +858,17 @@ function searchCatalog(catalog, query) {
   return hits;
 }
 
-function normalizeMediaEntry(entry, matchedBy, matchedKey, lang = 'en') {
+function normalizeMediaEntry(entry, matchedBy, matchedKey, lang = 'en', theme = 'light') {
   if (!entry || typeof entry !== 'object') return null;
-  const src = localizeField(entry, 'src', lang);
-  if (!src) return null;
+  const srcRes = localizeThemedField(entry, 'src', lang, theme);
+  if (!srcRes.value) return null;
+  const fallbackRes = localizeThemedField(entry, 'fallback', lang, theme);
   return {
-    src,
+    src: srcRes.value,
     alt: localizeField(entry, 'alt', lang) || `${matchedBy}: ${matchedKey}`,
     caption: localizeField(entry, 'caption', lang),
-    fallback: localizeField(entry, 'fallback', lang) || null,
+    fallback: fallbackRes.value || null,
+    themeMatched: srcRes.matchedTheme,
     matchedBy,
     matchedKey,
   };
@@ -844,7 +878,7 @@ function normalizeMediaEntry(entry, matchedBy, matchedKey, lang = 'en') {
  * Resolve linked media (GIF / figure) using strict precedence:
  *   case -> part (checks `parts[]`, then `part` and its slug) -> machine -> group
  */
-function resolveMedia(catalog, target, lang = 'en') {
+function resolveMedia(catalog, target, lang = 'en', theme = 'light') {
   const manifest = catalog.media;
   if (!manifest || typeof manifest !== 'object' || !target) return null;
 
@@ -855,7 +889,7 @@ function resolveMedia(catalog, target, lang = 'en') {
 
   if (target.layer === 'case') {
     if (casesMap[target.rawId]) {
-      const found = normalizeMediaEntry(casesMap[target.rawId], 'case', target.rawId, lang);
+      const found = normalizeMediaEntry(casesMap[target.rawId], 'case', target.rawId, lang, theme);
       if (found) return found;
     }
 
@@ -870,31 +904,31 @@ function resolveMedia(catalog, target, lang = 'en') {
     }
     for (const key of partCandidates) {
       if (partsMap[key]) {
-        const found = normalizeMediaEntry(partsMap[key], 'part', key, lang);
+        const found = normalizeMediaEntry(partsMap[key], 'part', key, lang, theme);
         if (found) return found;
       }
     }
 
     if (target.machine && machinesMap[target.machine]) {
-      const found = normalizeMediaEntry(machinesMap[target.machine], 'machine', target.machine, lang);
+      const found = normalizeMediaEntry(machinesMap[target.machine], 'machine', target.machine, lang, theme);
       if (found) return found;
     }
 
     if (target.group && groupsMap[target.group]) {
-      const found = normalizeMediaEntry(groupsMap[target.group], 'group', target.group, lang);
+      const found = normalizeMediaEntry(groupsMap[target.group], 'group', target.group, lang, theme);
       if (found) return found;
     }
     return null;
   }
 
   if (target.group && groupsMap[target.group]) {
-    return normalizeMediaEntry(groupsMap[target.group], 'group', target.group, lang);
+    return normalizeMediaEntry(groupsMap[target.group], 'group', target.group, lang, theme);
   }
   if (target.machine && machinesMap[target.machine]) {
-    return normalizeMediaEntry(machinesMap[target.machine], 'machine', target.machine, lang);
+    return normalizeMediaEntry(machinesMap[target.machine], 'machine', target.machine, lang, theme);
   }
   if (target.part && partsMap[target.part]) {
-    return normalizeMediaEntry(partsMap[target.part], 'part', target.part, lang);
+    return normalizeMediaEntry(partsMap[target.part], 'part', target.part, lang, theme);
   }
   return null;
 }
@@ -1161,7 +1195,9 @@ const api = {
   REQUIRED_FILES,
   OPTIONAL_FILES,
   SUPPORTED_LANGS,
+  SUPPORTED_THEMES,
   normalizeLang,
+  normalizeTheme,
   localizeValue,
   buildCatalog,
   filterCases,

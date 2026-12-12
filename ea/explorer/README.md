@@ -40,6 +40,7 @@ A self-contained static viewer for the publishable catalog written by `ea export
 - **1-hop highlight & peer filtering:** Clicking a node dims non-neighbors and opens the inspector card on the right. Inside a case inspector, clicking a hypothesis-kind pill, method pill, or rule pill highlights peer cases across the graph.
 - **Presentation tour (`T`, `←` / `→`, `Esc`):** Steps through curated stops from `tour.json` (or stops derived automatically from the loaded catalog), then drops directly into free exploration.
 - **Language switcher (`EN | 한국어`):** English is the default. Toggle between English and Korean live in the top bar without losing selection or filters, pass `?lang=ko` (or `?lang=en`) in the URL, and preserve choice in `localStorage`.
+- **Hanji Light / Dark toggle:** Follows `prefers-color-scheme` by default, or switches live between Hanji Light (`#F3EDDF`) and Hanji Dark (`#1E1C1A`) via the top-bar theme control, `?theme=light|dark` URL parameter, or `localStorage`.
 
 ## Optional `media.json` schema
 
@@ -77,7 +78,7 @@ Place `media.json` inside the `export/` directory (or beside `index.html`) to at
 }
 ```
 
-Lookup precedence for a case is `cases[id]` -> `parts[part]` (checking `parts[]`, `part`, and its slug) -> `machines[machine]` -> `groups[group]`. If `src` fails to load, the viewer automatically falls back to `fallback`. String fields (`src`, `alt`, `caption`, `fallback`) may be either plain strings or bilingual objects (`{ "en": "...", "ko": "..." }`, or `*_ko` sibling keys).
+Lookup precedence for a case is `cases[id]` -> `parts[part]` (checking `parts[]`, `part`, and its slug) -> `machines[machine]` -> `groups[group]`. If `src` fails to load, the viewer automatically falls back to `fallback`. String fields (`src`, `alt`, `caption`, `fallback`) may be either plain strings or bilingual objects (`{ "en": "...", "ko": "..." }`, or `*_ko` sibling keys). `src` and `fallback` also accept `src_dark` / `fallback_dark` sibling keys (or `{ "light": ..., "dark": ... }` maps) for dark-mode figures; light-only images automatically render on a `#F3EDDF` frame in dark mode.
 
 ## Optional `tour.json` schema
 

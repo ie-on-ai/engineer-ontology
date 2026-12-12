@@ -14,42 +14,66 @@
     getNeighborhood,
     getPeerCases,
     normalizeLang,
+    normalizeTheme,
     resolveMedia,
     searchCatalog,
   } = globalThis.__EA_EXPLORER_MODEL__;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const LANG_STORAGE_KEY = 'ea-explorer-lang';
+const THEME_STORAGE_KEY = 'ea-explorer-theme';
 
-const COLORS = {
-  paper: '#f3eddf',
-  card: '#fcfbf7',
-  border: '#d6d2c6',
-  ink: '#1b1916',
-  muted: '#7d7871',
-  supported: '#23438e',
-  rejected: '#c4181f',
-  cannot_tell: '#956003',
-  unknown: '#7d7871',
-  kind: '#6a563d',
-  kindSoft: '#f1ece2',
-  method: '#27757d',
-  methodSoft: '#e4f1f2',
-  rule: '#7a4fa0',
-  ruleSoft: '#f1eaf7',
+const THEMES = {
+  light: {
+    paper: '#f3eddf',
+    card: '#fcfbf7',
+    border: '#d6d2c6',
+    ink: '#1b1916',
+    muted: '#7d7871',
+    supported: '#23438e',
+    rejected: '#c4181f',
+    cannot_tell: '#956003',
+    unknown: '#7d7871',
+    kind: '#6a563d',
+    kindSoft: '#f1ece2',
+    method: '#27757d',
+    methodSoft: '#e4f1f2',
+    rule: '#7a4fa0',
+    ruleSoft: '#f1eaf7',
+  },
+  dark: {
+    paper: '#1e1c1a',
+    card: '#252320',
+    border: '#3e3a38',
+    ink: '#dcd8d4',
+    muted: '#9a928a',
+    supported: '#5c8cff',
+    rejected: '#ff5c5c',
+    cannot_tell: '#fea413',
+    unknown: '#9a928a',
+    kind: '#c9b59a',
+    kindSoft: '#2e2a25',
+    method: '#58b8c2',
+    methodSoft: '#1f3033',
+    rule: '#be94db',
+    ruleSoft: '#2d2434',
+  },
 };
 
 const LAYER_META = [
-  { id: 'case', color: COLORS.supported },
-  { id: 'kind', color: COLORS.kind },
-  { id: 'method', color: COLORS.method },
-  { id: 'rule', color: COLORS.rule },
+  { id: 'case', colorKey: 'supported' },
+  { id: 'kind', colorKey: 'kind' },
+  { id: 'method', colorKey: 'method' },
+  { id: 'rule', colorKey: 'rule' },
 ];
 
 const I18N = {
   en: {
     pageTitle: 'EA Graph & Coverage Explorer',
     brandTitle: 'Graph & Coverage Explorer',
+    themeGroupAria: 'Theme',
+    themeLightLabel: 'Hanji Light theme',
+    themeDarkLabel: 'Hanji Dark theme',
     languageGroupAria: 'Language',
     searchPlaceholder: 'Search cases, hypotheses, methods, parts, rules…',
     searchAria: 'Search catalog',
@@ -213,6 +237,9 @@ const I18N = {
   ko: {
     pageTitle: 'EA 그래프·커버리지 탐색기',
     brandTitle: '그래프·커버리지 탐색기',
+    themeGroupAria: '테마',
+    themeLightLabel: '한지 라이트 테마',
+    themeDarkLabel: '한지 다크 테마',
     languageGroupAria: '언어',
     searchPlaceholder: '사례, 가설, 기법, 부품, 규칙 검색…',
     searchAria: '카탈로그 검색',
@@ -390,8 +417,40 @@ function resolveInitialLang() {
   return 'en';
 }
 
+function resolveInitialTheme() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const param = params.get('theme');
+    if (param && /^(light|dark)\b/i.test(param.trim())) {
+      return { theme: normalizeTheme(param), source: 'url' };
+    }
+  } catch {
+    // Ignore query parse failures.
+  }
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved && /^(light|dark)\b/i.test(saved.trim())) {
+      return { theme: normalizeTheme(saved), source: 'storage' };
+    }
+  } catch {
+    // Ignore storage access errors.
+  }
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return { theme: 'dark', source: 'system' };
+    }
+  } catch {
+    // Ignore media query errors.
+  }
+  return { theme: 'light', source: 'system' };
+}
+
+const initialTheme = resolveInitialTheme();
+
 const state = {
   lang: resolveInitialLang(),
+  theme: initialTheme.theme,
+  themeSource: initialTheme.source,
   loadStatus: { mode: 'loading', base: '', detail: '', missing: [] },
   catalog: null,
   positions: new Map(),
@@ -416,6 +475,10 @@ function dict() {
   return I18N[state.lang] || I18N.en;
 }
 
+function colors() {
+  return THEMES[state.theme] || THEMES.light;
+}
+
 function layerLabel(layer, form = 'plural') {
   const entry = dict().layers[layer];
   return entry ? entry[form] || entry.singular : layer;
@@ -427,6 +490,9 @@ const dom = {
   searchInput: document.getElementById('search-input'),
   searchClear: document.getElementById('search-clear'),
   searchResults: document.getElementById('search-results'),
+  themeSwitch: document.getElementById('theme-switch'),
+  themeLightBtn: document.getElementById('theme-light-btn'),
+  themeDarkBtn: document.getElementById('theme-dark-btn'),
   langSwitch: document.getElementById('lang-switch'),
   langEnBtn: document.getElementById('lang-en-btn'),
   langKoBtn: document.getElementById('lang-ko-btn'),
@@ -550,12 +616,23 @@ function renderLoadStatus() {
 function applyStaticTranslations() {
   const strings = dict();
   document.documentElement.lang = state.lang;
+  document.documentElement.dataset.theme = state.theme;
   document.title = strings.pageTitle;
   dom.brandTitle.textContent = strings.brandTitle;
 
   dom.searchInput.placeholder = strings.searchPlaceholder;
   dom.searchInput.setAttribute('aria-label', strings.searchAria);
   dom.searchClear.setAttribute('aria-label', strings.searchClearAria);
+
+  dom.themeSwitch.setAttribute('aria-label', strings.themeGroupAria);
+  dom.themeLightBtn.classList.toggle('is-active', state.theme === 'light');
+  dom.themeDarkBtn.classList.toggle('is-active', state.theme === 'dark');
+  dom.themeLightBtn.setAttribute('aria-pressed', String(state.theme === 'light'));
+  dom.themeDarkBtn.setAttribute('aria-pressed', String(state.theme === 'dark'));
+  dom.themeLightBtn.title = strings.themeLightLabel;
+  dom.themeDarkBtn.title = strings.themeDarkLabel;
+  dom.themeLightBtn.setAttribute('aria-label', strings.themeLightLabel);
+  dom.themeDarkBtn.setAttribute('aria-label', strings.themeDarkLabel);
 
   dom.langSwitch.setAttribute('aria-label', strings.languageGroupAria);
   dom.langEnBtn.classList.toggle('is-active', state.lang === 'en');
@@ -640,8 +717,37 @@ function setLanguage(lang, { persist = true, syncUrl = true } = {}) {
   }
 }
 
+function setTheme(theme, { persist = true, syncUrl = true } = {}) {
+  const nextTheme = normalizeTheme(theme);
+  state.theme = nextTheme;
+  if (persist) {
+    state.themeSource = 'user';
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Ignore storage access errors (private browsing or sandboxed contexts).
+    }
+  }
+  if (syncUrl && window.location && /^https?:$/i.test(window.location.protocol)) {
+    try {
+      const url = new URL(window.location.href);
+      const prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (nextTheme === 'light' && !prefersDark) url.searchParams.delete('theme');
+      else url.searchParams.set('theme', nextTheme);
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      // Ignore history API restrictions.
+    }
+  }
+  applyStaticTranslations();
+  if (state.catalog) {
+    renderAll();
+  }
+}
+
 function verdictColor(verdict) {
-  return COLORS[verdict] || COLORS.unknown;
+  const palette = colors();
+  return palette[verdict] || palette.unknown;
 }
 
 function clearLocalObjectUrls() {
@@ -868,7 +974,7 @@ function renderLayerBar() {
         onClick: () => toggleLayer(meta.id),
       },
       [
-        el('span', { className: 'layer-dot', style: `background:${meta.color}` }),
+        el('span', { className: 'layer-dot', style: `background:${colors()[meta.colorKey]}` }),
         el('span', { textContent: layerLabel(meta.id, 'plural') }),
         el('span', { className: 'layer-count', textContent: String(count) }),
       ],
@@ -1177,10 +1283,11 @@ function edgePathD(edge) {
 }
 
 function edgeColor(edge) {
+  const palette = colors();
   if (edge.kind === 'hypothesis') return verdictColor(edge.verdict);
-  if (edge.kind === 'method') return COLORS.method;
-  if (edge.kind === 'rule') return COLORS.rule;
-  return COLORS.border;
+  if (edge.kind === 'method') return palette.method;
+  if (edge.kind === 'rule') return palette.rule;
+  return palette.border;
 }
 
 function renderGraph() {
@@ -1274,6 +1381,7 @@ function renderGraph() {
 }
 
 function drawCaseNode(g, node) {
+  const palette = colors();
   const r = node.radius;
   const ringR = r + 3.5;
 
@@ -1285,8 +1393,8 @@ function drawCaseNode(g, node) {
     svgEl('circle', {
       class: 'node-body',
       r,
-      fill: COLORS.card,
-      stroke: COLORS.border,
+      fill: palette.card,
+      stroke: palette.border,
       'stroke-width': 1.2,
     }),
   );
@@ -1300,15 +1408,15 @@ function drawCaseNode(g, node) {
       svgEl('circle', {
         r: ringR,
         fill: 'none',
-        stroke: COLORS.border,
+        stroke: palette.border,
         'stroke-width': 4,
       }),
     );
   } else {
     const segments = [
-      { count: supported, color: COLORS.supported },
-      { count: rejected, color: COLORS.rejected },
-      { count: cannotTell, color: COLORS.cannot_tell },
+      { count: supported, color: palette.supported },
+      { count: rejected, color: palette.rejected },
+      { count: cannotTell, color: palette.cannot_tell },
     ].filter((s) => s.count > 0);
 
     let offset = 0;
@@ -1366,6 +1474,7 @@ function drawCaseNode(g, node) {
 }
 
 function drawHubNode(g, node) {
+  const palette = colors();
   const text = node.label;
   const sub =
     node.layer === 'kind'
@@ -1379,16 +1488,16 @@ function drawHubNode(g, node) {
   const rx = node.layer === 'kind' ? 16 : node.layer === 'method' ? 7 : 4;
   const fill =
     node.layer === 'kind'
-      ? COLORS.kindSoft
+      ? palette.kindSoft
       : node.layer === 'method'
-        ? COLORS.methodSoft
-        : COLORS.ruleSoft;
+        ? palette.methodSoft
+        : palette.ruleSoft;
   const stroke =
     node.layer === 'kind'
-      ? COLORS.kind
+      ? palette.kind
       : node.layer === 'method'
-        ? COLORS.method
-        : COLORS.rule;
+        ? palette.method
+        : palette.rule;
 
   g.appendChild(
     svgEl('rect', {
@@ -1770,11 +1879,12 @@ function renderInspectorHeader(layer, label, idText, subtitle) {
 
 function renderMediaPreview(caseNode) {
   const strings = dict();
-  const media = resolveMedia(state.catalog, caseNode, state.lang);
+  const media = resolveMedia(state.catalog, caseNode, state.lang, state.theme);
   if (!media) return null;
 
   const primaryUrl = resolveAssetUrl(media.src);
   const fallbackUrl = media.fallback ? resolveAssetUrl(media.fallback) : null;
+  const isLightOnly = media.themeMatched !== 'dark';
 
   const img = el('img', {
     className: 'media-img',
@@ -1796,9 +1906,9 @@ function renderMediaPreview(caseNode) {
     'button',
     {
       type: 'button',
-      className: 'media-frame',
+      className: `media-frame${isLightOnly ? ' is-light-figure' : ''}`,
       title: strings.mediaExpandTitle,
-      onClick: () => openLightbox(img.src, media.alt, media.caption || media.alt),
+      onClick: () => openLightbox(img.src, media.alt, media.caption || media.alt, isLightOnly),
     },
     img,
   );
@@ -2228,15 +2338,17 @@ function renderTourBar() {
 
 /* ---------- Lightbox ---------- */
 
-function openLightbox(src, alt, caption) {
+function openLightbox(src, alt, caption, isLightOnly = false) {
   dom.lightboxImg.src = src;
   dom.lightboxImg.alt = alt || '';
+  dom.lightboxImg.classList.toggle('is-light-figure', Boolean(isLightOnly));
   dom.lightboxCaption.textContent = caption || '';
   dom.lightbox.hidden = false;
 }
 
 function closeLightbox() {
   dom.lightbox.hidden = true;
+  dom.lightboxImg.classList.remove('is-light-figure');
   dom.lightboxImg.removeAttribute('src');
 }
 
@@ -2281,6 +2393,19 @@ document.addEventListener('click', (evt) => {
     closeSearchResults();
   }
 });
+
+dom.themeLightBtn.addEventListener('click', () => setTheme('light'));
+dom.themeDarkBtn.addEventListener('click', () => setTheme('dark'));
+if (window.matchMedia) {
+  const themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  if (typeof themeMediaQuery.addEventListener === 'function') {
+    themeMediaQuery.addEventListener('change', (evt) => {
+      if (state.themeSource === 'system') {
+        setTheme(evt.matches ? 'dark' : 'light', { persist: false, syncUrl: false });
+      }
+    });
+  }
+}
 
 dom.langEnBtn.addEventListener('click', () => setLanguage('en'));
 dom.langKoBtn.addEventListener('click', () => setLanguage('ko'));
