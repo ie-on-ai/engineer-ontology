@@ -6,14 +6,17 @@
  * instant search index, 1-hop neighborhood queries, peer-case queries,
  * media lookup, tour stops, and a deterministic seeded force layout.
  *
- * Zero DOM dependencies: runs identically in browsers and Node tests.
+ * Zero DOM dependencies: runs identically in browsers (including `file://`) and Node tests.
  */
 
-export const QUESTIONS = [1, 2, 3, 4, 5];
-export const UNGROUPED_ID = '__ungrouped__';
-export const ALL_LAYERS = ['case', 'kind', 'method', 'rule'];
+((globalScope) => {
+  'use strict';
 
-export const REQUIRED_FILES = [
+const QUESTIONS = [1, 2, 3, 4, 5];
+const UNGROUPED_ID = '__ungrouped__';
+const ALL_LAYERS = ['case', 'kind', 'method', 'rule'];
+
+const REQUIRED_FILES = [
   'cases.json',
   'records.json',
   'methods.json',
@@ -22,7 +25,7 @@ export const REQUIRED_FILES = [
   'rules.json',
 ];
 
-export const OPTIONAL_FILES = ['media.json', 'tour.json'];
+const OPTIONAL_FILES = ['media.json', 'tour.json'];
 
 function emptyLists() {
   return {
@@ -84,7 +87,7 @@ function createRng(seed) {
  * @param {object|null} [raw.media]
  * @param {Array|null} [raw.tour]
  */
-export function buildCatalog(raw = {}) {
+function buildCatalog(raw = {}) {
   const rawCases = Array.isArray(raw.cases) ? raw.cases : [];
   const rawRecords = Array.isArray(raw.records) ? raw.records : [];
   const rawMethods = Array.isArray(raw.methods) ? raw.methods : [];
@@ -608,7 +611,7 @@ export function buildCatalog(raw = {}) {
  * @param {number|null} [filter.question]
  * @param {{ type: 'kind'|'method'|'rule', id: string }|null} [filter.peer]
  */
-export function filterCases(catalog, filter = {}) {
+function filterCases(catalog, filter = {}) {
   const { group = null, question = null, peer = null } = filter;
   const peerSet = peer ? new Set(getPeerCases(catalog, peer).map((c) => c.id)) : null;
   const matched = new Set();
@@ -635,7 +638,7 @@ export function filterCases(catalog, filter = {}) {
 /**
  * Return all exported case nodes that share a hypothesis kind, method, or rule.
  */
-export function getPeerCases(catalog, peer) {
+function getPeerCases(catalog, peer) {
   if (!peer || !peer.type || !peer.id) return [];
   const results = [];
   for (const caseNode of catalog.casesById.values()) {
@@ -658,7 +661,7 @@ export function getPeerCases(catalog, peer) {
 /**
  * Return the 1-hop neighborhood of `nodeId` constrained to active layers.
  */
-export function getNeighborhood(catalog, nodeId, activeLayers = new Set(ALL_LAYERS)) {
+function getNeighborhood(catalog, nodeId, activeLayers = new Set(ALL_LAYERS)) {
   const nodeIds = new Set();
   const edgeIds = new Set();
   if (!nodeId || !catalog.nodesById.has(nodeId)) {
@@ -680,7 +683,7 @@ export function getNeighborhood(catalog, nodeId, activeLayers = new Set(ALL_LAYE
 /**
  * Instant multi-token search across cases, hypotheses, hypothesis kinds, methods, and rules.
  */
-export function searchCatalog(catalog, query) {
+function searchCatalog(catalog, query) {
   const cleaned = normalizeText(query).toLowerCase();
   if (!cleaned) return [];
   const tokens = cleaned.split(/\s+/).filter(Boolean);
@@ -802,7 +805,7 @@ function normalizeMediaEntry(entry, matchedBy, matchedKey) {
  * Resolve linked media (GIF / figure) using strict precedence:
  *   case -> part (checks `parts[]`, then `part` and its slug) -> machine -> group
  */
-export function resolveMedia(catalog, target) {
+function resolveMedia(catalog, target) {
   const manifest = catalog.media;
   if (!manifest || typeof manifest !== 'object' || !target) return null;
 
@@ -861,7 +864,7 @@ export function resolveMedia(catalog, target) {
  * Build tour stops from optional `tour.json` or derive sensible default stops
  * directly from the loaded catalog.
  */
-export function buildTourStops(catalog) {
+function buildTourStops(catalog) {
   if (Array.isArray(catalog.rawTour) && catalog.rawTour.length > 0) {
     return catalog.rawTour
       .filter((stop) => stop && typeof stop === 'object' && normalizeText(stop.title))
@@ -942,7 +945,7 @@ export function buildTourStops(catalog) {
  * Compute deterministic seeded force-directed coordinates for all graph nodes.
  * Never mutates input nodes; returns a Map<nodeId, { x, y }>.
  */
-export function computeForceLayout(nodes, edges, options = {}) {
+function computeForceLayout(nodes, edges, options = {}) {
   const nCount = Math.max(1, nodes.length);
   const scaleFactor = nCount > 24 ? Math.sqrt(nCount / 11) : 1;
   const width = Math.round(Math.max(options.width || 860, (options.width || 860) * scaleFactor * 1.35));
@@ -1093,3 +1096,25 @@ export function computeForceLayout(nodes, edges, options = {}) {
   }
   return positions;
 }
+
+const api = {
+  QUESTIONS,
+  UNGROUPED_ID,
+  ALL_LAYERS,
+  REQUIRED_FILES,
+  OPTIONAL_FILES,
+  buildCatalog,
+  filterCases,
+  getPeerCases,
+  getNeighborhood,
+  searchCatalog,
+  resolveMedia,
+  buildTourStops,
+  computeForceLayout,
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = api;
+}
+globalScope.__EA_EXPLORER_MODEL__ = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

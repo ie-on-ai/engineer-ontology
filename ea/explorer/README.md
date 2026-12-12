@@ -15,11 +15,15 @@ A self-contained static viewer for the publishable catalog written by `ea export
 2. Open the explorer in one of three ways:
 
    - **Static HTTP server (default `./export` or `?data=<path>`):**
-     Copy `ea/explorer/` alongside `export/` (or serve both under one static root) and open:
+     From a repository root after `ea export`, run a local static server and open the explorer URL:
+
+     ```sh
+     python3 -m http.server 8000
+     ```
 
      ```text
-     http://127.0.0.1:8080/index.html
-     http://127.0.0.1:8080/index.html?data=./export
+     http://localhost:8000/ea/explorer/?data=../../workbench/export
+     http://localhost:8000/index.html?data=./export
      ```
 
    - **Local folder picker (`file://`, no server):**

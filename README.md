@@ -107,6 +107,24 @@ Later cases took the rules up. From each rule's tags in the workbench and its "L
 | `position-not-time` | Current compared at the same position along the strip (H1) | Only the PVD case so far |
 | `fix-the-decision-rule` | H2, which could not be judged: its rule read from the counter reset, not from the stretch it meant to measure | Extended by five cases (a compressor, a battery and three wind turbine cases); last used by a fourth wind turbine case |
 
+## Graph & Coverage Explorer
+
+[**Explore the 20 public cases live →**](https://ie-on-ai.github.io/engineer-ontology/)
+
+[`ea/explorer/`](ea/explorer/) is a zero-backend static viewer over the publishable JSON written by `ea export` (`cases.json`, `records.json`, `methods.json`, `hypotheses.json`, `lists.json`, `rules.json`). It syncs the equipment-group × five-question coverage matrix with an interactive four-layer graph (Cases, Hypothesis kinds, Methods, Rules), instant search (`/` or `⌘K`), 1-hop neighborhood highlighting, clickable verdict/kind pills, optional `media.json` figures, and a presentation tour (`T`, `←` / `→`).
+
+![Graph & Coverage Explorer showing the 20-case public workbench, coverage matrix, four-layer graph, and KAMP PVD coating inspector](docs/images/graph-explorer.png)
+
+Run it locally against this repository's `workbench/`:
+
+```sh
+cargo run --quiet --bin ea -- export --root workbench
+python3 -m http.server 8000
+# Open http://localhost:8000/ea/explorer/?data=../../workbench/export
+```
+
+Or open [`ea/explorer/index.html`](ea/explorer/index.html) directly from disk (`file://`) and click **Load folder…** to select `workbench/export/`. See [`ea/explorer/README.md`](ea/explorer/README.md) for optional `media.json` and `tour.json` manifests.
+
 ## Why This Exists
 
 Since the 19th-century Industrial Revolution, **equipment** has been the physical engine of manufacturing productivity. Enterprise ontology platforms (Palantir, Snowflake, Databricks) solve company-wide governance and ERP write-back, but a plant engineer or small team does not need a year-long rollout or a graph database server to stop AI agents from picking wrong models or repeating past analytical mistakes.
@@ -293,9 +311,11 @@ cargo run --quiet --bin ea -- lessons --root workbench
 cargo run --quiet --bin onto -- index --root workbench
 cargo run --quiet --bin onto -- sql --root workbench "SELECT list, COUNT(*) AS items FROM item GROUP BY list ORDER BY list"
 
-# 6. Export the publishable catalog and explore it in ea/explorer/
+# 6. Export the publishable catalog and open the Graph & Coverage Explorer
 cargo run --quiet --bin ea -- export --root workbench
-# Open ea/explorer/index.html over a static server (?data=...) or with the folder picker
+python3 -m http.server 8000
+# Open http://localhost:8000/ea/explorer/?data=../../workbench/export
+# (Or open ea/explorer/index.html directly via file:// and pick workbench/export/)
 ```
 
 ## Wiring Into Claude Code, Codex, or Antigravity

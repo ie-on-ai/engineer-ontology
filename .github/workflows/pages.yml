@@ -1,0 +1,131 @@
+# Builds the publishable catalog from the 20-case public workbench with `ea export` and
+# deploys the static Hanji Graph & Coverage Explorer (`ea/explorer/`) to GitHub Pages.
+name: Deploy Graph & Coverage Explorer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ea/explorer/**"
+      - "ea/src/export.rs"
+      - "workbench/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust 1.89.0
+        run: |
+          rustup toolchain install 1.89.0 --profile minimal
+          rustup default 1.89.0
+
+      - name: Export public workbench catalog
+        run: cargo run --locked --quiet --bin ea -- export --root workbench
+
+      - name: Assemble static site
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import shutil
+
+          os.makedirs("_site/export", exist_ok=True)
+          os.makedirs("_site/figures", exist_ok=True)
+
+          for name in ("index.html", "styles.css", "model.js", "app.js"):
+              shutil.copy2(os.path.join("ea/explorer", name), os.path.join("_site", name))
+
+          for name in os.listdir("workbench/export"):
+              if name.endswith(".json"):
+                  shutil.copy2(os.path.join("workbench/export", name), os.path.join("_site/export", name))
+
+          figures = [
+              ("2026-11-23-heavy-clay-line", "b-where-the-planned-time-goes.png", "Planned time and stop breakdown across the heavy-clay line"),
+              ("2026-11-23-kamp-pvd-coating", "card-one-run.png", "PVD run 080 current windows across coated strip length (KAMP)"),
+              ("2026-11-23-metropt3-compressor", "four-steps.png", "MetroPT-3 air compressor four-step diagnostic cycle"),
+              ("2026-11-30-secom-yield", "a-fails-by-week.png", "UCI SECOM yield failures by week across held split"),
+              ("2026-12-01-metropt-learned-detectors", "a-unit.png", "MetroPT compressor pressure and learned-detector window"),
+          ]
+
+          media = {"cases": {}}
+          for case_id, file_name, caption in figures:
+              src = os.path.join("workbench/cases", case_id, "figures", file_name)
+              if os.path.exists(src):
+                  dst_dir = os.path.join("_site/figures", case_id)
+                  os.makedirs(dst_dir, exist_ok=True)
+                  shutil.copy2(src, os.path.join(dst_dir, file_name))
+                  media["cases"][case_id] = {
+                      "src": f"../figures/{case_id}/{file_name}",
+                      "alt": caption,
+                      "caption": caption,
+                  }
+
+          with open("_site/export/media.json", "w", encoding="utf-8") as fh:
+              json.dump(media, fh, indent=2)
+
+          tour = [
+              {
+                  "title": "Public workbench coverage (20 cases)",
+                  "caption": "Five questions across eight equipment groups, showing covered cells and open gaps.",
+                  "select": None,
+                  "filter": None,
+                  "layers": ["case", "kind"],
+              },
+              {
+                  "title": "Full card inspection: KAMP PVD coating",
+                  "caption": "Chamber process tools Q2 case with 8 hypotheses, verdict distribution, and linked run figure.",
+                  "select": "case:2026-11-23-kamp-pvd-coating",
+                  "filter": None,
+                  "layers": ["case", "kind"],
+              },
+              {
+                  "title": "Fluid machines: MetroPT-3 compressor",
+                  "caption": "Air compressor pressure-cycle case connected to its methods and hypothesis kinds.",
+                  "select": "case:2026-11-23-metropt3-compressor",
+                  "filter": None,
+                  "layers": ["case", "kind", "method"],
+              },
+              {
+                  "title": "Shared rules across cases",
+                  "caption": "Toggle Rules to trace which rules each closed case added (solid) or extended (dashed).",
+                  "select": "rule:fix-the-decision-rule",
+                  "filter": None,
+                  "layers": ["case", "rule"],
+              },
+          ]
+
+          with open("_site/export/tour.json", "w", encoding="utf-8") as fh:
+              json.dump(tour, fh, indent=2)
+
+          open("_site/.nojekyll", "w").close()
+          PY
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

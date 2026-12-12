@@ -6,7 +6,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import {
+import model from './model.js';
+const {
   ALL_LAYERS,
   buildCatalog,
   computeForceLayout,
@@ -15,7 +16,7 @@ import {
   getPeerCases,
   resolveMedia,
   searchCatalog,
-} from './model.js';
+} = model;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EA_DIR = path.resolve(HERE, '..');

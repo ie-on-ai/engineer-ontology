@@ -1,17 +1,20 @@
-import {
-  ALL_LAYERS,
-  OPTIONAL_FILES,
-  QUESTIONS,
-  REQUIRED_FILES,
-  UNGROUPED_ID,
-  buildCatalog,
-  computeForceLayout,
-  filterCases,
-  getNeighborhood,
-  getPeerCases,
-  resolveMedia,
-  searchCatalog,
-} from './model.js';
+(() => {
+  'use strict';
+
+  const {
+    ALL_LAYERS,
+    OPTIONAL_FILES,
+    QUESTIONS,
+    REQUIRED_FILES,
+    UNGROUPED_ID,
+    buildCatalog,
+    computeForceLayout,
+    filterCases,
+    getNeighborhood,
+    getPeerCases,
+    resolveMedia,
+    searchCatalog,
+  } = globalThis.__EA_EXPLORER_MODEL__;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -222,6 +225,15 @@ async function fetchJsonOptional(urls) {
 async function bootstrapData() {
   if (window.__EA_EXPLORER_DATA__ && typeof window.__EA_EXPLORER_DATA__ === 'object') {
     loadRawData(window.__EA_EXPLORER_DATA__, window.location.href);
+    return;
+  }
+
+  if (window.location.protocol === 'file:') {
+    dom.summary.textContent = 'Select exported folder to load';
+    dom.loadOverlay.hidden = false;
+    dom.loadMessage.textContent =
+      'Opened directly from disk (file://). Pick your export/ folder below to load the six JSON files client-side with no server.';
+    renderEmptyInspector();
     return;
   }
 
@@ -1850,3 +1862,4 @@ window.addEventListener('resize', () => {
 });
 
 bootstrapData();
+})();
