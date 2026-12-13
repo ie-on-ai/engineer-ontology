@@ -17,11 +17,17 @@
 
 <script>
 // ---- constants ---------------------------------------------------------------
-const W = 1920, H = 1080, DUR = 30;
-const WORLD = 4 * W;
+const params = new URLSearchParams(location.search);
+const LANG = (params.get('lang') || 'en').toLowerCase().startsWith('ko') ? 'ko' : 'en';
+const isKo = LANG === 'ko';
+
+const W = 1920, H = 1080, DUR = 36;
+const WORLD = 5 * W;
 const ACCENT = '#5C8CFF', HOT = '#FEA413';
 const MONO = 'Menlo, "SF Mono", monospace';
-const SANS = '"Pretendard", "Apple SD Gothic Neo", sans-serif';
+const SANS = isKo
+  ? '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif'
+  : '"Inter", "SF Pro Display", "Pretendard", system-ui, sans-serif';
 
 // ---- helpers ----------------------------------------------------------------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -29,37 +35,109 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 
-// ---- stations (real ea output, condensed; summary lines are verbatim) --------
-const ST = [
-  { kind:'terminal', label:'방법 · 과거 사례가 추천',
-    prompt:'ea methods --for kamp-pvd72',
-    lines:[
+// ---- copy (EN + KO) ---------------------------------------------------------
+const COPY = {
+  en: {
+    st0Label: 'Methods · matched from closed cases',
+    st0Lines: [
       { t:'kamp-pvd72: one-unit, repeated-runs, unequal-runs, no-labels, counters, set-values' },
       { t:'repeated-event   used in 2 cases: KAMP PVD coating; MetroPT-3 compressor' },
       { t:'change-points    used in 1 case: Kelmarsh wind farm' },
       { t:'6 of 40 methods fit these ticks', h:true },
     ],
-    typeStart:0.4, typeDur:3.0 },
-  { kind:'terminal', label:'가설 · 8가지와 판정',
-    prompt:'ea hypotheses --machine pvd-coater',
-    lines:[
+    st1Label: 'Hypotheses · 8 tested with verdicts',
+    st1Lines: [
       { t:'H1  relates   supported    ion-source current drifts down' },
       { t:'H5  record    supported    line speed constant; counter gaps' },
       { t:'H8  record    rejected     gaps near the start of the run' },
       { t:'8 hypotheses: 2 supported, 1 rejected, 5 cannot tell', h:true },
     ],
-    typeStart:6.9, typeDur:3.0 },
-  { kind:'checkpoint', label:'체크포인트 · 방향은 엔지니어가',
-    typeStart:13.2, typeDur:3.6 },
-  { kind:'terminal', label:'교훈 · 규칙으로 남겨 재사용',
-    prompt:'ea lessons --machine pvd-coater',
-    lines:[
+    st2Label: 'Checkpoint · engineer sets direction',
+    cpTitle: 'Review proposal and set direction',
+    cpSub: 'Add H8 · lock test order',
+    cpNote: 'Decision rules fixed before running tests',
+    cpBtnOff: 'Approve',
+    cpBtnOn: 'Approved',
+    st3Label: 'Lessons · saved as reusable rules',
+    st3Lines: [
       { t:'rule  fix-the-decision-rule   decide the number before the test' },
       { t:'rule  change-driven-rows      rows on a clock, or on change?' },
       { t:'extends charts-in-hanji       draw with gghanji' },
       { t:'10 lessons in 1 closed case', h:true },
     ],
+    st4Label: 'MCP & Upgrade · plug into any AI harness',
+    st4Prompt: 'ea mcp --print-config && ea --upgrade --apply',
+    st4Lines: [
+      { t:'Claude Code · Codex · Antigravity — 9 tools + bundled guides' },
+      { t:'ontology://guide/skill/equipment-analysis · five-questions · rules' },
+      { t:'v0.3.0 SHA-256 verified · binary updated · workbench untouched', h:'hot' },
+    ],
+    sumTitle: 'Make → Test → Keep',
+    sumSub: 'One binary, MCP guides built in — every rule carried forward',
+  },
+  ko: {
+    st0Label: '방법 · 과거 사례가 추천',
+    st0Lines: [
+      { t:'kamp-pvd72: one-unit, repeated-runs, unequal-runs, no-labels, counters, set-values' },
+      { t:'repeated-event   used in 2 cases: KAMP PVD coating; MetroPT-3 compressor' },
+      { t:'change-points    used in 1 case: Kelmarsh wind farm' },
+      { t:'6 of 40 methods fit these ticks', h:true },
+    ],
+    st1Label: '가설 · 8가지와 판정',
+    st1Lines: [
+      { t:'H1  relates   supported    ion-source current drifts down' },
+      { t:'H5  record    supported    line speed constant; counter gaps' },
+      { t:'H8  record    rejected     gaps near the start of the run' },
+      { t:'8 hypotheses: 2 supported, 1 rejected, 5 cannot tell', h:true },
+    ],
+    st2Label: '체크포인트 · 방향은 엔지니어가',
+    cpTitle: '제안을 검토하고 방향을 정합니다',
+    cpSub: 'H8 추가 · 시험 순서 확정',
+    cpNote: '결정 규칙은 시험 전에 고정',
+    cpBtnOff: '승인',
+    cpBtnOn: '승인됨',
+    st3Label: '교훈 · 규칙으로 남겨 재사용',
+    st3Lines: [
+      { t:'rule  fix-the-decision-rule   decide the number before the test' },
+      { t:'rule  change-driven-rows      rows on a clock, or on change?' },
+      { t:'extends charts-in-hanji       draw with gghanji' },
+      { t:'10 lessons in 1 closed case', h:true },
+    ],
+    st4Label: 'MCP · 업그레이드 · AI 도구에 바로 연결',
+    st4Prompt: 'ea mcp --print-config && ea --upgrade --apply',
+    st4Lines: [
+      { t:'Claude Code · Codex · Antigravity — 도구 9개 + 가이드 내장' },
+      { t:'ontology://guide/skill/equipment-analysis · 5가지 질문 · 규칙' },
+      { t:'v0.3.0 SHA-256 검증 완료 · 바이너리만 교체 · workbench 보존', h:'hot' },
+    ],
+    sumTitle: '만들고 → 시험하고 → 남긴다',
+    sumSub: '바이너리 하나로 MCP 가이드 연결 · 과거 사례의 규칙을 그대로',
+  },
+}[LANG];
+
+document.title = isKo ? 'ea — 만들고 → 시험하고 → 남긴다' : 'ea — make → test → keep';
+
+// ---- stations (real ea output, condensed; summary lines are verbatim) --------
+const ST = [
+  { kind:'terminal', label:COPY.st0Label,
+    prompt:'ea methods --for kamp-pvd72',
+    lines:COPY.st0Lines,
+    typeStart:0.4, typeDur:3.0 },
+  { kind:'terminal', label:COPY.st1Label,
+    prompt:'ea hypotheses --machine pvd-coater',
+    lines:COPY.st1Lines,
+    typeStart:6.9, typeDur:3.0 },
+  { kind:'checkpoint', label:COPY.st2Label,
+    typeStart:13.2, typeDur:3.6 },
+  { kind:'terminal', label:COPY.st3Label,
+    prompt:'ea lessons --machine pvd-coater',
+    lines:COPY.st3Lines,
     typeStart:18.2, typeDur:3.0 },
+  { kind:'terminal', label:COPY.st4Label,
+    prompt:COPY.st4Prompt,
+    lines:COPY.st4Lines,
+    pills:['Claude Code', 'Codex', 'Antigravity'],
+    typeStart:24.6, typeDur:3.2 },
 ];
 
 const stX = i => 0.5 * W + i * W;   // world x of station i
@@ -70,11 +148,15 @@ function cameraAt(t) {
   const K = [
     [0,     stX(0), 1.00], [5.6,  stX(0), 0.88], [6.6,  stX(1), 1.00],
     [12.2,  stX(1), 0.88], [13.2, stX(2), 1.00], [16.8, stX(2), 0.88],
-    [17.8,  stX(3), 1.00], [23.4, stX(3), 0.90], [25.4, WORLD/2, 0.25],
-    [27.4,  WORLD/2, 0.25], [30.0, stX(0), 1.00],
+    [17.8,  stX(3), 1.00], [23.4, stX(3), 0.88], [24.4, stX(4), 1.00],
+    [29.8,  stX(4), 0.90], [31.8, WORLD/2, 0.20],
+    [33.8,  WORLD/2, 0.20], [36.0, stX(0), 1.00],
   ];
   for (let i = 1; i < K.length; i++) {
-    if (t <= K[i][0]) { const [a, xa, za] = K[i-1], [b, xb, zb] = K[i], k = ease((t - a)/(b - a)); return { cx:lerp(xa,xb,k), cy:stY(), zoom:lerp(za,zb,k) }; }
+    if (t <= K[i][0]) {
+      const [a, xa, za] = K[i-1], [b, xb, zb] = K[i], k = ease((t - a)/(b - a));
+      return { cx:lerp(xa,xb,k), cy:stY(), zoom:lerp(za,zb,k) };
+    }
   }
   return { cx:stX(0), cy:stY(), zoom:1.0 };
 }
@@ -84,7 +166,7 @@ function reveal(i, t) {
   const s = ST[i];
   let r = clamp((t - s.typeStart) / s.typeDur, 0, 1);
   if (t < s.typeStart) r = 0;
-  if (t >= 27.6) r = Math.min(r, clamp((30 - t) / 2.4, 0, 1));   // loop reset
+  if (t >= 33.8) r = Math.min(r, clamp((DUR - t) / 2.2, 0, 1));   // loop reset
   return r;
 }
 const cmdFrac = r => clamp(r / 0.35, 0, 1);
@@ -94,7 +176,7 @@ const lineFrac = r => clamp((r - 0.35) / 0.65, 0, 1);
 function checkpoint(t) {
   const s = ST[2];
   let r = clamp((t - s.typeStart) / 0.5, 0, 1);          // card fade-in
-  if (t >= 27.6) r = Math.min(r, clamp((30 - t) / 2.4, 0, 1));
+  if (t >= 33.8) r = Math.min(r, clamp((DUR - t) / 2.2, 0, 1));
   const clicked = t >= 14.2;
   const clickPulse = clicked ? clamp((t - 14.2) / 0.5, 0, 1) : 0;
   return { r, clicked, clickPulse };
@@ -123,9 +205,28 @@ function drawGrid(cam) {
   }
 }
 
+function drawPills(pills, xRight, yMid) {
+  if (!pills || !pills.length) return;
+  ctx.font = '600 14px ' + SANS;
+  ctx.textBaseline = 'middle';
+  let cursor = xRight;
+  for (let p = pills.length - 1; p >= 0; p--) {
+    const label = pills[p];
+    const pw = Math.ceil(ctx.measureText(label).width) + 24;
+    const px = cursor - pw, py = yMid - 13;
+    roundRect(px, py, pw, 26, 13);
+    ctx.fillStyle = '#25252A'; ctx.fill();
+    ctx.strokeStyle = '#3E3E46'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#DCD8D4'; ctx.textAlign = 'center';
+    ctx.fillText(label, px + pw / 2, yMid + 0.5);
+    cursor = px - 8;
+  }
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+}
+
 function drawTerminal(i, s, t) {
   const r = reveal(i, t), cf = cmdFrac(r), lf = lineFrac(r);
-  const w = 1400, h = 620, x = stX(i) - w / 2, y = stY() - h / 2;
+  const w = 1400, h = 440, x = stX(i) - w / 2, y = stY() - h / 2;
   const alpha = r > 0.02 ? 1 : 0;
   ctx.globalAlpha = alpha;
 
@@ -134,42 +235,43 @@ function drawTerminal(i, s, t) {
   ctx.fillStyle = '#141416'; ctx.fill();
   ctx.strokeStyle = '#2A2A2E'; ctx.lineWidth = 1.5; ctx.stroke();
   // title bar
-  ctx.fillStyle = '#1C1C1F'; roundRect(x, y, w, 44, 14);
-  ctx.fill(); ctx.fillRect(x, y + 22, w, 22);
-  ctx.fillStyle = '#FF5F57'; ctx.beginPath(); ctx.arc(x + 26, y + 22, 7, 0, 7); ctx.fill();
-  ctx.fillStyle = '#FEBC2E'; ctx.beginPath(); ctx.arc(x + 48, y + 22, 7, 0, 7); ctx.fill();
-  ctx.fillStyle = '#28C840'; ctx.beginPath(); ctx.arc(x + 70, y + 22, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1C1C1F'; roundRect(x, y, w, 46, 14);
+  ctx.fill(); ctx.fillRect(x, y + 23, w, 23);
+  ctx.fillStyle = '#FF5F57'; ctx.beginPath(); ctx.arc(x + 26, y + 23, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#FEBC2E'; ctx.beginPath(); ctx.arc(x + 48, y + 23, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#28C840'; ctx.beginPath(); ctx.arc(x + 70, y + 23, 7, 0, 7); ctx.fill();
+  drawPills(s.pills, x + w - 20, y + 23);
 
   // label above the window
-  ctx.fillStyle = ACCENT;
-  ctx.font = '600 26px ' + SANS;
+  ctx.fillStyle = s.pills ? HOT : ACCENT;
+  ctx.font = '600 28px ' + SANS;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText(s.label, x + 4, y - 14);
+  ctx.fillText(s.label, x + 4, y - 16);
 
   // prompt
-  const px = x + 32, py = y + 92;
-  ctx.font = '500 26px ' + MONO;
-  ctx.fillStyle = '#8E8E93'; ctx.fillText('$', px - 20, py);
+  const px = x + 64, py = y + 114;
+  ctx.font = '500 27px ' + MONO;
+  ctx.fillStyle = '#8E8E93'; ctx.fillText('$', x + 32, py);
   ctx.fillStyle = '#F2F2F7';
   const shown = s.prompt.slice(0, Math.round(s.prompt.length * cf));
   ctx.fillText(shown, px, py);
   // caret
   if (cf < 1) {
     const cw = ctx.measureText(shown).width;
-    ctx.fillStyle = ACCENT;
-    ctx.fillRect(px + cw + 3, py - 22, 3, 26);
+    ctx.fillStyle = s.pills ? HOT : ACCENT;
+    ctx.fillRect(px + cw + 3, py - 23, 3, 27);
   }
 
   // output lines
   const n = s.lines.length;
   ctx.font = '500 24px ' + MONO;
   for (let j = 0; j < n; j++) {
-    const start = j / n, vis = lf * n > j ? clamp((lf * n - j), 0, 1) : 0;
+    const vis = lf * n > j ? clamp((lf * n - j), 0, 1) : 0;
     if (vis <= 0) continue;
-    const ly = py + 54 + j * 46;
+    const ly = py + 62 + j * 54;
     const line = s.lines[j];
     ctx.globalAlpha = alpha * vis;
-    ctx.fillStyle = line.h ? ACCENT : '#A8A8B0';
+    ctx.fillStyle = line.h === 'hot' ? HOT : (line.h ? ACCENT : '#A8A8B0');
     ctx.fillText(line.t, px, ly);
     ctx.globalAlpha = alpha;
   }
@@ -187,19 +289,19 @@ function drawCheckpoint(i, s, t) {
   ctx.fillStyle = ACCENT; ctx.font = '600 26px ' + SANS; ctx.textAlign = 'left';
   ctx.fillText(s.label, x + 4, y - 14);
 
-  ctx.fillStyle = '#F2F2F7'; ctx.font = '700 46px ' + SANS;
-  ctx.fillText('제안을 검토하고 방향을 정합니다', x + 56, y + 130);
-  ctx.fillText('H8 추가 · 시험 순서 확정', x + 56, y + 196);
+  ctx.fillStyle = '#F2F2F7'; ctx.font = '700 44px ' + SANS;
+  ctx.fillText(COPY.cpTitle, x + 56, y + 130);
+  ctx.fillText(COPY.cpSub, x + 56, y + 196);
 
   ctx.fillStyle = '#8E8E93'; ctx.font = '500 30px ' + SANS;
-  ctx.fillText('결정 규칙은 시험 전에 고정', x + 56, y + 268);
+  ctx.fillText(COPY.cpNote, x + 56, y + 268);
 
   // approve button
-  const bw = 240, bh = 76, bx = x + 56, by = y + h - 132;
+  const bw = 260, bh = 76, bx = x + 56, by = y + h - 132;
   roundRect(bx, by, bw, bh, 12);
   ctx.fillStyle = c.clicked ? '#3A5EBB' : ACCENT; ctx.fill();
   ctx.fillStyle = '#0C0C0E'; ctx.font = '700 32px ' + SANS; ctx.textAlign = 'center';
-  ctx.fillText(c.clicked ? '승인됨' : '승인', bx + bw / 2, by + bh / 2 + 11);
+  ctx.fillText(c.clicked ? COPY.cpBtnOn : COPY.cpBtnOff, bx + bw / 2, by + bh / 2 + 11);
 
   // click ripple
   if (c.clickPulse > 0 && c.clickPulse < 1) {
@@ -223,7 +325,7 @@ function drawCheckpoint(i, s, t) {
 
 function drawHeroArrow(t) {
   // hop arrow between stations
-  const hops = [ [5.6,6.6,0,1], [12.2,13.2,1,2], [16.8,17.8,2,3] ];
+  const hops = [ [5.6,6.6,0,1], [12.2,13.2,1,2], [16.8,17.8,2,3], [23.4,24.4,3,4] ];
   for (const [a,b,i,j] of hops) {
     if (t >= a && t < b) {
       const k = ease((t - a) / (b - a));
@@ -238,14 +340,18 @@ function drawHeroArrow(t) {
 
 function drawSummary(t) {
   // reveal payoff, in screen space
-  const k = seg(t, 24.0, 25.8) - seg(t, 27.4, 30.0);
+  const k = seg(t, 30.6, 32.0) - seg(t, 33.6, 36.0);
   if (k <= 0) return;
-  ctx.globalAlpha = clamp(k, 0, 1);
+  const a = clamp(k, 0, 1);
+  ctx.globalAlpha = a * 0.78;
+  ctx.fillStyle = '#0C0C0E';
+  ctx.fillRect(0, H / 2 - 140, W, 280);
+  ctx.globalAlpha = a;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#F2F2F7'; ctx.font = '800 72px ' + SANS;
-  ctx.fillText('만들고 → 시험하고 → 남긴다', W / 2, H / 2 - 30);
-  ctx.fillStyle = '#B6B0AC'; ctx.font = '500 34px ' + SANS;
-  ctx.fillText('설비 분석은 명령 하나로, 과거 사례가 남긴 규칙으로', W / 2, H / 2 + 44);
+  ctx.fillText(COPY.sumTitle, W / 2, H / 2 - 30);
+  ctx.fillStyle = '#DCD8D4'; ctx.font = '500 32px ' + SANS;
+  ctx.fillText(COPY.sumSub, W / 2, H / 2 + 46);
   ctx.globalAlpha = 1;
 }
 
@@ -274,7 +380,7 @@ window.VIDEO = { w: W, h: H, duration: DUR };
 window.seek = seek;
 
 // ---- render vs preview --------------------------------------------------------
-const isRender = new URLSearchParams(location.search).has('render');
+const isRender = params.has('render');
 if (isRender) {
   document.body.setAttribute('data-render', '');
 } else {

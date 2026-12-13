@@ -18,6 +18,7 @@ mod hash;
 mod like;
 mod listing;
 mod load;
+mod mcp;
 mod methods;
 mod model;
 mod problem;
@@ -31,22 +32,69 @@ mod show;
 mod steps;
 mod text;
 mod trial;
+mod upgrade;
 mod verify;
+mod voice;
 
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::error::ErrorKind;
+use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use voice::Voice;
 
 #[derive(Parser)]
-#[command(name = "ea", version, about = "The books of this repository, read from its files as they are")]
+#[command(
+    name = "ea",
+    version,
+    about = "The books of this repository, read from its files as they are",
+    arg_required_else_help = true,
+    after_help = AFTER_HELP
+)]
 struct Cli {
     /// The repository's root. Without it: EA_ROOT, else the nearest folder above that holds cases/ and datasets/.
     #[arg(long, global = true, value_name = "DIR")]
     root: Option<PathBuf>,
 
+    /// Check for a newer release of ea, as `ea upgrade` does; needs no repository.
+    #[arg(long)]
+    upgrade: bool,
+
+    /// With --upgrade: download the release, check its SHA-256 and replace this program.
+    #[arg(long, requires = "upgrade")]
+    apply: bool,
+
+    /// With --upgrade --apply: install into DIR, not in place of this program.
+    #[arg(long, value_name = "DIR", requires = "upgrade")]
+    dir: Option<PathBuf>,
+
     #[command(subcommand)]
-    command: Command,
+    command: Option<Command>,
 }
+
+/// The guide after the options in `ea --help`.
+const AFTER_HELP: &str = "\
+Commands on a repository's books (run inside one, or give --root DIR):
+  check, counts, table, write               the books, their counts and the generated text
+  methods, like, rehearse, trial            looking up the closed cases
+  cases, hypotheses, records, lessons,
+  coverage, show                            listings and one case in full
+  verify, fetch, run, compare, reproduce,
+  steps                                     a case's data and its rebuild
+  export                                    the publishable catalog
+
+Standalone commands (no repository needed):
+  mcp [--guides DIR] [--print-config [HARNESS]]
+                                            serve books and guides over stdio MCP, or print config
+  upgrade [--apply] [--json] [--dir DIR]    check for a newer release; --apply installs it
+  --upgrade [--apply] [--dir DIR]           the same, as a flag
+
+Examples:
+  ea check                    do the books agree?
+  ea write --check            is the generated text up to date?
+  ea like --text \"bearing\"    the closed cases like a new one
+  ea mcp --print-config       print MCP config for Claude Code, Codex, Antigravity
+  ea upgrade                  is a newer release out?
+  ea upgrade --apply          install it, after checking its SHA-256";
 
 #[derive(Subcommand)]
 enum Command {
@@ -215,6 +263,27 @@ enum Command {
     },
     /// Write the publishable catalog: `cases`, `records`, `methods`, `hypotheses`, `lists` and `rules` as JSON into `export/`.
     Export,
+    /// Check for a newer release of ea, and with --apply install it; needs no repository.
+    Upgrade {
+        /// Download the release for this system, check its SHA-256 against SHA256SUMS, and replace this program.
+        #[arg(long)]
+        apply: bool,
+        /// Print the result as JSON.
+        #[arg(long)]
+        json: bool,
+        /// With --apply: install into DIR, not in place of this program.
+        #[arg(long, value_name = "DIR")]
+        dir: Option<PathBuf>,
+    },
+    /// Start an MCP (Model Context Protocol) stdio server or print client configuration snippets
+    Mcp {
+        /// Path to bundled ontology guides directory (defaults to EA_GUIDES_DIR or auto-discovered beside executable / repository)
+        #[arg(long, value_name = "DIR")]
+        guides: Option<PathBuf>,
+        /// Print MCP configuration snippet(s) for supported AI tools and exit
+        #[arg(long, value_enum, value_name = "HARNESS", num_args = 0..=1, default_missing_value = "all")]
+        print_config: Option<mcp::Harness>,
+    },
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -246,6 +315,15 @@ fn the_root(given: Option<PathBuf>) -> Result<PathBuf, String> {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    // Standalone commands (`--upgrade`, `upgrade`, `mcp`) need no repository, so they run before the root is looked for.
+    let command = match (cli.command, cli.upgrade) {
+        (Some(_), true) => Cli::command().error(ErrorKind::ArgumentConflict, "--upgrade cannot be used with a command").exit(),
+        (None, true) => return upgrade::run(cli.apply, false, cli.dir.as_deref()),
+        (None, false) => Cli::command().error(ErrorKind::MissingSubcommand, "'ea' requires a subcommand but one was not provided").exit(),
+        (Some(Command::Upgrade { apply, json, dir }), false) => return upgrade::run(apply, json, dir.as_deref()),
+        (Some(Command::Mcp { guides, print_config }), false) => return mcp::run(cli.root, guides, print_config),
+        (Some(command), false) => command,
+    };
     let root = match the_root(cli.root) {
         Ok(root) => root,
         Err(what) => {
@@ -253,30 +331,32 @@ fn main() -> ExitCode {
             return ExitCode::from(1);
         }
     };
-    match cli.command {
-        Command::Check => check_the_books(&root),
-        Command::Counts { json } => print_the_counts(&root, json),
-        Command::Table { name } => done(print_a_table(&root, name)),
-        Command::Write { check } => write_the_generated_text(&root, check),
-        Command::Methods { for_record, not_yet, json } => done(list_the_methods(&root, for_record.as_deref(), not_yet, json)),
+    voice::standard(|voice| match command {
+        Command::Check => done(check_the_books(&root, voice)),
+        Command::Counts { json } => print_the_counts(&root, json, voice),
+        Command::Table { name } => done(print_a_table(&root, name, voice)),
+        Command::Write { check } => write_the_generated_text(&root, check, voice),
+        Command::Methods { for_record, not_yet, json } => done(list_the_methods(&root, for_record.as_deref(), not_yet, json, voice)),
         Command::Like { machine, group, fails, record, text, all } => {
             let asked = like::Ask { machines: machine, groups: group, fails, record: None, all };
-            done(show_what_is_like(&root, asked, record.as_deref(), text.as_deref()))
+            done(show_what_is_like(&root, asked, record.as_deref(), text.as_deref(), voice))
         }
-        Command::Rehearse { plan } => done(rehearse_the_look_up(&root, plan)),
-        Command::Trial => done(run_the_trial(&root)),
-        Command::Cases { filter, forms } => done(print_a_listing(&root, (listing::cases_asked, listing::cases), filter, forms.form())),
+        Command::Rehearse { plan } => done(rehearse_the_look_up(&root, plan, voice)),
+        Command::Trial => done(run_the_trial(&root, voice)),
+        Command::Cases { filter, forms } => {
+            done(print_a_listing(&root, (listing::cases_asked, listing::cases), filter, forms.form(), voice))
+        }
         Command::Hypotheses { filter, forms } => {
-            done(print_a_listing(&root, (listing::of_done_cases_asked, listing::hypotheses), filter, forms.form()))
+            done(print_a_listing(&root, (listing::of_done_cases_asked, listing::hypotheses), filter, forms.form(), voice))
         }
         Command::Records { filter, forms } => {
-            done(print_a_listing(&root, (listing::of_done_cases_asked, listing::records), filter, forms.form()))
+            done(print_a_listing(&root, (listing::of_done_cases_asked, listing::records), filter, forms.form(), voice))
         }
         Command::Lessons { filter, forms } => {
-            done(print_a_listing(&root, (listing::of_done_cases_asked, listing::lessons), filter, forms.form()))
+            done(print_a_listing(&root, (listing::of_done_cases_asked, listing::lessons), filter, forms.form(), voice))
         }
-        Command::Coverage { json } => done(show_the_coverage(&root, json)),
-        Command::Show { case } => done(show_a_case(&root, &case)),
+        Command::Coverage { json } => done(show_the_coverage(&root, json, voice)),
+        Command::Show { case } => done(show_a_case(&root, &case, voice)),
         Command::Compare { case, against, digits } => compare::run(&root, &case, against, digits),
         Command::Run { case, fresh, keep } => run::run(&root, &case, fresh, keep),
         Command::Verify { name, names } => verify::run(&root, name.as_deref(), names),
@@ -284,7 +364,9 @@ fn main() -> ExitCode {
         Command::Reproduce { case } => reproduce::run(&root, &case),
         Command::Steps { case } => steps::run(&root, &case),
         Command::Export => done(export::export_catalog(&root)),
-    }
+        Command::Upgrade { .. } => unreachable!("ea upgrade is run before the root is sought"),
+        Command::Mcp { .. } => unreachable!("ea mcp is run before the root is sought"),
+    })
 }
 
 /// The exit code of a command that either went well or has already said why it did not.
@@ -301,97 +383,98 @@ fn done(result: Result<(), ExitCode>) -> ExitCode {
 /// judged whenever the files read, also while the books disagree: whoever is told only of a problem
 /// in another case must not take the silence about their own sentences for a pass. When a
 /// file does not read there is nothing to compute from, and the check says that it did not judge.
-fn check_the_books(root: &Path) -> ExitCode {
+fn check_the_books(root: &Path, voice: &mut Voice) -> Result<(), ExitCode> {
     let (repo, mut problems) = load::load(root);
     let files_read = problems.is_empty();
     let (declared, notes) = check::declared(root, &repo, &problems);
     problems.extend(declared);
     // A note does not make the books wrong: it comes first, and the result after it.
-    say(&notes.iter().map(|note| format!("note: {note}\n")).collect::<String>());
+    voice.say(&notes.iter().map(|note| format!("note: {note}\n")).collect::<String>());
     problems.extend(check::check(&repo));
     if files_read {
         problems.extend(check::generated_text(&repo));
     }
     if problems.is_empty() {
-        say(&format!("books ok ({} done, {} in progress)\n", repo.cases.len(), repo.in_progress.len()));
-        return ExitCode::SUCCESS;
+        voice.say(&format!("books ok ({} done, {} in progress)\n", repo.cases.len(), repo.in_progress.len()));
+        return Ok(());
     }
-    let code = report(problems);
+    let code = report_in(voice, problems);
     if !files_read {
-        eprintln!("ea: the generated text and the pinned numbers were not judged, because a file does not read");
+        voice.warn("the generated text and the pinned numbers were not judged, because a file does not read");
     }
-    code
+    Err(code)
 }
 
 /// `ea counts`: as text, or as JSON.
-fn print_the_counts(root: &Path, json: bool) -> ExitCode {
-    let repo = match read_or_stop(root) {
+fn print_the_counts(root: &Path, json: bool, voice: &mut Voice) -> ExitCode {
+    let repo = match read_or_stop(root, voice) {
         Ok(repo) => repo,
         Err(code) => return code,
     };
     let counts = counts::Counts::of(&repo);
-    say(&if json { counts.to_json() } else { counts.to_text() });
+    voice.say(&if json { counts.to_json() } else { counts.to_text() });
     ExitCode::SUCCESS
 }
 
 /// `ea table`: one generated text, as `ea write` would put it between its markers.
-fn print_a_table(root: &Path, name: Table) -> Result<(), ExitCode> {
-    let repo = read_or_stop(root)?;
-    say(&match name {
+fn print_a_table(root: &Path, name: Table, voice: &mut Voice) -> Result<(), ExitCode> {
+    let repo = read_or_stop(root, voice)?;
+    let text = match name {
         Table::Cases => generate::cases_table(&repo),
         Table::Counts => generate::counts_block(&counts::Counts::of(&repo)),
-        Table::Methods => generate::methods_table(&repo, ask::lists(&repo)?),
-        Table::Shape => generate::shape_questions(ask::lists(&repo)?),
-    });
+        Table::Methods => generate::methods_table(&repo, ask::lists(&repo, voice)?),
+        Table::Shape => generate::shape_questions(ask::lists(&repo, voice)?),
+    };
+    voice.say(&text);
     Ok(())
 }
 
 /// `ea write` and `ea write --check`. The whole plan is built first; a file that does not read
 /// or a broken marker stops it before anything is written.
-fn write_the_generated_text(root: &Path, check_only: bool) -> ExitCode {
-    let repo = match read_or_stop(root) {
+fn write_the_generated_text(root: &Path, check_only: bool, voice: &mut Voice) -> ExitCode {
+    let repo = match read_or_stop(root, voice) {
         Ok(repo) => repo,
         Err(code) => return code,
     };
     let plan = blocks::plan(&repo, &counts::Counts::of(&repo));
     if !plan.broken.is_empty() {
-        return report(plan.broken);
+        return report_in(voice, plan.broken);
     }
     if check_only {
         if plan.changes.is_empty() {
-            say("generated text is up to date\n");
+            voice.say("generated text is up to date\n");
             return ExitCode::SUCCESS;
         }
-        say(&plan.changes.iter().map(|(path, _)| format!("would change: {path}\n")).collect::<String>());
+        voice.say(&plan.changes.iter().map(|(path, _)| format!("would change: {path}\n")).collect::<String>());
         return ExitCode::from(1);
     }
     if plan.changes.is_empty() {
-        say("nothing to write\n");
+        voice.say("nothing to write\n");
         return ExitCode::SUCCESS;
     }
     for (path, text) in &plan.changes {
         if let Err(e) = blocks::write(root, path, text) {
-            eprintln!("ea: {path}: cannot be written ({e})");
+            voice.warn(&format!("{path}: cannot be written ({e})"));
             return ExitCode::from(1);
         }
-        say(&format!("wrote {path}\n"));
+        voice.say(&format!("wrote {path}\n"));
     }
     ExitCode::SUCCESS
 }
 
 /// `ea methods`: all the methods, those a named record's ticks allow, or those not yet used.
-fn list_the_methods(root: &Path, for_record: Option<&str>, not_yet: bool, json: bool) -> Result<(), ExitCode> {
-    let repo = read_to_look_up(root)?;
-    let lists = ask::lists(&repo)?;
-    let record = for_record.map(|name| ask::record(&repo, lists, "--for", name)).transpose()?;
+fn list_the_methods(root: &Path, for_record: Option<&str>, not_yet: bool, json: bool, voice: &mut Voice) -> Result<(), ExitCode> {
+    let repo = read_to_look_up(root, voice)?;
+    let lists = ask::lists(&repo, voice)?;
+    let record = for_record.map(|name| ask::record(&repo, lists, "--for", name, voice)).transpose()?;
     let asked = methods::Ask { record: record.as_ref(), not_yet };
     if json {
-        say(&methods::json(&repo, lists, &asked));
+        voice.say(&methods::json(&repo, lists, &asked));
         if let Some(line) = ask::untagged_line(&repo) {
-            eprintln!("ea: {line}");
+            voice.warn(&line);
         }
     } else {
-        say(&(methods::text(&repo, lists, &asked) + &ask::untagged(&repo)));
+        voice.say(&(methods::text(&repo, lists, &asked) + &ask::untagged(&repo)));
     }
     Ok(())
 }
@@ -399,9 +482,15 @@ fn list_the_methods(root: &Path, for_record: Option<&str>, not_yet: bool, json: 
 /// `ea like`: the closed cases on the same machine kind, in the same group, with the same
 /// failure, and with like data. Words are turned into kinds, groups and failures first, and the
 /// lines that say how they were found come before the bands.
-fn show_what_is_like(root: &Path, mut asked: like::Ask, record: Option<&str>, words: Option<&str>) -> Result<(), ExitCode> {
-    let repo = read_to_look_up(root)?;
-    let lists = ask::lists(&repo)?;
+fn show_what_is_like(
+    root: &Path,
+    mut asked: like::Ask,
+    record: Option<&str>,
+    words: Option<&str>,
+    voice: &mut Voice,
+) -> Result<(), ExitCode> {
+    let repo = read_to_look_up(root, voice)?;
+    let lists = ask::lists(&repo, voice)?;
     let kinds: Vec<(&str, &str)> =
         lists.equipment.iter().flatten().flat_map(|group| group.machines.iter()).map(|(id, title)| (id.as_str(), title.as_str())).collect();
     let groups: Vec<(&str, &str)> = lists.equipment.iter().flatten().map(|group| (group.id.as_str(), group.title.as_str())).collect();
@@ -412,16 +501,16 @@ fn show_what_is_like(root: &Path, mut asked: like::Ask, record: Option<&str>, wo
         ("--fails", &mut asked.fails, &failures, "goes-wrong"),
     ] {
         for value in values.iter_mut() {
-            *value = ask::on_the_list(option, value, items, list)?;
+            *value = ask::on_the_list(option, value, items, list, voice)?;
         }
     }
     if let Some(name) = record {
-        asked.record = Some(ask::record(&repo, lists, "--record", name)?);
+        asked.record = Some(ask::record(&repo, lists, "--record", name, voice)?);
     }
     let mut parts = Vec::new();
     if let Some(words) = words {
         if words.trim().is_empty() {
-            eprintln!("ea: --text: no words given");
+            voice.warn("--text: no words given");
             return Err(ExitCode::from(2));
         }
         let (found, how) = like::found(&repo, lists, words);
@@ -434,95 +523,104 @@ fn show_what_is_like(root: &Path, mut asked: like::Ask, record: Option<&str>, wo
     if !bands.is_empty() {
         parts.push(bands);
     }
-    say(&(parts.join("\n") + &ask::untagged(&repo)));
+    voice.say(&(parts.join("\n") + &ask::untagged(&repo)));
     Ok(())
 }
 
 /// `ea rehearse`: each closed case with tags hidden in turn and asked as a new case would.
-fn rehearse_the_look_up(root: &Path, plan: bool) -> Result<(), ExitCode> {
-    let repo = read_to_look_up(root)?;
-    let lists = ask::lists(&repo)?;
+fn rehearse_the_look_up(root: &Path, plan: bool, voice: &mut Voice) -> Result<(), ExitCode> {
+    let repo = read_to_look_up(root, voice)?;
+    let lists = ask::lists(&repo, voice)?;
     let body = if plan { rehearse::plan(&repo, lists) } else { rehearse::text(&repo, lists) };
-    say(&(body + &ask::untagged(&repo)));
+    voice.say(&(body + &ask::untagged(&repo)));
     Ok(())
 }
 
 /// `ea trial`: the trial's files under `trial/`, read and counted. The tags are read as they are,
 /// not as a look-up sees them. A file that does not read stops it before any count is made, and
 /// so do files that disagree, once every file has read.
-fn run_the_trial(root: &Path) -> Result<(), ExitCode> {
-    let repo = read_or_stop(root)?;
-    let lists = ask::lists(&repo)?;
+fn run_the_trial(root: &Path, voice: &mut Voice) -> Result<(), ExitCode> {
+    let repo = read_or_stop(root, voice)?;
+    let lists = ask::lists(&repo, voice)?;
     let (cases, mut problems) = load::trial::read(root);
     if problems.is_empty() {
         problems = trial::problems(&repo, &cases);
     }
     if !problems.is_empty() {
-        return Err(report(problems));
+        return Err(report_in(voice, problems));
     }
-    say(&trial::text(&repo, lists, &cases));
+    voice.say(&trial::text(&repo, lists, &cases));
     Ok(())
 }
 
 /// One of the four listings: the done cases, their hypotheses, the records or their lessons, in a form.
-type Listing =
-    (fn(&listing::Filter) -> Result<(), ExitCode>, fn(&model::Repo, &listing::Filter, listing::Form) -> Result<String, ExitCode>);
+type Listing = (
+    fn(&listing::Filter, &mut Voice) -> Result<(), ExitCode>,
+    fn(&model::Repo, &listing::Filter, listing::Form, &mut Voice) -> Result<String, ExitCode>,
+);
 
 /// `ea cases`, `ea hypotheses`, `ea records`, `ea lessons`. A done case without tags is listed
 /// with what it has, and named (`ea lessons` lists no such case, having no tags to read, and only
 /// names it): after the listing when that is text, beside it on standard error otherwise.
-fn print_a_listing(root: &Path, list: Listing, mut filter: listing::Filter, form: listing::Form) -> Result<(), ExitCode> {
+fn print_a_listing(
+    root: &Path,
+    list: Listing,
+    mut filter: listing::Filter,
+    form: listing::Form,
+    voice: &mut Voice,
+) -> Result<(), ExitCode> {
     let (asked, list) = list;
-    let repo = read_to_look_up(root)?;
+    let repo = read_to_look_up(root, voice)?;
     // The listing's own refusals of its options come before the lists are asked.
-    asked(&filter)?;
-    filter.resolve(&repo)?;
-    let mut out = list(&repo, &filter, form)?;
+    asked(&filter, voice)?;
+    filter.resolve(&repo, voice)?;
+    let mut out = list(&repo, &filter, form, voice)?;
     let untagged = if filter.lists_done_cases() { ask::untagged_listed(&repo) } else { None };
     if let Some(line) = untagged {
         if form == listing::Form::Text {
             out.push('\n');
             out.push_str(&text::wrap(&line, "", "    "));
         } else {
-            eprintln!("ea: {line}");
+            voice.warn(&line);
         }
     }
-    say(&out);
+    voice.say(&out);
     Ok(())
 }
 
 /// `ea coverage`: the four grids of what has been done.
-fn show_the_coverage(root: &Path, json: bool) -> Result<(), ExitCode> {
-    let repo = read_to_look_up(root)?;
-    let lists = ask::lists(&repo)?;
-    say(&if json { coverage::json(&repo, lists) } else { coverage::text(&repo, lists) + &ask::untagged(&repo) });
+fn show_the_coverage(root: &Path, json: bool, voice: &mut Voice) -> Result<(), ExitCode> {
+    let repo = read_to_look_up(root, voice)?;
+    let lists = ask::lists(&repo, voice)?;
+    voice.say(&if json { coverage::json(&repo, lists) } else { coverage::text(&repo, lists) + &ask::untagged(&repo) });
     Ok(())
 }
 
 /// `ea show`: one case in full. An unfinished case shows its status and no more.
-fn show_a_case(root: &Path, asked: &str) -> Result<(), ExitCode> {
-    let repo = read_to_look_up(root)?;
-    say(&match ask::case(&repo, asked)? {
+fn show_a_case(root: &Path, asked: &str, voice: &mut Voice) -> Result<(), ExitCode> {
+    let repo = read_to_look_up(root, voice)?;
+    let text = match ask::case(&repo, asked, voice)? {
         ask::Found::Done(case) => show::case(case, repo.lists.as_ref()),
         ask::Found::Unfinished(id, status) => show::unfinished(id, status),
-    });
+    };
+    voice.say(&text);
     Ok(())
 }
 
 /// The books, for a command that computes from them. It stops when any file does not read, so
 /// that no number comes from a partial read; it goes on when the books only disagree with each
 /// other, which is for `ea check` to say.
-fn read_or_stop(root: &Path) -> Result<model::Repo, ExitCode> {
+fn read_or_stop(root: &Path, voice: &mut Voice) -> Result<model::Repo, ExitCode> {
     let (repo, problems) = load::load(root);
-    if problems.is_empty() { Ok(repo) } else { Err(report(problems)) }
+    if problems.is_empty() { Ok(repo) } else { Err(report_in(voice, problems)) }
 }
 
 /// The books as a look-up sees them. Tags that name no machine kind give nothing to sort a case
 /// by, as when the `tags.json` of a closed case is still the template's: such a case is taken as
 /// one without tags, which every look-up leaves out, or lists with what it has, and names.
 /// `ea check` reads the tags as they are, and says what they lack.
-fn read_to_look_up(root: &Path) -> Result<model::Repo, ExitCode> {
-    let mut repo = read_or_stop(root)?;
+fn read_to_look_up(root: &Path, voice: &mut Voice) -> Result<model::Repo, ExitCode> {
+    let mut repo = read_or_stop(root, voice)?;
     for case in &mut repo.cases {
         if case.tags.as_ref().is_some_and(|tags| tags.machine.trim().is_empty()) {
             case.tags = None;
@@ -531,16 +629,20 @@ fn read_to_look_up(root: &Path) -> Result<model::Repo, ExitCode> {
     Ok(repo)
 }
 
-/// Prints the problems, one per line, sorted and without repeats. The exit code is 1.
-fn report(mut problems: Vec<problem::Problem>) -> ExitCode {
+/// Prints the problems on standard output, one per line, sorted and without repeats. The exit code is 1.
+fn report(problems: Vec<problem::Problem>) -> ExitCode {
+    voice::standard(|voice| report_in(voice, problems))
+}
+
+/// Says the problems as the answer, one per line, sorted and without repeats. The exit code is 1.
+fn report_in(voice: &mut Voice, mut problems: Vec<problem::Problem>) -> ExitCode {
     frame::problem::sort_dedup(&mut problems);
-    say(&problems.iter().map(|problem| format!("{problem}\n")).collect::<String>());
+    voice.say(&problems.iter().map(|problem| format!("{problem}\n")).collect::<String>());
     ExitCode::from(1)
 }
 
 /// Writes to standard output. A reader that has gone away, as in `ea check | head`, is not an
 /// error of this tool, so a failed write is let go.
 fn say(text: &str) {
-    use std::io::Write;
-    let _ = std::io::stdout().write_all(text.as_bytes());
+    voice::standard(|voice| voice.say(text));
 }

@@ -5,9 +5,9 @@
 
 Writes OUT_DIR/engineer-ontology-vVERSION-TARGET.tar.gz, or .zip when TARGET is a Windows one, and
 prints its path. Under one top folder of the same name it holds, and nothing else: `ea` and `onto`
-from BIN_DIR (`.exe` on Windows), README.md, LICENSE, CONTENT-LICENSE.md and workbench/ as
-committed at HEAD, and THIRD-PARTY-LICENSES.md for TARGET. Every entry is dated at HEAD's commit
-time, so one commit gives one archive.
+from BIN_DIR (`.exe` on Windows), README.md, LICENSE, CONTENT-LICENSE.md, AGENTS.md, skills/ and
+workbench/ as committed at HEAD, and THIRD-PARTY-LICENSES.md for TARGET. Every entry is dated at
+HEAD's commit time, so one commit gives one archive.
 """
 
 import gzip
@@ -20,7 +20,7 @@ import tempfile
 import time
 import zipfile
 
-COMMITTED = ["README.md", "LICENSE", "CONTENT-LICENSE.md", "workbench"]
+COMMITTED = ["README.md", "LICENSE", "CONTENT-LICENSE.md", "AGENTS.md", "skills", "workbench"]
 
 
 def git(args, root):

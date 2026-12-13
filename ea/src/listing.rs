@@ -10,6 +10,7 @@ use crate::ask;
 use crate::generate::row;
 use crate::model::{Case, Hypothesis, Item, Lists, Record, Repo, Status, Tags, Verdict};
 use crate::text;
+use crate::voice::Voice;
 use clap::builder::PossibleValue;
 use serde_json::{Map, Value, json};
 use std::process::ExitCode;
@@ -65,7 +66,7 @@ pub struct Filter {
 
 /// The kinds of limit that a case file may have, as `bin/check-case` allows them. Any other
 /// word would find nothing, and "no closed case" would read as an answer.
-const LIMIT_KINDS: [&str; 4] = ["specification", "control", "baseline", "none"];
+pub const LIMIT_KINDS: [&str; 4] = ["specification", "control", "baseline", "none"];
 
 /// The form of a listing: text, unless one of these is given.
 #[derive(clap::Args)]
@@ -150,10 +151,10 @@ impl Filter {
 
     /// The words of `--text`, when it is given. No words at all are in every text, so they are a
     /// wrong command line.
-    fn words(&self) -> Result<Option<&str>, ExitCode> {
+    fn words(&self, voice: &mut Voice) -> Result<Option<&str>, ExitCode> {
         match self.text.as_deref() {
             Some(words) if words.trim().is_empty() => {
-                eprintln!("ea: --text: no words given");
+                voice.warn("--text: no words given");
                 Err(ExitCode::from(2))
             }
             words => Ok(words),
@@ -162,13 +163,13 @@ impl Filter {
 
     /// Turns each id or title given into the id it asks for. A value that is on no list is a
     /// wrong command line; a filter that needs the lists in a repository without them says so.
-    pub fn resolve(&mut self, repo: &Repo) -> Result<(), ExitCode> {
+    pub fn resolve(&mut self, repo: &Repo, voice: &mut Voice) -> Result<(), ExitCode> {
         let on_a_list =
             [&self.group, &self.machine, &self.fails, &self.method, &self.part, &self.hold_back, &self.faults_from, &self.tick, &self.kind];
         if on_a_list.iter().all(|option| option.is_none()) {
             return Ok(());
         }
-        let lists = ask::lists(repo)?;
+        let lists = ask::lists(repo, voice)?;
         fn items(items: &Option<Vec<Item>>) -> Vec<(&str, &str)> {
             items.iter().flatten().map(|item| (item.id.as_str(), item.title.as_str())).collect()
         }
@@ -202,7 +203,7 @@ impl Filter {
         ];
         for (option, value, on, list) in checks {
             if let Some(typed) = value {
-                *typed = ask::on_the_list(option, typed, &on, list)?;
+                *typed = ask::on_the_list(option, typed, &on, list, voice)?;
             }
         }
         Ok(())
@@ -255,29 +256,29 @@ fn verdict_of(case: &Case, hypothesis: &Hypothesis) -> Option<Verdict> {
 
 /// What `ea cases` refuses in its options before the lists are asked: another status beside a
 /// filter, and an empty `--text`.
-pub fn cases_asked(filter: &Filter) -> Result<(), ExitCode> {
+pub fn cases_asked(filter: &Filter, voice: &mut Voice) -> Result<(), ExitCode> {
     if filter.not_done().is_some() && !filter.asks_nothing() {
-        eprintln!("ea: --status: a case that is not done is listed by its status alone, so no other filter may stand beside it");
+        voice.warn("--status: a case that is not done is listed by its status alone, so no other filter may stand beside it");
         return Err(ExitCode::from(2));
     }
-    filter.words().map(|_| ())
+    filter.words(voice).map(|_| ())
 }
 
 /// What `ea hypotheses` and `ea records` refuse in their options before the lists are asked.
-pub fn of_done_cases_asked(filter: &Filter) -> Result<(), ExitCode> {
-    of_done_cases(filter)?;
-    filter.words().map(|_| ())
+pub fn of_done_cases_asked(filter: &Filter, voice: &mut Voice) -> Result<(), ExitCode> {
+    of_done_cases(filter, voice)?;
+    filter.words(voice).map(|_| ())
 }
 
 /// `ea cases`: the done cases that pass, each with its short name, and under it its questions,
 /// its machine kind, its methods and how its hypotheses ended. With another status: the cases
 /// that have it, by their folders.
-pub fn cases(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitCode> {
-    cases_asked(filter)?;
+pub fn cases(repo: &Repo, filter: &Filter, form: Form, voice: &mut Voice) -> Result<String, ExitCode> {
+    cases_asked(filter, voice)?;
     if let Some(status) = filter.not_done() {
         return Ok(in_progress(repo, status, form));
     }
-    let words = filter.words()?;
+    let words = filter.words(voice)?;
     let mut cases = filter.cases(repo)?;
     cases.retain(|case| {
         let tags = case.tags.as_ref();
@@ -333,9 +334,9 @@ pub fn cases(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitCod
 
 /// `ea hypotheses`: the hypotheses of the cases that pass, narrowed by kind, by verdict and by
 /// words in the statement. Each with its case, its kind and its verdict, and its statement under.
-pub fn hypotheses(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitCode> {
-    of_done_cases(filter)?;
-    let words = filter.words()?;
+pub fn hypotheses(repo: &Repo, filter: &Filter, form: Form, voice: &mut Voice) -> Result<String, ExitCode> {
+    of_done_cases(filter, voice)?;
+    let words = filter.words(voice)?;
     let cases = filter.cases(repo)?;
     let listed: Vec<(&Case, &Hypothesis)> = cases
         .iter()
@@ -410,9 +411,9 @@ impl Lesson<'_> {
 /// pass, whatever the machine. Each case is a block: its head, its machine kind and methods, then a line for each
 /// lesson. Words are matched against the lessons themselves, and a case is listed when any of
 /// its lessons is left.
-pub fn lessons(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitCode> {
-    of_done_cases(filter)?;
-    let words = filter.words()?;
+pub fn lessons(repo: &Repo, filter: &Filter, form: Form, voice: &mut Voice) -> Result<String, ExitCode> {
+    of_done_cases(filter, voice)?;
+    let words = filter.words(voice)?;
     let cases = filter.cases(repo)?;
     let title_of_rule = |id: &str| repo.rules.iter().find(|rule| rule.id == id).map_or("", |rule| rule.title.as_str());
     let listed: Vec<(&Case, &Tags, Vec<Lesson>)> = cases
@@ -511,9 +512,9 @@ pub fn lessons(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitC
 /// listed, and one that no done case reads says so: it is counted, not opened. Words alone
 /// still find such a record, by its name. Any other filter goes by the cases that read a record
 /// or by its ticks, and leaves it out: the listing then says how many it left out.
-pub fn records(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitCode> {
-    of_done_cases(filter)?;
-    let words = filter.words()?;
+pub fn records(repo: &Repo, filter: &Filter, form: Form, voice: &mut Voice) -> Result<String, ExitCode> {
+    of_done_cases(filter, voice)?;
+    let words = filter.words(voice)?;
     let cases = filter.cases(repo)?;
     let every = filter.asks_nothing();
     let by_name = words.filter(|_| !filter.asks_beside_words());
@@ -536,7 +537,7 @@ pub fn records(repo: &Repo, filter: &Filter, form: Form) -> Result<String, ExitC
     let unread = repo.record_files.iter().filter(|name| !repo.records.iter().any(|record| record.name == **name)).count();
     let left_out = if every || by_name.is_some() { 0 } else { unread };
     if left_out > 0 && form != Form::Text {
-        eprintln!("ea: {}", unread_left_out(left_out, true));
+        voice.warn(&unread_left_out(left_out, true));
     }
 
     // Every done case that reads the record, whichever cases were asked for.
@@ -617,11 +618,11 @@ fn in_progress(repo: &Repo, status: Status, form: Form) -> String {
 }
 
 /// Hypotheses and records are those of done cases: an unfinished case has none that are read.
-fn of_done_cases(filter: &Filter) -> Result<(), ExitCode> {
+fn of_done_cases(filter: &Filter, voice: &mut Voice) -> Result<(), ExitCode> {
     if filter.lists_done_cases() {
         return Ok(());
     }
-    eprintln!("ea: --status: a case that is not done is read for its status alone, so only ea cases lists it");
+    voice.warn("--status: a case that is not done is read for its status alone, so only ea cases lists it");
     Err(ExitCode::from(2))
 }
 

@@ -1,29 +1,32 @@
 # ea loop — demo video source
 
-A 30-second, 16:9, seamlessly-looping product demo of `ea` (the equipment-analysis
-workbench): the **make → test → keep** workflow, shown through real CLI output.
+A 36-second, 16:9, seamlessly-looping bilingual product demo (`?lang=en|ko`) of `ea`
+(the equipment-analysis workbench): the **make → test → keep** workflow, MCP integration
+(`ea mcp --print-config`), and SHA-256 self-upgrade (`ea --upgrade --apply`).
 
-- `ea.html` — the demo. Self-contained; `window.seek(t)` draws any frame of time `t`.
-- `render.mjs` — renders `ea.html` to stills or an MP4 (optional motion blur).
+- `ea.html` — the demo (`?lang=en` default or `?lang=ko`). Self-contained; `window.seek(t)` draws any frame of time `t`.
+- `render.mjs` — renders `ea.html` to stills or an MP4 (optional motion blur and `--lang en|ko`).
 
 ## Render
 
 Draft (fast, no motion blur):
 
 ```sh
-node render.mjs ea.html draft.mp4 30 1 4
+node render.mjs ea.html draft-en.mp4 30 1 4 --lang en
+node render.mjs ea.html draft-ko.mp4 30 1 4 --lang ko
 ```
 
 Final (60 fps, motion blur):
 
 ```sh
-node render.mjs ea.html final.mp4 60 8 4
+node render.mjs ea.html final-en.mp4 60 8 4 --lang en
+node render.mjs ea.html final-ko.mp4 60 8 4 --lang ko
 ```
 
 Stills (contact sheet):
 
 ```sh
-node render.mjs ea.html sheet.png --stills 0.5,3,5,8,12,14.5,20.5,28
+node render.mjs ea.html sheet-en.png --stills 3.5,10,15,21.5,28.5,32.5 --lang en
 ```
 
 Requirements: Node ≥ 18, Playwright (resolved here from the global `@playwright/cli`

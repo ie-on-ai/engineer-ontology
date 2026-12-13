@@ -193,19 +193,19 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 
 | System | Archive |
 |---|---|
-| macOS 11 or later, Apple silicon | `engineer-ontology-v0.2.1-aarch64-apple-darwin.tar.gz` |
-| Linux, x86_64 | `engineer-ontology-v0.2.1-x86_64-unknown-linux-musl.tar.gz` |
-| Linux, arm64 | `engineer-ontology-v0.2.1-aarch64-unknown-linux-musl.tar.gz` |
-| Windows, x86_64 | `engineer-ontology-v0.2.1-x86_64-pc-windows-msvc.zip` |
+| macOS 11 or later, Apple silicon | `engineer-ontology-v0.3.0-aarch64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `engineer-ontology-v0.3.0-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, arm64 | `engineer-ontology-v0.3.0-aarch64-unknown-linux-musl.tar.gz` |
+| Windows, x86_64 | `engineer-ontology-v0.3.0-x86_64-pc-windows-msvc.zip` |
 
-The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in) and `workbench/`. The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
+The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, `skills/` (`equipment-analysis/SKILL.md`), and `workbench/` (`docs/` + `rules/`). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
 
 On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing                     # macOS; on Linux: sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf engineer-ontology-v0.2.1-aarch64-apple-darwin.tar.gz
-cd engineer-ontology-v0.2.1-aarch64-apple-darwin
+tar -xzf engineer-ontology-v0.3.0-aarch64-apple-darwin.tar.gz
+cd engineer-ontology-v0.3.0-aarch64-apple-darwin
 ./ea --version
 ./ea check --root workbench
 ./ea methods --root workbench --for uci-secom
@@ -215,9 +215,9 @@ cd engineer-ontology-v0.2.1-aarch64-apple-darwin
 On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 engineer-ontology-v0.2.1-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
-Expand-Archive engineer-ontology-v0.2.1-x86_64-pc-windows-msvc.zip -DestinationPath .
-cd engineer-ontology-v0.2.1-x86_64-pc-windows-msvc
+Get-FileHash -Algorithm SHA256 engineer-ontology-v0.3.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
+Expand-Archive engineer-ontology-v0.3.0-x86_64-pc-windows-msvc.zip -DestinationPath .
+cd engineer-ontology-v0.3.0-x86_64-pc-windows-msvc
 .\ea.exe --version
 .\ea.exe check --root workbench
 .\ea.exe methods --root workbench --for uci-secom
@@ -227,6 +227,15 @@ cd engineer-ontology-v0.2.1-x86_64-pc-windows-msvc
 The programs are not signed. When macOS will not open `ea` because it cannot check it for malicious software, remove the mark the download left: `xattr -d com.apple.quarantine ea onto`. When Windows SmartScreen stops a program, choose "More info", then "Run anyway".
 
 `ea reproduce` runs a case again from its data. It needs git, curl and R's `Rscript` on `PATH`, and a workbench that git tracks, such as a clone of this repository.
+
+### Upgrade
+
+Both `ea` and `onto` can check GitHub Releases from outside any repository and update themselves in place after verifying the downloaded archive against `SHA256SUMS` (replacing only the binary, leaving `workbench/` untouched):
+
+```sh
+ea --upgrade           # check if a newer release is out (or: ea upgrade --json)
+ea --upgrade --apply   # download, verify SHA-256, and replace the binary (same for `onto`)
+```
 
 ### Build from source
 
@@ -320,7 +329,12 @@ python3 -m http.server 8000
 
 ## Wiring Into Claude Code, Codex, or Antigravity
 
-Copy the pre-flight and post-flight loop from [`AGENTS.md`](AGENTS.md) into your project's `AGENTS.md` / `CLAUDE.md`. No server, vector DB, or MCP auth is required to get started.
+No database server or API key is required. You can either copy the pre-flight and post-flight rules from [`AGENTS.md`](AGENTS.md) into your repository, or connect any MCP-capable harness directly over stdio with the bundled guides (`skills/equipment-analysis/SKILL.md`, `five-questions.md`, `casebook.md`, `rules/`, `AGENTS.md`):
+
+```sh
+./ea mcp --print-config              # prints snippets for Claude Code, Codex, and Antigravity
+./ea mcp --print-config claude-code  # or codex | antigravity | json
+```
 
 ## Licenses
 

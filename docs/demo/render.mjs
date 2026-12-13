@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // render.mjs — turn a seek(t) page into an MP4 (optional motion blur) or a stills contact sheet.
-//   node render.mjs page.html out.mp4 [fps=30] [subframes=1] [workers=4]
-//   node render.mjs page.html sheet.png --stills 0.5,1.2,3
+//   node render.mjs page.html out.mp4 [fps=30] [subframes=1] [workers=4] [--lang en|ko]
+//   node render.mjs page.html sheet.png --stills 0.5,1.2,3 [--lang en|ko]
 // Audio is NOT synthesised here; a music bed is added separately (see the project notes).
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
@@ -11,8 +11,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [, , html, out, a3 = '30', a4 = '1', a5 = '4'] = process.argv;
-if (!html || !out) { console.log('usage: node render.mjs page.html out.mp4 [fps] [subframes] [workers] | --stills t1,t2,...'); process.exit(1); }
+const rawArgs = process.argv.slice(2);
+let lang = process.env.DEMO_LANG || '';
+const pos = [];
+for (let i = 0; i < rawArgs.length; i++) {
+  if (rawArgs[i] === '--lang' && i + 1 < rawArgs.length) { lang = rawArgs[++i]; }
+  else if (rawArgs[i].startsWith('--lang=')) { lang = rawArgs[i].slice(7); }
+  else { pos.push(rawArgs[i]); }
+}
+const [html, out, a3 = '30', a4 = '1', a5 = '4'] = pos;
+if (!html || !out) { console.log('usage: node render.mjs page.html out.mp4 [fps] [subframes] [workers] [--lang en|ko] | --stills t1,t2,... [--lang en|ko]'); process.exit(1); }
 const run = (args) => new Promise((res, rej) => { const p = spawn('ffmpeg', args, { stdio: 'inherit' }); p.on('close', c => c ? rej(new Error('ffmpeg ' + c)) : res()); });
 
 // playwright-core without a local npm install (reuse the global @playwright/cli, same as making-motion-explainers).
@@ -48,7 +56,8 @@ function findChromium() {
 
 const pw = loadPlaywright();
 const executablePath = findChromium();
-const url = pathToFileURL(path.resolve(html)).href + '?render';
+const qs = lang ? `?render&lang=${encodeURIComponent(lang)}` : '?render';
+const url = pathToFileURL(path.resolve(html)).href + qs;
 const browser = await pw.chromium.launch({ args: ['--allow-file-access-from-files', '--force-color-profile=srgb', '--hide-scrollbars'], ...(executablePath ? { executablePath } : {}) });
 
 const probe = await browser.newPage();
@@ -106,7 +115,7 @@ await Promise.all(Array.from({ length: workers }, async (_, w) => {
 }));
 const list = base + '_segs.txt';
 writeFileSync(list, segs.filter(Boolean).map(s => `file '${path.resolve(s)}'`).join('\n'));
-await run(['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent]);
+await run(['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', '-map_metadata', '-1', silent]);
 segs.filter(Boolean).forEach(s => rmSync(s)); rmSync(list);
 console.log(`\nvideo -> ${silent}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
 await browser.close();

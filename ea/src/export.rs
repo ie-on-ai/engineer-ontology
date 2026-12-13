@@ -25,7 +25,7 @@ const FILES: [&str; 6] =
 /// read first, so a file that does not read is said before `export/` is made or any file is
 /// written.
 pub(crate) fn export_catalog(root: &Path) -> Result<(), ExitCode> {
-    let repo = crate::read_to_look_up(root)?;
+    let repo = crate::voice::standard(|voice| crate::read_to_look_up(root, voice))?;
 
     // The exported cases: every record they read is in the books and published `yes`.
     let exported: Vec<&Case> = repo.cases.iter().filter(|case| case.records_read().iter().all(|name| published(&repo, name))).collect();

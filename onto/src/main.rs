@@ -1,21 +1,60 @@
 //! onto: the books a repository declares in its `ontology.json`, read from its files as they are.
 
-use clap::{Parser, Subcommand};
+mod upgrade;
+
+use clap::error::ErrorKind;
+use clap::{CommandFactory, Parser, Subcommand};
 use frame::problem::Problem;
 use onto::{books, counts, declaration, documents, index, sql};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 #[derive(Parser)]
-#[command(name = "onto", version, about = "The books a repository declares in its ontology.json, read from its files as they are")]
+#[command(
+    name = "onto",
+    version,
+    about = "The books a repository declares in its ontology.json, read from its files as they are",
+    arg_required_else_help = true,
+    after_help = AFTER_HELP
+)]
 struct Cli {
     /// The repository's root. Without it: ONTO_ROOT, else the nearest folder above that holds ontology.json.
     #[arg(long, global = true, value_name = "DIR")]
     root: Option<PathBuf>,
 
+    /// Check for a newer release of onto, as `onto upgrade` does; needs no repository.
+    #[arg(long)]
+    upgrade: bool,
+
+    /// With --upgrade: download the release, check its SHA-256 and replace this program.
+    #[arg(long, requires = "upgrade")]
+    apply: bool,
+
+    /// With --upgrade --apply: install into DIR, not in place of this program.
+    #[arg(long, value_name = "DIR", requires = "upgrade")]
+    dir: Option<PathBuf>,
+
     #[command(subcommand)]
-    command: Command,
+    command: Option<Command>,
 }
+
+/// The guide after the options in `onto --help`.
+const AFTER_HELP: &str = "\
+Commands on a repository's books (run inside one, or give --root DIR):
+  check, counts                             the books against the declaration, and their counts
+  write                                     the generated text in the declared documents
+  index, sql                                the books compiled for SQL, and one query on them
+
+Standalone commands (no repository needed):
+  upgrade [--apply] [--json] [--dir DIR]    check for a newer release; --apply installs it
+  --upgrade [--apply] [--dir DIR]           the same, as a flag
+
+Examples:
+  onto check                  do the books agree with the declaration?
+  onto write --check          is the generated text up to date?
+  onto index && onto sql \"SELECT count(*) FROM record\"
+  onto upgrade                is a newer release out?
+  onto upgrade --apply        install it, after checking its SHA-256";
 
 #[derive(Subcommand)]
 enum Command {
@@ -53,6 +92,18 @@ enum Command {
         /// The statement.
         query: String,
     },
+    /// Check for a newer release of onto, and with --apply install it; needs no repository.
+    Upgrade {
+        /// Download the release for this system, check its SHA-256 against SHA256SUMS, and replace this program.
+        #[arg(long)]
+        apply: bool,
+        /// Print the result as JSON.
+        #[arg(long)]
+        json: bool,
+        /// With --apply: install into DIR, not in place of this program.
+        #[arg(long, value_name = "DIR")]
+        dir: Option<PathBuf>,
+    },
 }
 
 /// `NAME=ROOT`, split at the first `=`. NAME is judged by `onto::sql`.
@@ -78,6 +129,14 @@ fn the_root(given: Option<PathBuf>) -> Result<PathBuf, String> {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    // The upgrade needs no repository, so it is done before the root is looked for.
+    let command = match (cli.command, cli.upgrade) {
+        (Some(_), true) => Cli::command().error(ErrorKind::ArgumentConflict, "--upgrade cannot be used with a command").exit(),
+        (None, true) => return upgrade::run(cli.apply, false, cli.dir.as_deref()),
+        (None, false) => Cli::command().error(ErrorKind::MissingSubcommand, "'onto' requires a subcommand but one was not provided").exit(),
+        (Some(Command::Upgrade { apply, json, dir }), false) => return upgrade::run(apply, json, dir.as_deref()),
+        (Some(command), false) => command,
+    };
     let root = match the_root(cli.root) {
         Ok(root) => root,
         Err(what) => {
@@ -85,13 +144,14 @@ fn main() -> ExitCode {
             return ExitCode::from(1);
         }
     };
-    match cli.command {
+    match command {
         Command::Check => check_the_books(&root),
         Command::Counts { json } => print_the_counts(&root, json),
         Command::Write { check } => write_the_generated_text(&root, check),
         Command::Index { check: false } => build_the_index(&root),
         Command::Index { check: true } => check_the_index(&root),
         Command::Sql { json, stale_ok, with, query } => run_the_sql(&root, &sql::Ask { query, json, stale_ok, with }),
+        Command::Upgrade { apply, json, dir } => upgrade::run(apply, json, dir.as_deref()),
     }
 }
 

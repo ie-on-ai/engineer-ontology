@@ -91,6 +91,16 @@ jobs:
           fi
           cd "$RUNNER_TEMP/smoke/engineer-ontology-v$v-${{ matrix.target }}"
           [ "$(./ea$exe --version | tr -d '\r')" = "ea $v" ]
+          ./ea$exe --help | grep -q 'upgrade'
+          ./onto$exe --help | grep -q 'upgrade'
+          ./ea$exe mcp --print-config json >/dev/null
+          mcp_out=$(printf '%s\n%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ea_list_guides","arguments":{}}}' \
+            | ./ea$exe mcp)
+          for g in skill/equipment-analysis agents docs/five-questions docs/casebook rules/measuring; do
+            echo "$mcp_out" | grep -q "$g"
+          done
           ./ea$exe check --root workbench
           ./onto$exe check --root workbench
           ./ea$exe write --check --root workbench
