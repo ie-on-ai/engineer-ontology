@@ -146,6 +146,7 @@ Since the 19th-century Industrial Revolution, **equipment** has been the physica
 | `workbench/cases/` | 20 closed cases: 5 full cards with `case.json`, `tags.json`, `card.json`, scripts, and reports, and 15 carried as experience only (`case.json`, `tags.json`, verdicts; no data). How to read them: [`workbench/docs/casebook.md`](workbench/docs/casebook.md) |
 | `workbench/rules/` | 44 analytical rules in 3 files, distilled from the 20 cases |
 | `workbench/docs/five-questions.md` | The 5 shop-floor equipment questions |
+| `docs/workflow.md` | Onboarding FAQ ("Do I need `equipment-cards` or R?"), 4-step workflow, `same_as`, and Turtle export |
 | `skills/equipment-analysis/SKILL.md` | Agent skill wiring the 5 questions to algorithm selection and hypothesis verification |
 | `AGENTS.md`, `CLAUDE.md` | Drop-in harness instructions for Claude Code, Codex, and Antigravity |
 | `.github/` | The release workflow, and its two scripts: the archive for one system, and that system's third-party license notices |
@@ -172,7 +173,11 @@ Fifteen more closed cases are carried as experience only: wind turbines (11), ba
 
 ## Use It on Your Own Equipment
 
-The casebook answers the questions an engineer asks before an analysis. Your data stay on your machine: the tools read only the casebook and, when you give one, a short description of your data. In the commands below, `ea` stands for `cargo run --quiet --bin ea --`.
+> **Before you start — what do I need vs. not need?**
+> - **You DO need:** (1) the unpacked `engineer-ontology` release archive (`ea`, `onto`, `workbench/`, `skills/`, `docs/workflow.md`, `AGENTS.md`), (2) one 7-line JSON shape descriptor for your dataset (keeping all raw plant data on your machine), and (3) your own analysis tool (**Python**, R, MATLAB, Julia, or SQL) for analyzing your sensor/log files.
+> - **You do NOT need:** to clone [`ie-on-ai/equipment-cards`](https://github.com/ie-on-ai/equipment-cards) or install R (`Rscript` + `equipment-cards` are only needed if you want to re-run the R scripts in the 5 public reference cards via `ea run` / `ea reproduce`). See the step-by-step guide and clean private-workbench starter in [`docs/workflow.md`](docs/workflow.md).
+
+The casebook answers the questions an engineer asks before an analysis. Your data stay on your machine: the tools read only the casebook and, when you give one, a short description of your data. In the commands below, `ea` stands for `cargo run --quiet --bin ea --`:
 
 | Your question | Ask | What you get |
 |---|---|---|
@@ -193,19 +198,19 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 
 | System | Archive |
 |---|---|
-| macOS 11 or later, Apple silicon | `engineer-ontology-v0.3.0-aarch64-apple-darwin.tar.gz` |
-| Linux, x86_64 | `engineer-ontology-v0.3.0-x86_64-unknown-linux-musl.tar.gz` |
-| Linux, arm64 | `engineer-ontology-v0.3.0-aarch64-unknown-linux-musl.tar.gz` |
-| Windows, x86_64 | `engineer-ontology-v0.3.0-x86_64-pc-windows-msvc.zip` |
+| macOS 11 or later, Apple silicon | `engineer-ontology-v0.4.0-aarch64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `engineer-ontology-v0.4.0-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, arm64 | `engineer-ontology-v0.4.0-aarch64-unknown-linux-musl.tar.gz` |
+| Windows, x86_64 | `engineer-ontology-v0.4.0-x86_64-pc-windows-msvc.zip` |
 
-The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, `skills/` (`equipment-analysis/SKILL.md`), and `workbench/` (`docs/` + `rules/`). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
+The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), and `workbench/` (`docs/` + `rules/`). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
 
 On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing                     # macOS; on Linux: sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf engineer-ontology-v0.3.0-aarch64-apple-darwin.tar.gz
-cd engineer-ontology-v0.3.0-aarch64-apple-darwin
+tar -xzf engineer-ontology-v0.4.0-aarch64-apple-darwin.tar.gz
+cd engineer-ontology-v0.4.0-aarch64-apple-darwin
 ./ea --version
 ./ea check --root workbench
 ./ea methods --root workbench --for uci-secom
@@ -215,9 +220,9 @@ cd engineer-ontology-v0.3.0-aarch64-apple-darwin
 On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 engineer-ontology-v0.3.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
-Expand-Archive engineer-ontology-v0.3.0-x86_64-pc-windows-msvc.zip -DestinationPath .
-cd engineer-ontology-v0.3.0-x86_64-pc-windows-msvc
+Get-FileHash -Algorithm SHA256 engineer-ontology-v0.4.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
+Expand-Archive engineer-ontology-v0.4.0-x86_64-pc-windows-msvc.zip -DestinationPath .
+cd engineer-ontology-v0.4.0-x86_64-pc-windows-msvc
 .\ea.exe --version
 .\ea.exe check --root workbench
 .\ea.exe methods --root workbench --for uci-secom
@@ -325,11 +330,14 @@ cargo run --quiet --bin ea -- export --root workbench
 python3 -m http.server 8000
 # Open http://localhost:8000/ea/explorer/?data=../../workbench/export
 # (Or open ea/explorer/index.html directly via file:// and pick workbench/export/)
+
+# 7. Export derived RDF Turtle 1.1 (supports optional list `same_as` + declaration `prefixes`)
+cargo run --quiet --bin onto -- export --format turtle --root workbench --out /tmp/workbench.ttl
 ```
 
 ## Wiring Into Claude Code, Codex, or Antigravity
 
-No database server or API key is required. You can either copy the pre-flight and post-flight rules from [`AGENTS.md`](AGENTS.md) into your repository, or connect any MCP-capable harness directly over stdio with the bundled guides (`skills/equipment-analysis/SKILL.md`, `five-questions.md`, `casebook.md`, `rules/`, `AGENTS.md`):
+No database server or API key is required. You can either copy the pre-flight and post-flight rules from [`AGENTS.md`](AGENTS.md) into your repository, or connect any MCP-capable harness directly over stdio with the bundled guides (`skills/equipment-analysis/SKILL.md`, `docs/workflow.md`, `five-questions.md`, `casebook.md`, `rules/`, `AGENTS.md`):
 
 ```sh
 ./ea mcp --print-config              # prints snippets for Claude Code, Codex, and Antigravity

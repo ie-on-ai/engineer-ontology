@@ -371,3 +371,80 @@ fn the_exported_files_match_the_listings() {
         }
     }
 }
+
+/// Gives some items of the default books' lists a `same_as`, and declares the parts list so
+/// that its items are read through the declaration too.
+fn with_same_as(s: &Scratch) {
+    put(
+        &s.root,
+        "lists/parts.json",
+        r#"[
+  {"id": "shaft-seal", "title": "shaft seal", "machines": ["pump"], "same_as": ["std:SEAL"]},
+  {"id": "ram", "title": "ram", "machines": ["press"]}
+]
+"#,
+    );
+    edit(&s.root, "ontology.json", |v| {
+        v["lists"].as_array_mut().unwrap().push(json!({"name": "parts", "file": "lists/parts.json", "ids": "[].id"}));
+    });
+    edit(&s.root, "lists/equipment.json", |v| {
+        v[0]["same_as"] = json!(["std:FM"]);
+        v[0]["machines"][0]["same_as"] = json!(["std:PU", "https://example.org/pump"]);
+        v[0]["machines"][1]["same_as"] = json!([]);
+    });
+    edit(&s.root, "lists/goes-wrong.json", |v| v[0]["same_as"] = json!(["urn:x:leak", "ko:누설"]));
+}
+
+#[test]
+fn same_as_is_passed_through_on_the_list_items_that_have_it() {
+    let s = copy_of("books");
+    with_same_as(&s);
+    let (code, out, err) = ea(&s.root, &["check"]);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    let (code, out, err) = export(&s);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    let lists = read_json(&s.root, "export/lists.json");
+    assert_eq!(
+        lists["equipment"][0],
+        json!({
+            "id": "fluid-machines",
+            "title": "Fluid machines",
+            "does": "move a liquid or a gas",
+            "same_as": ["std:FM"],
+            "machines": [
+                {"id": "pump", "title": "pump", "same_as": ["std:PU", "https://example.org/pump"]},
+                {"id": "compressor", "title": "compressor"}
+            ]
+        })
+    );
+    assert_eq!(lists["equipment"][1]["machines"], json!([{"id": "press", "title": "press"}]));
+    assert!(lists["equipment"][1].get("same_as").is_none(), "{lists}");
+    assert_eq!(
+        lists["goes_wrong"],
+        json!([
+            {"id": "leak", "title": "leak", "means": "the fluid gets out where it should not", "same_as": ["urn:x:leak", "ko:누설"]},
+            {"id": "drift", "title": "drift", "means": "a level moves slowly away from where it was"}
+        ])
+    );
+    assert_eq!(
+        lists["parts"],
+        json!([
+            {"id": "shaft-seal", "title": "shaft seal", "machines": ["pump"], "same_as": ["std:SEAL"]},
+            {"id": "ram", "title": "ram", "machines": ["press"]}
+        ])
+    );
+    assert!(lists["hold_back"].as_array().unwrap().iter().all(|item| item.get("same_as").is_none()), "{lists}");
+}
+
+#[test]
+fn lists_json_is_byte_identical_while_no_item_has_a_same_as() {
+    let s = copy_of("books");
+    export(&s);
+    let before = std::fs::read_to_string(s.root.join("export/lists.json")).unwrap();
+    assert!(!before.contains("same_as"), "{before}");
+    edit(&s.root, "lists/goes-wrong.json", |v| v[0]["same_as"] = json!([]));
+    edit(&s.root, "lists/equipment.json", |v| v[0]["machines"][0]["same_as"] = json!([]));
+    let (code, out, err) = export(&s);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    assert_eq!(std::fs::read_to_string(s.root.join("export/lists.json")).unwrap(), before);
+}

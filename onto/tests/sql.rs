@@ -156,6 +156,30 @@ fn with_another_repository() {
 }
 
 #[test]
+fn same_as_joins_two_repositories_that_name_things_differently() {
+    let here = copy_of("track");
+    edit(&here.root, "lists/families.json", |v| {
+        v[0]["same_as"] = serde_json::json!(["std:LP"]);
+        v[1]["same_as"] = serde_json::json!(["std:G"]);
+    });
+    let other = copy_of("track");
+    edit(&other.root, "lists/families.json", |v| {
+        v[0]["same_as"] = serde_json::json!(["https://example.org/b/lp", "std:LP"]);
+        v[2]["same_as"] = serde_json::json!(["std:G"]);
+    });
+    for root in [&here.root, &other.root] {
+        assert_eq!(onto(root, &["write"]).0, 0);
+        let (code, out, err) = onto(root, &["index"]);
+        assert_eq!(code, 0, "{out}{err}");
+    }
+    let with = format!("other={}", other.root.display());
+    let query = "SELECT a.id AS here, b.id AS there, a.target FROM same_as AS a JOIN other.same_as AS b \
+                 ON a.list = b.list AND a.target = b.target WHERE a.list = 'families' ORDER BY a.target";
+    let (code, out, err) = onto(&here.root, &["sql", "--with", &with, query]);
+    assert_eq!((code, out.as_str(), err.as_str()), (0, "here\tthere\ttarget\ngraph\tqueue\tstd:G\nlp\tlp\tstd:LP\n", ""));
+}
+
+#[test]
 fn a_path_with_odd_characters_attaches() {
     let copy = indexed();
     let odd = common::empty("odd");

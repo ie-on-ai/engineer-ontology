@@ -98,13 +98,14 @@ jobs:
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"smoke","version":"0"}}}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ea_list_guides","arguments":{}}}' \
             | ./ea$exe mcp)
-          for g in skill/equipment-analysis agents docs/five-questions docs/casebook rules/measuring; do
+          for g in skill/equipment-analysis agents docs/workflow docs/five-questions docs/casebook rules/measuring; do
             echo "$mcp_out" | grep -q "$g"
           done
           ./ea$exe check --root workbench
           ./onto$exe check --root workbench
           ./ea$exe write --check --root workbench
           ./onto$exe index --root workbench
+          ./onto$exe export --format turtle --root workbench | grep -q 'skos:ConceptScheme'
           if [ "$RUNNER_OS" = macOS ]; then otool -l ea | grep -A4 LC_BUILD_VERSION | grep -q 'minos 11.0'; fi
           if [ "$RUNNER_OS" = Linux ]; then
             file ea | grep -Eq 'static(ally|-pie) linked'

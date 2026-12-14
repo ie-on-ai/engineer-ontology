@@ -1,6 +1,6 @@
 //! The declaration: `ontology.json`, read into types, with every fault named by its place.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -25,6 +25,10 @@ pub struct Declaration {
     pub uses: Vec<UseDecl>,
     pub counts: Vec<CountDecl>,
     pub tables: Vec<TableDecl>,
+    /// The short names a `same_as` entry may begin with, each to the URI it stands for; empty
+    /// when the key is absent. Nothing here is fetched: the bases are for the views derived from
+    /// the books.
+    pub prefixes: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -131,6 +135,19 @@ fn at(key: &str, name: &str) -> String {
 
 fn is_name(text: &str) -> bool {
     !text.is_empty() && !text.contains('=') && !text.chars().any(char::is_whitespace)
+}
+
+/// `[a-z][a-z0-9_-]*`: the name of a prefix under `prefixes`.
+fn is_prefix_name(text: &str) -> bool {
+    let mut chars = text.chars();
+    chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
+}
+
+/// An absolute `http://` or `https://` URI with something after the scheme, and no space.
+fn is_base(text: &str) -> bool {
+    let rest = text.strip_prefix("https://").or_else(|| text.strip_prefix("http://"));
+    rest.is_some_and(|rest| !rest.is_empty()) && !text.chars().any(char::is_whitespace)
 }
 
 struct Ctx {
@@ -343,7 +360,7 @@ fn parse_into(cx: &mut Ctx, text: &str) -> Option<Declaration> {
     let top = cx.object(
         "",
         &value,
-        &["version", "prefix", "documents", "texts", "records", "lists", "uses", "counts", "tables"],
+        &["version", "prefix", "prefixes", "documents", "texts", "records", "lists", "uses", "counts", "tables"],
         &["version", "prefix"],
     )?;
 
@@ -358,6 +375,27 @@ fn parse_into(cx: &mut Ctx, text: &str) -> Option<Declaration> {
             prefix = p.to_string();
         } else {
             cx.add("prefix", "not a prefix: letters, digits, - and _");
+        }
+    }
+    let mut prefixes = BTreeMap::new();
+    if let Some(v) = top.get("prefixes") {
+        match v.as_object() {
+            None => cx.add("prefixes", "not an object"),
+            Some(map) => {
+                for (name, base) in map {
+                    let key = at("prefixes", name);
+                    if !is_prefix_name(name) {
+                        cx.add(&key, "not a prefix name: a lowercase letter, then lowercase letters, digits, - and _");
+                    }
+                    match base.as_str() {
+                        None => cx.add(&key, "not a string"),
+                        Some(b) if !is_base(b) => cx.add(&key, "not a base: an absolute http:// or https:// URI, without spaces"),
+                        Some(b) => {
+                            prefixes.insert(name.clone(), b.to_string());
+                        }
+                    }
+                }
+            }
         }
     }
     let documents = top.get("documents").map(|v| cx.selection("documents", v)).unwrap_or_default();
@@ -560,7 +598,7 @@ fn parse_into(cx: &mut Ctx, text: &str) -> Option<Declaration> {
         }
     }
 
-    Some(Declaration { prefix, documents, texts, kinds, lists, uses, counts, tables })
+    Some(Declaration { prefix, documents, texts, kinds, lists, uses, counts, tables, prefixes })
 }
 
 /// Reads `root/ontology.json` and parses it.
@@ -821,6 +859,40 @@ mod tests {
     fn read_reports_a_missing_file() {
         let got = read(Path::new("/nonexistent-root-for-onto")).unwrap_err();
         assert_eq!(got[0].to_string(), "ontology.json: file: cannot be read (NotFound)");
+    }
+
+    #[test]
+    fn prefixes_read_and_are_none_when_absent() {
+        let d = parse(&with(r#""prefixes": {"std": "https://example.org/standards/", "plant-2_b": "http://example.org/b#"}"#)).unwrap();
+        let got: Vec<(&str, &str)> = d.prefixes.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        assert_eq!(got, [("plant-2_b", "http://example.org/b#"), ("std", "https://example.org/standards/")]);
+        assert!(parse(TRACK).unwrap().prefixes.is_empty());
+        assert!(parse(&with(r#""prefixes": {}"#)).unwrap().prefixes.is_empty());
+    }
+
+    #[test]
+    fn a_prefix_is_a_lowercase_name_for_an_http_base() {
+        assert_eq!(problems(&with(r#""prefixes": ["std"]"#)), ["ontology.json: prefixes: not an object"]);
+        let got = problems(&with(
+            r#""prefixes": {"Std": "https://example.org/", "9x": "https://example.org/", "a b": "https://example.org/",
+                "ok": "https://example.org/", "num": 1, "ftp": "ftp://example.org/", "bare": "https://",
+                "spaced": "https://example.org/a b", "rel": "example.org/"}"#,
+        ));
+        let name = "not a prefix name: a lowercase letter, then lowercase letters, digits, - and _";
+        let base = "not a base: an absolute http:// or https:// URI, without spaces";
+        assert_eq!(
+            got,
+            [
+                format!("ontology.json: prefixes.9x: {name}"),
+                format!("ontology.json: prefixes.Std: {name}"),
+                format!("ontology.json: prefixes.a b: {name}"),
+                format!("ontology.json: prefixes.bare: {base}"),
+                format!("ontology.json: prefixes.ftp: {base}"),
+                "ontology.json: prefixes.num: not a string".to_string(),
+                format!("ontology.json: prefixes.rel: {base}"),
+                format!("ontology.json: prefixes.spaced: {base}"),
+            ]
+        );
     }
 
     #[test]

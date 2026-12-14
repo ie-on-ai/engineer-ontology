@@ -3,9 +3,9 @@
 mod upgrade;
 
 use clap::error::ErrorKind;
-use clap::{CommandFactory, Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 use frame::problem::Problem;
-use onto::{books, counts, declaration, documents, index, sql};
+use onto::{books, counts, declaration, documents, index, sql, turtle};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -44,6 +44,8 @@ Commands on a repository's books (run inside one, or give --root DIR):
   check, counts                             the books against the declaration, and their counts
   write                                     the generated text in the declared documents
   index, sql                                the books compiled for SQL, and one query on them
+  export --format turtle [--base IRI] [--out FILE]
+                                            the books as RDF in Turtle, derived from the files
 
 Standalone commands (no repository needed):
   upgrade [--apply] [--json] [--dir DIR]    check for a newer release; --apply installs it
@@ -53,6 +55,7 @@ Examples:
   onto check                  do the books agree with the declaration?
   onto write --check          is the generated text up to date?
   onto index && onto sql \"SELECT count(*) FROM record\"
+  onto export --format turtle --out books.ttl
   onto upgrade                is a newer release out?
   onto upgrade --apply        install it, after checking its SHA-256";
 
@@ -92,6 +95,18 @@ enum Command {
         /// The statement.
         query: String,
     },
+    /// Write the books as RDF, derived from the files: on standard output, or into --out FILE.
+    Export {
+        /// The format to write.
+        #[arg(long, value_enum)]
+        format: Format,
+        /// The IRI the repository's own resources are named under; by default urn:onto:PREFIX:.
+        #[arg(long, value_name = "IRI")]
+        base: Option<String>,
+        /// Write the whole text into FILE, through a temporary file beside it, not on standard output.
+        #[arg(long, value_name = "FILE")]
+        out: Option<PathBuf>,
+    },
     /// Check for a newer release of onto, and with --apply install it; needs no repository.
     Upgrade {
         /// Download the release for this system, check its SHA-256 against SHA256SUMS, and replace this program.
@@ -104,6 +119,13 @@ enum Command {
         #[arg(long, value_name = "DIR")]
         dir: Option<PathBuf>,
     },
+}
+
+/// The formats `onto export` writes.
+#[derive(Clone, Copy, ValueEnum)]
+enum Format {
+    /// RDF in Turtle 1.1.
+    Turtle,
 }
 
 /// `NAME=ROOT`, split at the first `=`. NAME is judged by `onto::sql`.
@@ -151,6 +173,7 @@ fn main() -> ExitCode {
         Command::Index { check: false } => build_the_index(&root),
         Command::Index { check: true } => check_the_index(&root),
         Command::Sql { json, stale_ok, with, query } => run_the_sql(&root, &sql::Ask { query, json, stale_ok, with }),
+        Command::Export { format, base, out } => export_the_books(&root, format, base.as_deref(), out.as_deref()),
         Command::Upgrade { apply, json, dir } => upgrade::run(apply, json, dir.as_deref()),
     }
 }
@@ -299,6 +322,43 @@ fn run_the_sql(root: &Path, ask: &sql::Ask) -> ExitCode {
         }
         Err(message) => {
             eprintln!("{message}");
+            ExitCode::from(1)
+        }
+    }
+}
+
+/// `onto export`: the declaration's problems, or the books' when a file does not read, and nothing
+/// written; else the books in the format asked for, on standard output or into `out` whole.
+fn export_the_books(root: &Path, format: Format, base: Option<&str>, out: Option<&Path>) -> ExitCode {
+    let decl = match declaration::read(root) {
+        Ok(decl) => decl,
+        Err(problems) => return report(problems),
+    };
+    let base = match turtle::base(base, &decl.prefix) {
+        Ok(base) => base,
+        Err(why) => {
+            eprintln!("onto: --base: {why}");
+            return ExitCode::from(1);
+        }
+    };
+    let books = books::read(root, decl);
+    if books.unread {
+        return report(books.problems);
+    }
+    let text = match format {
+        Format::Turtle => turtle::write(&books, &base, &books.decl.prefixes),
+    };
+    let Some(target) = out else {
+        say(&text);
+        return ExitCode::SUCCESS;
+    };
+    match frame::files::write_atomic(target, &text, ".onto-export") {
+        Ok(()) => {
+            say(&format!("wrote {}\n", target.display()));
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("onto: {}: cannot be written ({e})", target.display());
             ExitCode::from(1)
         }
     }

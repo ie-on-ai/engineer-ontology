@@ -41,7 +41,8 @@ fn meta_and_sources() {
     let copy = copy_of("track");
     onto(&copy.root, &["index"]);
     let db = open(&copy.root);
-    assert_eq!(strings(&db, "SELECT value FROM meta WHERE key = 'schema'"), ["1"]);
+    assert_eq!(strings(&db, "SELECT value FROM meta WHERE key = 'schema'"), ["2"]);
+    assert_eq!(onto::index::SCHEMA, "2");
     let name = copy.root.file_name().unwrap().to_string_lossy().into_owned();
     assert_eq!(strings(&db, "SELECT value FROM meta WHERE key = 'repository'"), [name]);
     assert_eq!(number(&db, "SELECT count(*) FROM source"), 10);
@@ -201,7 +202,7 @@ fn another_schema_is_stale() {
     db.execute("UPDATE meta SET value = '0' WHERE key = 'schema'", []).unwrap();
     drop(db);
     let (code, out, _) = onto(&copy.root, &["index", "--check"]);
-    assert_eq!((code, out), (1, format!("built by schema 0, this onto writes schema 1\n{STALE}")));
+    assert_eq!((code, out), (1, format!("built by schema 0, this onto writes schema 2\n{STALE}")));
 }
 
 #[test]
@@ -264,4 +265,42 @@ fn lists_uses_and_counts_have_their_rows() {
     );
     assert_eq!(number(&db, "SELECT count(*) FROM use WHERE when_field IS NOT NULL"), 1);
     assert_eq!(number(&db, "SELECT count(*) FROM count WHERE name = 'cards.{}' AND split = 'queue' AND n = 0"), 1);
+}
+
+#[test]
+fn same_as_has_its_rows() {
+    let copy = copy_of("track");
+    edit(&copy.root, "lists/families.json", |v| {
+        v[0]["same_as"] = serde_json::json!(["std:LP", "https://example.org/lp"]);
+        v[1]["same_as"] = serde_json::json!(["std:G"]);
+    });
+    edit(&copy.root, "lists/steps.json", |v| v[1]["steps"][0]["same_as"] = serde_json::json!(["urn:x:check"]));
+    // The generated list table takes its columns from the first item, so it moves too.
+    assert_eq!(onto(&copy.root, &["write"]).0, 0);
+    let (code, out, err) = onto(&copy.root, &["index"]);
+    assert_eq!((code, out.as_str()), (0, WROTE), "{err}");
+    let db = open(&copy.root);
+    assert_eq!(
+        strings(&db, "SELECT list || ' ' || id || ' ' || target FROM same_as ORDER BY list, id, target"),
+        ["families graph std:G", "families lp https://example.org/lp", "families lp std:LP", "steps check urn:x:check"]
+    );
+    // Without any same_as, the table is there and empty.
+    let plain = copy_of("track");
+    onto(&plain.root, &["index"]);
+    assert_eq!(number(&open(&plain.root), "SELECT count(*) FROM same_as"), 0);
+}
+
+#[test]
+fn a_shared_same_as_target_is_a_note_and_both_rows_stay() {
+    let copy = copy_of("track");
+    edit(&copy.root, "lists/families.json", |v| {
+        v[0]["same_as"] = serde_json::json!(["std:M"]);
+        v[1]["same_as"] = serde_json::json!(["std:M"]);
+    });
+    assert_eq!(onto(&copy.root, &["write"]).0, 0);
+    let (code, out, err) = onto(&copy.root, &["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("note: lists/families.json: [1].same_as[0]: \"std:M\" is also the same_as of \"lp\"\n"), "{out}");
+    onto(&copy.root, &["index"]);
+    assert_eq!(strings(&open(&copy.root), "SELECT id FROM same_as WHERE target = 'std:M' ORDER BY id"), ["graph", "lp"]);
 }

@@ -40,8 +40,9 @@ impl Read {
 
 /// The list checks a tool leaves to the declaration. `None` when the root holds no ontology.json
 /// (a regular file, links followed). Otherwise `Some` of the declaration's problems when it does
-/// not parse, else of the checks below, with a note for each use that reaches no value in files
-/// that all read and none of which the tool skipped.
+/// not parse, else of the checks below, with a note for each `same_as` target two items of one
+/// list share, and one for each use that reaches no value in files that all read and none of
+/// which the tool skipped.
 pub fn check(root: &Path, skip: &BTreeSet<String>) -> Option<Report> {
     if !root.join(declaration::FILE).is_file() {
         return None;
@@ -52,6 +53,7 @@ pub fn check(root: &Path, skip: &BTreeSet<String>) -> Option<Report> {
     };
     let skipped = |path: &str| skip.iter().any(|s| path == s || path.strip_prefix(s.as_str()).is_some_and(|rest| rest.starts_with('/')));
     let mut problems: Vec<Problem> = Vec::new();
+    let mut notes: Vec<Note> = Vec::new();
     let mut read = Read::default();
 
     // The lists from files: the ids of each usable one, by the list's name.
@@ -66,12 +68,11 @@ pub fn check(root: &Path, skip: &BTreeSet<String>) -> Option<Report> {
             continue;
         }
         let Some(top) = read.load(root, file, &mut problems) else { continue };
-        let items = items_of_a_file(file, ids, top, &mut problems);
+        let items = items_of_a_file(file, ids, top, &mut problems, &mut notes);
         ids_of.insert(&list.name, (file, items.into_iter().map(|i| i.id).collect()));
     }
 
     // The uses of those lists, file by file.
-    let mut notes: Vec<Note> = Vec::new();
     for (index, u) in decl.uses.iter().enumerate() {
         let Some((list_file, ids)) = ids_of.get(u.list.as_str()) else { continue };
         let ids: HashSet<&str> = ids.iter().map(String::as_str).collect();
@@ -466,5 +467,26 @@ mod tests {
         );
         let expected = read_json(&root, "eq.json").unwrap_err();
         assert_eq!(check(&root, &no_skip()).map(|report| report.problems), Some(vec![expected]));
+    }
+
+    #[test]
+    fn same_as_is_checked_on_the_lists_a_tool_leaves_here() {
+        let root = scratch(
+            "same-as",
+            &[
+                (
+                    "ontology.json",
+                    r#"{"version": 1, "prefix": "t", "prefixes": {"std": "https://example.org/std/"},
+                      "lists": [{"name": "areas", "file": "areas.json", "ids": "[].id"}]}"#,
+                ),
+                ("areas.json", r#"[{"id": "a", "same_as": ["std:A", "std:A"]}, {"id": "b", "same_as": ["std:A", "no space"]}]"#),
+            ],
+        );
+        assert_eq!(
+            lines(check(&root, &no_skip())),
+            ["areas.json: [0].same_as[1]: duplicate same_as entry \"std:A\"", "areas.json: [1].same_as[1]: has a space inside"]
+        );
+        assert_eq!(notes(check(&root, &no_skip())), ["areas.json: [1].same_as[0]: \"std:A\" is also the same_as of \"a\""]);
+        assert!(notes(check(&root, &skipping(&["areas.json"]))).is_empty());
     }
 }

@@ -1,8 +1,9 @@
 //! The books compiled into one read-only SQLite file, `.onto/index.sqlite`.
 //!
-//! The index holds the books as the files have them: sources with their hashes, lists and items,
-//! records, uses and links, counts, problems, and every text in full-text search with the trigram
-//! tokenizer, so that Korean is found by any three letters of it.
+//! The index holds the books as the files have them: sources with their hashes, lists and items
+//! with the other names (`same_as`) each item is known by, records, uses and links, counts,
+//! problems, and every text in full-text search with the trigram tokenizer, so that Korean is
+//! found by any three letters of it.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
@@ -20,7 +21,7 @@ use crate::files;
 use crate::path::leaves;
 
 /// The schema's version, in `meta`.
-pub const SCHEMA: &str = "1";
+pub const SCHEMA: &str = "2";
 /// Where the index lies, from the root.
 pub const PATH: &str = ".onto/index.sqlite";
 
@@ -29,6 +30,7 @@ CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE source(path TEXT PRIMARY KEY, sha256 TEXT NOT NULL, bytes INTEGER NOT NULL, role TEXT NOT NULL);
 CREATE TABLE list(name TEXT PRIMARY KEY, file TEXT, id_path TEXT, records TEXT);
 CREATE TABLE item(list TEXT NOT NULL, id TEXT NOT NULL, ord INTEGER NOT NULL, under TEXT NOT NULL, body TEXT, PRIMARY KEY(list, id));
+CREATE TABLE same_as(list TEXT NOT NULL, id TEXT NOT NULL, target TEXT NOT NULL, PRIMARY KEY(list, id, target));
 CREATE TABLE record(path TEXT PRIMARY KEY, kind TEXT NOT NULL, id TEXT NOT NULL, folder TEXT NOT NULL, body TEXT NOT NULL);
 CREATE TABLE use(id TEXT PRIMARY KEY, pattern TEXT NOT NULL, field_path TEXT NOT NULL, list TEXT NOT NULL, when_file TEXT, when_field TEXT, when_value TEXT);
 CREATE TABLE link(record TEXT NOT NULL, field TEXT NOT NULL, use TEXT NOT NULL, value TEXT NOT NULL, list TEXT NOT NULL, on_list INTEGER NOT NULL);
@@ -195,6 +197,10 @@ fn fill(root: &Path, temp: &Path, books: &Books, counts: &Counts, problems: &[Pr
                     params![list.name, item.id, item.ord as i64, item.under, body],
                 )
                 .map_err(e)?;
+            for target in &item.same_as {
+                tx.execute("INSERT OR IGNORE INTO same_as(list, id, target) VALUES (?1, ?2, ?3)", params![list.name, item.id, target])
+                    .map_err(e)?;
+            }
         }
     }
 

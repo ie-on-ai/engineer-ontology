@@ -2,9 +2,10 @@
 //! is asked. Once the folder is there, all seven files must be. Three more are read when they
 //! are there: the signal kinds, the domains and the parts.
 //!
-//! Read here: that each file is a list of entries with exactly the fields of its kind. Whether
-//! ids are unique is checked through the declaration (`books`); whether a method's needs name
-//! real ticks is for the cross-checks.
+//! Read here: that each file is a list of entries with exactly the fields of its kind. Every entry
+//! with an id may also carry `same_as`, its other names; that key, like whether ids are unique, is
+//! checked through the declaration (`books`). Whether a method's needs name real ticks is for the
+//! cross-checks.
 
 use crate::model::{Domain, Group, Item, Lists, Method, Part, Repo, ShapeQuestion};
 use crate::problem::Problem;
@@ -45,7 +46,7 @@ fn read<T>(root: &Path, name: &str, problems: &mut Vec<Problem>, entry: fn(&Obje
 }
 
 fn item(entry: &Object, at: &str, sink: &mut Sink) -> Option<Item> {
-    reader::no_other_fields(entry, &["id", "title", "means"], at, sink);
+    reader::no_other_fields(entry, &["id", "title", "means", "same_as"], at, sink);
     let id = reader::text_not_blank(entry, "id", at, sink);
     let title = reader::text(entry, "title", at, sink);
     let means = reader::text(entry, "means", at, sink);
@@ -53,7 +54,7 @@ fn item(entry: &Object, at: &str, sink: &mut Sink) -> Option<Item> {
 }
 
 fn part(entry: &Object, at: &str, sink: &mut Sink) -> Option<Part> {
-    reader::no_other_fields(entry, &["id", "title", "machines"], at, sink);
+    reader::no_other_fields(entry, &["id", "title", "machines", "same_as"], at, sink);
     let id = reader::text_not_blank(entry, "id", at, sink);
     let title = reader::text(entry, "title", at, sink);
     let machines = reader::list_of_text(entry, "machines", at, sink);
@@ -61,7 +62,7 @@ fn part(entry: &Object, at: &str, sink: &mut Sink) -> Option<Part> {
 }
 
 fn domain(entry: &Object, at: &str, sink: &mut Sink) -> Option<Domain> {
-    reader::no_other_fields(entry, &["id", "title", "ko", "en", "means"], at, sink);
+    reader::no_other_fields(entry, &["id", "title", "ko", "en", "means", "same_as"], at, sink);
     let id = reader::text_not_blank(entry, "id", at, sink);
     let title = reader::text_not_blank(entry, "title", at, sink);
     let ko = reader::text_not_blank(entry, "ko", at, sink);
@@ -71,7 +72,7 @@ fn domain(entry: &Object, at: &str, sink: &mut Sink) -> Option<Domain> {
 }
 
 fn group(entry: &Object, at: &str, sink: &mut Sink) -> Option<Group> {
-    reader::no_other_fields(entry, &["id", "title", "does", "machines"], at, sink);
+    reader::no_other_fields(entry, &["id", "title", "does", "machines", "same_as"], at, sink);
     let id = reader::text_not_blank(entry, "id", at, sink);
     let title = reader::text(entry, "title", at, sink);
     let does = reader::text(entry, "does", at, sink);
@@ -89,14 +90,14 @@ fn shape_question(entry: &Object, at: &str, sink: &mut Sink) -> Option<ShapeQues
 
 /// A machine kind or a tick: an id and a title.
 fn id_and_title(entry: &Object, at: &str, sink: &mut Sink) -> Option<(String, String)> {
-    reader::no_other_fields(entry, &["id", "title"], at, sink);
+    reader::no_other_fields(entry, &["id", "title", "same_as"], at, sink);
     let id = reader::text_not_blank(entry, "id", at, sink);
     let title = reader::text(entry, "title", at, sink);
     Some((id?, title?))
 }
 
 fn method(entry: &Object, at: &str, sink: &mut Sink) -> Option<Method> {
-    reader::no_other_fields(entry, &["id", "title", "when", "questions", "needs"], at, sink);
+    reader::no_other_fields(entry, &["id", "title", "when", "questions", "needs", "same_as"], at, sink);
     let id = reader::text_not_blank(entry, "id", at, sink);
     let title = reader::text(entry, "title", at, sink);
     let when = reader::text(entry, "when", at, sink);

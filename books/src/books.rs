@@ -32,7 +32,8 @@ pub struct Books {
     pub roles: BTreeMap<String, Role>,
     /// Sorted, without repeats.
     pub problems: Vec<Problem>,
-    /// A note for each use that reaches no value, in the declaration's order.
+    /// A note for each `same_as` target that two items of one list share, list by list, then one
+    /// for each use that reaches no value, in the declaration's order.
     pub notes: Vec<Note>,
     /// A list file is missing, or a file does not read.
     pub unread: bool,
@@ -65,6 +66,10 @@ pub struct Item {
     pub under: String,
     /// The object the id was read from, or the id itself; `None` for a list of records.
     pub body: Option<Value>,
+    /// The entries of the object's `same_as` that are well formed, in the file's order, each
+    /// once: other names for the same thing, as a URI or a `scheme:value`. Empty when the key is
+    /// absent, and for a list of records.
+    pub same_as: Vec<String>,
 }
 
 /// One file of a kind, that read and has an id.
@@ -213,8 +218,60 @@ fn body(top: &Value, ids: &FieldPath, at: &Reached) -> Value {
     top.pointer(parent).cloned().unwrap_or(Value::Null)
 }
 
-/// The items of a list from a file, and the problems of its ids.
-pub(crate) fn items_of_a_file(file: &str, ids: &FieldPath, top: &Value, problems: &mut Vec<Problem>) -> Vec<Item> {
+/// Whether a `same_as` entry is an absolute `http://` or `https://` URI with something after the
+/// scheme, or a `scheme:value` whose scheme is `[a-z][a-z0-9+.-]*` and whose value is not empty
+/// (a `urn:` among them).
+fn is_same_as(text: &str) -> bool {
+    if let Some(rest) = text.strip_prefix("https://").or_else(|| text.strip_prefix("http://")) {
+        return !rest.is_empty();
+    }
+    let Some((scheme, value)) = text.split_once(':') else { return false };
+    let mut chars = scheme.chars();
+    !value.is_empty()
+        && chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '+' | '.' | '-'))
+}
+
+/// The field of the `same_as` beside the id at `id_field`: the id's last name replaced.
+fn same_as_field(id_field: &str) -> String {
+    match id_field.rsplit_once('.') {
+        Some((parent, _)) => format!("{parent}.same_as"),
+        None => "same_as".to_string(),
+    }
+}
+
+/// The well-formed entries of an item's `same_as`, each once, and a problem for each that is not.
+/// `field` is where the key is said.
+fn same_as_of(file: &str, field: &str, body: &Value, problems: &mut Vec<Problem>) -> Vec<String> {
+    let Some(value) = body.as_object().and_then(|object| object.get("same_as")) else { return Vec::new() };
+    let Value::Array(entries) = value else {
+        problems.push(Problem::new(file, field, "must be a list of strings"));
+        return Vec::new();
+    };
+    let mut out: Vec<String> = Vec::new();
+    for (i, entry) in entries.iter().enumerate() {
+        let at = format!("{field}[{i}]");
+        let what = match entry {
+            Value::String(s) if s.trim().is_empty() => "is blank".to_string(),
+            Value::String(s) if s.trim() != s => "has a space at the start or the end".to_string(),
+            Value::String(s) if s.chars().any(char::is_whitespace) => "has a space inside".to_string(),
+            Value::String(s) if !is_same_as(s) => format!("{s:?} is not a URI or a scheme:value"),
+            Value::String(s) if out.contains(s) => format!("duplicate same_as entry {s:?}"),
+            Value::String(s) => {
+                out.push(s.clone());
+                continue;
+            }
+            _ => "not a string".to_string(),
+        };
+        problems.push(Problem::new(file, at, what));
+    }
+    out
+}
+
+/// The items of a list from a file, and the problems of its ids and of their `same_as`. A
+/// `same_as` target that an earlier item of the list has too is a note: two names on one list may
+/// well stand for one broader thing elsewhere.
+pub(crate) fn items_of_a_file(file: &str, ids: &FieldPath, top: &Value, problems: &mut Vec<Problem>, notes: &mut Vec<Note>) -> Vec<Item> {
     let reach = ids.reach(top);
     for fault in &reach.faults {
         problems.push(Problem::new(file, &fault.field, fault.what));
@@ -224,6 +281,7 @@ pub(crate) fn items_of_a_file(file: &str, ids: &FieldPath, top: &Value, problems
     }
     let mut items: Vec<Item> = Vec::new();
     let mut seen: HashSet<&str> = HashSet::new();
+    let mut claimed: BTreeMap<String, String> = BTreeMap::new();
     for at in &reach.found {
         let Value::String(id) = at.value else {
             problems.push(Problem::new(file, &at.field, "not a string"));
@@ -237,7 +295,29 @@ pub(crate) fn items_of_a_file(file: &str, ids: &FieldPath, top: &Value, problems
             problems.push(Problem::new(file, &at.field, format!("{id:?} is already used")));
             continue;
         }
-        items.push(Item { id: id.clone(), ord: items.len(), under: under(top, ids, &at.pointer), body: Some(body(top, ids, at)) });
+        let body = body(top, ids, at);
+        let field = same_as_field(&at.field);
+        let same_as = same_as_of(file, &field, &body, problems);
+        if let Some(Value::Array(entries)) = body.get("same_as") {
+            // Each kept entry once, at its first place: ids on a list are unique, so an earlier
+            // claim is another item's.
+            let mut done: HashSet<&str> = HashSet::new();
+            for (i, entry) in entries.iter().enumerate() {
+                let Some(target) = entry.as_str().filter(|t| same_as.iter().any(|s| s == t)) else { continue };
+                if !done.insert(target) {
+                    continue;
+                }
+                match claimed.get(target) {
+                    Some(first) => {
+                        notes.push(Note::new(file, format!("{field}[{i}]"), format!("{target:?} is also the same_as of {first:?}")))
+                    }
+                    None => {
+                        claimed.insert(target.to_string(), id.clone());
+                    }
+                }
+            }
+        }
+        items.push(Item { id: id.clone(), ord: items.len(), under: under(top, ids, &at.pointer), body: Some(body), same_as });
     }
     items
 }
@@ -400,10 +480,11 @@ pub fn read(root: &Path, decl: Declaration) -> Books {
 
     // The lists, in the declaration's order.
     let mut lists: Vec<List> = Vec::new();
+    let mut notes: Vec<Note> = Vec::new();
     for decl_list in &decl.lists {
         let list = match &decl_list.source {
             ListSource::File { file, ids } => {
-                let items = json.get(file).map(|top| items_of_a_file(file, ids, top, &mut problems));
+                let items = json.get(file).map(|top| items_of_a_file(file, ids, top, &mut problems, &mut notes));
                 List {
                     name: decl_list.name.clone(),
                     file: Some(file.clone()),
@@ -420,7 +501,7 @@ pub fn read(root: &Path, decl: Declaration) -> Books {
                 let mut seen: HashSet<&str> = HashSet::new();
                 for r in records.iter().filter(|r| &r.kind == kind) {
                     if seen.insert(r.id.as_str()) {
-                        items.push(Item { id: r.id.clone(), ord: items.len(), under: String::new(), body: None });
+                        items.push(Item { id: r.id.clone(), ord: items.len(), under: String::new(), body: None, same_as: Vec::new() });
                     }
                 }
                 List {
@@ -439,7 +520,6 @@ pub fn read(root: &Path, decl: Declaration) -> Books {
 
     // The uses: a link for each value reached, and a problem for each that is not on its list.
     let mut links: Vec<Link> = Vec::new();
-    let mut notes: Vec<Note> = Vec::new();
     for (index, u) in decl.uses.iter().enumerate() {
         let Some(list) = lists.iter().find(|l| l.name == u.list).filter(|l| l.usable) else { continue };
         let on_the_list: HashSet<&str> = list.items.iter().map(|i| i.id.as_str()).collect();
@@ -680,5 +760,113 @@ mod tests {
             assert_eq!(ids, ["tags"]);
             let _ = std::fs::remove_dir_all(&root);
         }
+    }
+
+    /// A declaration with one list, `kinds`, read from `lists/kinds.json` at `ids`, and that file.
+    fn one_list(name: &str, ids: &str, list: &str) -> Books {
+        let declaration =
+            format!(r#"{{"version": 1, "prefix": "or", "lists": [{{"name": "kinds", "file": "lists/kinds.json", "ids": "{ids}"}}]}}"#);
+        let root = scratch(name, &[("ontology.json", &declaration), ("lists/kinds.json", list)]);
+        let books = read(&root, declaration::read(&root).unwrap());
+        let _ = std::fs::remove_dir_all(&root);
+        books
+    }
+
+    fn strings<T: ToString>(items: &[T]) -> Vec<String> {
+        items.iter().map(T::to_string).collect()
+    }
+
+    #[test]
+    fn same_as_is_read_onto_its_item() {
+        let books = one_list(
+            "same-as-read",
+            "[].id",
+            r#"[{"id": "pump", "same_as": ["std:PU-CE", "https://example.org/pump", "urn:x:pump", "ko:원심펌프"]},
+                {"id": "fan", "same_as": []},
+                {"id": "press"}]"#,
+        );
+        assert!(books.problems.is_empty(), "{:?}", books.problems);
+        assert!(books.notes.is_empty(), "{:?}", books.notes);
+        let got: Vec<(&str, Vec<&str>)> =
+            list(&books, "kinds").items.iter().map(|i| (i.id.as_str(), i.same_as.iter().map(String::as_str).collect())).collect();
+        assert_eq!(
+            got,
+            [("pump", vec!["std:PU-CE", "https://example.org/pump", "urn:x:pump", "ko:원심펌프"]), ("fan", vec![]), ("press", vec![]),]
+        );
+        // The body keeps the key as the file has it.
+        assert_eq!(list(&books, "kinds").items[1].body, Some(json!({"id": "fan", "same_as": []})));
+    }
+
+    #[test]
+    fn same_as_on_a_nested_list_and_a_list_of_records() {
+        let books = one_list(
+            "same-as-nested",
+            "[].machines[].id",
+            r#"[{"id": "g", "same_as": "not checked here", "machines": [{"id": "pump", "same_as": ["std:PU"]}, {"id": "fan", "same_as": [7]}]}]"#,
+        );
+        assert_eq!(strings(&books.problems), ["lists/kinds.json: [0].machines[1].same_as[0]: not a string"]);
+        let got: Vec<Vec<String>> = list(&books, "kinds").items.iter().map(|i| i.same_as.clone()).collect();
+        assert_eq!(got, [vec!["std:PU".to_string()], vec![]]);
+        let cases = two_cases("same-as-records", Some("case"));
+        let books = read(&cases, declaration::read(&cases).unwrap());
+        assert!(list(&books, "c").items.iter().all(|i| i.same_as.is_empty()));
+        let _ = std::fs::remove_dir_all(&cases);
+    }
+
+    #[test]
+    fn every_fault_of_same_as_has_its_text() {
+        let books = one_list(
+            "same-as-faults",
+            "[].id",
+            r#"[{"id": "a", "same_as": "std:A"},
+                {"id": "b", "same_as": {"std": "B"}},
+                {"id": "c", "same_as": ["", "  ", " std:C", "std:C ", "std:C D", "std:C\tD", null]},
+                {"id": "d", "same_as": ["std", "std:", ":D", "Std:D", "9d:D", "s_d:D", "https://", "http://", "urn:"]},
+                {"id": "e", "same_as": ["std:E", "s.t-d+2:E", "std:E"]}]"#,
+        );
+        assert_eq!(
+            strings(&books.problems),
+            [
+                "lists/kinds.json: [0].same_as: must be a list of strings",
+                "lists/kinds.json: [1].same_as: must be a list of strings",
+                "lists/kinds.json: [2].same_as[0]: is blank",
+                "lists/kinds.json: [2].same_as[1]: is blank",
+                "lists/kinds.json: [2].same_as[2]: has a space at the start or the end",
+                "lists/kinds.json: [2].same_as[3]: has a space at the start or the end",
+                "lists/kinds.json: [2].same_as[4]: has a space inside",
+                "lists/kinds.json: [2].same_as[5]: has a space inside",
+                "lists/kinds.json: [2].same_as[6]: not a string",
+                "lists/kinds.json: [3].same_as[0]: \"std\" is not a URI or a scheme:value",
+                "lists/kinds.json: [3].same_as[1]: \"std:\" is not a URI or a scheme:value",
+                "lists/kinds.json: [3].same_as[2]: \":D\" is not a URI or a scheme:value",
+                "lists/kinds.json: [3].same_as[3]: \"Std:D\" is not a URI or a scheme:value",
+                "lists/kinds.json: [3].same_as[4]: \"9d:D\" is not a URI or a scheme:value",
+                "lists/kinds.json: [3].same_as[5]: \"s_d:D\" is not a URI or a scheme:value",
+                "lists/kinds.json: [3].same_as[6]: \"https://\" is not a URI or a scheme:value",
+                "lists/kinds.json: [3].same_as[7]: \"http://\" is not a URI or a scheme:value",
+                "lists/kinds.json: [3].same_as[8]: \"urn:\" is not a URI or a scheme:value",
+                "lists/kinds.json: [4].same_as[2]: duplicate same_as entry \"std:E\"",
+            ]
+        );
+        let e = &list(&books, "kinds").items[4];
+        assert_eq!(e.same_as, ["std:E", "s.t-d+2:E"]);
+        assert!(list(&books, "kinds").items[..4].iter().all(|i| i.same_as.is_empty()));
+    }
+
+    #[test]
+    fn two_items_with_one_same_as_target_is_a_note() {
+        let books = one_list(
+            "same-as-shared",
+            "[].id",
+            r#"[{"id": "coarse", "same_as": ["std:PU", "std:X"]}, {"id": "fine", "same_as": ["std:PU"]}, {"id": "finer", "same_as": ["std:PU"]}]"#,
+        );
+        assert!(books.problems.is_empty(), "{:?}", books.problems);
+        assert_eq!(
+            strings(&books.notes),
+            [
+                "lists/kinds.json: [1].same_as[0]: \"std:PU\" is also the same_as of \"coarse\"",
+                "lists/kinds.json: [2].same_as[0]: \"std:PU\" is also the same_as of \"coarse\"",
+            ]
+        );
     }
 }
