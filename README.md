@@ -2,7 +2,86 @@
 
 A server-free, zero-LLM **file ontology, Data Catalog, and typed Knowledge Graph** written in Rust (`ea`, `onto`), bundled with an **equipment-analysis skill (5 shop-floor questions + algorithm & hypothesis guides)** and a **casebook of 20 closed equipment-analysis cases** (5 full cards, and 15 carried as experience without their data).
 
-Built to plug straight into terminal AI coding harnesses — **Claude Code**, **Codex**, and **Antigravity** — in under 5 minutes.
+Built to plug straight into AI coding harnesses — **Claude Code**, **Codex**, **Gemini CLI**, and **Antigravity** — in under 5 minutes.
+
+## Ask in Plain Words (Claude Code, Codex, Gemini CLI, Antigravity)
+
+You do not need to memorize `ea` flags or hand-write JSON to use the casebook. Connect the bundled MCP server (`ea mcp`) once, then ask your AI coding assistant in normal English or Korean — it calls the read-only lookup tools over the 20 closed cases and bundled guides and answers from what they return.
+
+### 1. Connect once (3 lines)
+
+Unpack the release archive for your OS (see [Install](#install)) and print the config with `--root workbench` baked in as an absolute path, so the agent finds the casebook even when you open it inside your own equipment-data folder:
+
+```sh
+cd engineer-ontology-v0.4.0-<your-os>
+./ea mcp --root workbench --print-config        # Claude Code, Codex, and Antigravity
+./ea mcp --root workbench --print-config json   # Gemini CLI (or any mcpServers JSON client)
+```
+
+- **Claude Code:** run the printed `claude mcp add ea -- ...` command, or drop the printed `.mcp.json` into your project.
+- **Codex:** paste the printed `[mcp_servers.ea]` block into `~/.codex/config.toml` (or run `codex mcp add ea -- <path-to-ea> mcp --root <path-to-workbench>`).
+- **Gemini CLI:** paste the `--print-config json` `mcpServers` block into `~/.gemini/settings.json` (global) or `.gemini/settings.json` (project), then verify with `/mcp list`.
+- **Antigravity:** paste the printed `mcpServers` block into `~/.gemini/config/mcp_config.json`.
+
+*(Running from a git clone instead of a release archive? Pass `--guides .` too so `ea_list_guides` also serves `skills/equipment-analysis/SKILL.md`, `AGENTS.md`, and `docs/workflow.md`.)*
+
+### 2. Ask in normal words
+
+| You say to Claude / Codex / Gemini / Antigravity | MCP tool / prompt | What the server returns |
+|---|---|---|
+| *"My centrifugal pump leaks — has anyone studied a leak?"* / *"펌프 누설 사례 있어?"* | `ea_like` | Nearest closed cases by machine, group, or failure, with verdicts, review catches, and rules (`3` leak cases here) |
+| *"I have 1 Hz data from one machine with a normal period and fault times. Draft `my-machine.json` and check which methods fit."* | `ea_methods` | Agent drafts the 7-line shape file from `workbench/lists/data-shape.json`, then lists fitting methods out of 40 (`5` for `metropt-3` ticks) |
+| *"I plan to forecast a degradation path — what went wrong for others?"* / *"열화 경로 예측할 때 흔한 실수 알려줘"* | `ea_lessons` | Every review catch and rule added for that method across machines (`38` lessons in `4` cases for `path-forecast`) |
+| *"What hypotheses were tested on battery cells and how did they turn out?"* | `ea_hypotheses` | Tested hypotheses with `supported`, `rejected`, or `cannot tell` verdicts (`19` on `battery-cell`) |
+| *"Show me the MetroPT-3 compressor case in full."* | `ea_show` | Full case context, hypotheses, verdicts, findings, and review notes |
+| *"What equipment groups and questions are covered, and where are the gaps?"* | `ea_coverage` | Four grids: cases by group × question, methods by use, hypotheses by verdict, data shapes by record |
+| *"Check that our ontology books still agree."* | `ea_check` | Deterministic integrity check (`books ok (20 done, 0 in progress)` or one line per mismatch) |
+| *"Run the equipment preflight before we touch the data."* / *"데이터 보기 전에 사전 점검부터 해줘"* | `equipment-preflight` prompt + `ea_list_guides` / `ea_read_guide` | Walks the 5 shop-floor questions, rules, `ea_check`, `ea_like`, `ea_methods`, `ea_lessons`, and `ea_hypotheses` before any analysis code runs |
+
+### What a real tool call returns
+
+When you ask *"My centrifugal pump leaks — has anyone studied a leak?"*, the agent calls `ea_like` with `{"machine": "centrifugal-pump", "fails": "leak"}` and receives this verbatim output from `workbench/` (first of 3 matching leak cases shown; `2026-11-28-hydraulic-rig-condition` and `2026-12-01-metropt-learned-detectors` follow in the same response):
+
+```text
+Same machine kind: centrifugal pump (no closed case)
+
+Same group: Fluid machines (no other closed case)
+
+Same failure: leak (3 closed cases)
+
+2026-11-23-metropt3-compressor    MetroPT-3 compressor
+  data          one metro compressor, 7 months, 4 reported leaks
+  machine       air compressor: air circuit of a metro train's air production unit
+  goes wrong    leak
+  question 5    faults in service    held back outcomes only
+  methods       repeated-event; own-baseline
+  H1 shows      supported
+      During each reported air leak the compressor works more: the share of recorded time under load
+      is higher than in the two weeks before.
+  H2 shows      supported
+      During each reported air leak the rest between loads is shorter: pressure falls back to the
+      start level faster.
+  H3 warns      rejected
+      A simple daily watch on the under-load share would have warned before the reported start,
+      without many false alerts.
+  H4 warns      rejected
+      An hourly watch on the under-load share would have warned in the 24 hours before the reported
+      start, without many false alerts.
+  review        - H1 and H2 are close to one result, not two: on days under load nearly all day the
+                  rest is a single reading of 10 s, the sampling floor.
+                - The daily grain dilutes short windows: failure 2's window is 6.5 hours overnight
+                  across two days, and failure 4's is 4.5 hours.
+                - H3 is rejected on the warning part alone: it warned for 0 of 4; its false-alert
+                  share, 16.5%, is under the 20% rejection line.
+                - The 'alerts in the 14 days before' in out/h3-warnings.csv are not warnings; they
+                  fall on or just after high days that have no report (F3).
+                - The git history does not show that the hourly rule (H4) was written before its
+                  test ran; from now on a rule is committed before its test is run.
+  rules         detect-is-not-predict, reports-are-not-the-full-record
+```
+
+- **Your plant data stay local:** every `ea mcp` tool is strictly read-only (`readOnlyHint: true`) and reads only the ontology workbench and guides — never your raw CSV/Parquet files unless you explicitly ask the agent to analyze files in your own folder.
+- **No R or `equipment-cards` required:** describe your data in plain words, let the agent draft `my-machine.json`, and run your actual sensor analysis in Python, MATLAB, SQL, Julia, or R (see [`docs/workflow.md`](docs/workflow.md)).
 
 ## See the Loop in One Minute
 
@@ -335,13 +414,13 @@ python3 -m http.server 8000
 cargo run --quiet --bin onto -- export --format turtle --root workbench --out /tmp/workbench.ttl
 ```
 
-## Wiring Into Claude Code, Codex, or Antigravity
+## Wiring Into Claude Code, Codex, Gemini CLI, or Antigravity
 
-No database server or API key is required. You can either copy the pre-flight and post-flight rules from [`AGENTS.md`](AGENTS.md) into your repository, or connect any MCP-capable harness directly over stdio with the bundled guides (`skills/equipment-analysis/SKILL.md`, `docs/workflow.md`, `five-questions.md`, `casebook.md`, `rules/`, `AGENTS.md`):
+No database server or API key is required. For the quickest plain-words MCP setup, see [Ask in Plain Words](#ask-in-plain-words-claude-code-codex-gemini-cli-antigravity) above. You can also copy the pre-flight and post-flight rules from [`AGENTS.md`](AGENTS.md) into your repository, or print any harness snippet directly (`--root workbench` pins the workbench path for sessions started in other folders):
 
 ```sh
-./ea mcp --print-config              # prints snippets for Claude Code, Codex, and Antigravity
-./ea mcp --print-config claude-code  # or codex | antigravity | json
+./ea mcp --root workbench --print-config              # Claude Code, Codex, and Antigravity
+./ea mcp --root workbench --print-config claude-code  # or codex | antigravity | json (for Gemini CLI)
 ```
 
 ## Licenses
