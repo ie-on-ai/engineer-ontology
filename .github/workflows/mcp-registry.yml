@@ -1,0 +1,95 @@
+# Makes the container image of `ea mcp` from a release's Linux archives, tests it, pushes it to
+# ghcr.io and lists it in the MCP Registry as server.json describes it. It runs when a release is
+# published, so never for a draft. It can also be run by hand for a release that is already out;
+# by hand it only builds and tests unless `publish` is ticked.
+#
+# The registry reads the image without signing in. After the first push, check that the package
+# ghcr.io/ie-on-ai/engineer-ontology is public; if the last step failed because it was not, make it
+# public and run the job again.
+name: mcp-registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, such as v0.4.0
+        type: string
+        required: true
+      publish:
+        description: Push the image and list it (not ticked = build and test only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: image and registry entry
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      PUBLISH: ${{ github.event_name == 'release' || inputs.publish }}
+      IMAGE: ghcr.io/ie-on-ai/engineer-ontology
+      MCP_PUBLISHER_VERSION: "1.8.33"
+      MCP_PUBLISHER_SHA256: 826bc9bcb14468966d32860c3009b1f47457ada2a07315d33e7a48efebb423d2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The release's Linux archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a release tag: $TAG" >&2; exit 1; }
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl -p '*-linux-musl.tar.gz' -p SHA256SUMS
+          (cd dl && sha256sum --check --ignore-missing SHA256SUMS)
+          mkdir -p stage/amd64 stage/arm64
+          tar -xzf "dl/engineer-ontology-$TAG-x86_64-unknown-linux-musl.tar.gz" -C stage/amd64 --strip-components=1
+          tar -xzf "dl/engineer-ontology-$TAG-aarch64-unknown-linux-musl.tar.gz" -C stage/arm64 --strip-components=1
+
+      - name: server.json for this release
+        run: |
+          set -euo pipefail
+          v="${TAG#v}"
+          jq --arg v "$v" --arg image "$IMAGE" \
+            '.version = $v | .packages[0].identifier = "\($image):\($v)"' server.json > stamped.json
+          mv stamped.json server.json
+          cat server.json
+
+      - name: Build and test the image
+        run: |
+          set -euo pipefail
+          docker buildx create --use --driver-opt network=host
+          docker buildx build --platform linux/amd64 --load -t "$IMAGE:${TAG#v}" -f Dockerfile stage
+          python3 .github/scripts/image-smoke.py "$IMAGE:${TAG#v}" server.json stage/amd64/workbench
+
+      - name: Push the image for both architectures
+        if: env.PUBLISH == 'true'
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --push -t "$IMAGE:${TAG#v}" -f Dockerfile stage
+
+      - name: List it in the MCP Registry
+        if: env.PUBLISH == 'true'
+        run: |
+          set -euo pipefail
+          url="https://github.com/modelcontextprotocol/registry/releases/download/v$MCP_PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          curl --proto '=https' --tlsv1.2 -sSfL -o mcp-publisher.tar.gz "$url"
+          echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum --check
+          tar -xzf mcp-publisher.tar.gz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --skip-existing

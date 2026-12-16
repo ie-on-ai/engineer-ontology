@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ie-on-ai/engineer-ontology",
+  "title": "Engineer Ontology",
+  "description": "Read-only look-ups over equipment-analysis cases, methods and lessons",
+  "repository": {
+    "url": "https://github.com/ie-on-ai/engineer-ontology",
+    "source": "github"
+  },
+  "version": "0.4.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/ie-on-ai/engineer-ontology:0.4.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

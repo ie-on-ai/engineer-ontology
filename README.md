@@ -25,6 +25,31 @@ cd engineer-ontology-v0.4.0-<your-os>
 
 *(Running from a git clone instead of a release archive? Pass `--guides .` too so `ea_list_guides` also serves `skills/equipment-analysis/SKILL.md`, `AGENTS.md`, and `docs/workflow.md`.)*
 
+**Or run it with Docker**, with nothing to unpack. The image holds `ea`, the casebook and the guides, for x86_64 and arm64:
+
+```sh
+claude mcp add ea -- docker run -i --rm ghcr.io/ie-on-ai/engineer-ontology:0.4.0
+```
+
+For a client that takes `mcpServers` JSON:
+
+```json
+{
+  "mcpServers": {
+    "ea": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/ie-on-ai/engineer-ontology:0.4.0"]
+    }
+  }
+}
+```
+
+To ask about your own casebook (a folder that holds `cases/` and `datasets/`), mount it read-only and start the server on it:
+
+```sh
+docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engineer-ontology:0.4.0 --root /data
+```
+
 ### 2. Ask in normal words
 
 | You say to Claude / Codex / Gemini / Antigravity | MCP tool / prompt | What the server returns |
