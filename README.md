@@ -6,14 +6,14 @@ Built to plug straight into AI coding harnesses — **Claude Code**, **Codex**, 
 
 ## Ask in Plain Words (Claude Code, Codex, Gemini CLI, Antigravity)
 
-You do not need to memorize `ea` flags or hand-write JSON to use the casebook. Connect the bundled MCP server (`ea mcp`) once, then ask your AI coding assistant in normal English or Korean — it calls the read-only lookup tools over the 20 closed cases and bundled guides and answers from what they return.
+You do not need to memorize `ea` flags or hand-write JSON to use the casebook. Connect the bundled MCP server (`ea mcp`) once, then ask your AI coding assistant in normal English or Korean — it calls the read-only look-up tools over the 20 closed cases and bundled guides and answers from what they return.
 
 ### 1. Connect once (3 lines)
 
 Unpack the release archive for your OS (see [Install](#install)) and print the config with `--root workbench` baked in as an absolute path, so the agent finds the casebook even when you open it inside your own equipment-data folder:
 
 ```sh
-cd engineer-ontology-v0.4.0-<your-os>
+cd engineer-ontology-v0.5.0-<your-os>
 ./ea mcp --root workbench --print-config        # Claude Code, Codex, and Antigravity
 ./ea mcp --root workbench --print-config json   # Gemini CLI (or any mcpServers JSON client)
 ```
@@ -28,7 +28,7 @@ cd engineer-ontology-v0.4.0-<your-os>
 **Or run it with Docker**, with nothing to unpack. The image holds `ea`, the casebook and the guides, for x86_64 and arm64:
 
 ```sh
-claude mcp add ea -- docker run -i --rm ghcr.io/ie-on-ai/engineer-ontology:0.4.0
+claude mcp add ea -- docker run -i --rm ghcr.io/ie-on-ai/engineer-ontology:0.5.0
 ```
 
 For a client that takes `mcpServers` JSON:
@@ -38,7 +38,7 @@ For a client that takes `mcpServers` JSON:
   "mcpServers": {
     "ea": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/ie-on-ai/engineer-ontology:0.4.0"]
+      "args": ["run", "-i", "--rm", "ghcr.io/ie-on-ai/engineer-ontology:0.5.0"]
     }
   }
 }
@@ -47,7 +47,7 @@ For a client that takes `mcpServers` JSON:
 To ask about your own casebook (a folder that holds `cases/` and `datasets/`), mount it read-only and start the server on it:
 
 ```sh
-docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engineer-ontology:0.4.0 --root /data
+docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engineer-ontology:0.5.0 --root /data
 ```
 
 ### 2. Ask in normal words
@@ -60,6 +60,7 @@ docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engin
 | *"What hypotheses were tested on battery cells and how did they turn out?"* | `ea_hypotheses` | Tested hypotheses with `supported`, `rejected`, or `cannot tell` verdicts (`19` on `battery-cell`) |
 | *"Show me the MetroPT-3 compressor case in full."* | `ea_show` | Full case context, hypotheses, verdicts, findings, and review notes |
 | *"What equipment groups and questions are covered, and where are the gaps?"* | `ea_coverage` | Four grids: cases by group × question, methods by use, hypotheses by verdict, data shapes by record |
+| *"What is waiting for my decision?"* / *"내가 결정해야 할 사례가 있어?"* | `ea_desk` | The closed cases with a question only a person can settle, and [the page to settle it on](#settle-what-only-a-person-can-settle) (the public cases have none yet) |
 | *"Check that our ontology books still agree."* | `ea_check` | Deterministic integrity check (`books ok (20 done, 0 in progress)` or one line per mismatch) |
 | *"Run the equipment preflight before we touch the data."* / *"데이터 보기 전에 사전 점검부터 해줘"* | `equipment-preflight` prompt + `ea_list_guides` / `ea_read_guide` | Walks the 5 shop-floor questions, rules, `ea_check`, `ea_like`, `ea_methods`, `ea_lessons`, and `ea_hypotheses` before any analysis code runs |
 
@@ -105,8 +106,35 @@ Same failure: leak (3 closed cases)
   rules         detect-is-not-predict, reports-are-not-the-full-record
 ```
 
-- **Your plant data stay local:** every `ea mcp` tool is strictly read-only (`readOnlyHint: true`) and reads only the ontology workbench and guides — never your raw CSV/Parquet files unless you explicitly ask the agent to analyze files in your own folder.
+- **Your plant data stay local:** as started above, every `ea mcp` tool is read-only (`readOnlyHint: true`). Only with `--decide` does the server write, and then only the answers you give on [a case's desk](#settle-what-only-a-person-can-settle). It reads only the ontology workbench and guides — never your raw CSV/Parquet files unless you explicitly ask the agent to analyze files in your own folder.
 - **No R or `equipment-cards` required:** describe your data in plain words, let the agent draft `my-machine.json`, and run your actual sensor analysis in Python, MATLAB, SQL, Julia, or R (see [`docs/workflow.md`](docs/workflow.md)).
+
+## Settle What Only a Person Can Settle
+
+An analysis often ends with a question the data cannot answer: is a strange day a fault, or did nobody write it down? Such questions usually sit at the end of a long report. A **case desk** asks them in the conversation instead, beside the chart they are about.
+
+![A case desk with made-up pump data: a chart of 40 days with the reported leaks marked, and a question with three choices, the first one recommended](docs/images/case-desk.png)
+
+The download holds a made-up workbench with two questions waiting, in `desk-demo/` (in this repository, `ea/demo/desk/`). To try it in Claude Desktop, add this to `mcpServers` in its settings file (Settings, Developer, Edit Config), with the folder you unpacked in place of `/absolute/path/to`, and restart the app:
+
+```json
+{
+  "mcpServers": {
+    "ea": {
+      "command": "/absolute/path/to/ea",
+      "args": ["mcp", "--root", "/absolute/path/to/desk-demo", "--decide"]
+    }
+  }
+}
+```
+
+Then ask *"What is waiting for my decision?"* or *"내가 결정해야 할 사례가 있어?"*.
+
+- **On the page** you look at any point of the chart, see what each choice would change, drag a line where a question has one, and save. You can also just say your answer in the conversation.
+- **What you save** goes to the case's own `decisions.json`, with the question as you saw it and the date. The file only grows: a changed mind is a new entry. Nothing else is written, and without `--decide` nothing at all.
+- **In English and Korean.** The page follows the application's language and has a button for the other one. Both texts are written with the case, never translated on the spot.
+- **On your own case**, an agent writes `cases/<id>/desk.json` when the case closes: one to three questions, each with two to four choices and its own recommendation. `ea check` holds it against the case, the chart's file and the decisions. `ea desk` lists the cases that wait, in any terminal. None of the 20 public cases has a desk yet.
+- **Where the page opens:** it is an MCP App. It was tried in Claude Desktop and in T3 Code with Claude, both on macOS. Where a client shows no page, `ea_desk` answers in words. Use `--decide` only with a client that keeps the page's own tools from the agent, as these two do: elsewhere an agent could save an answer as if you had given it on the page.
 
 ## See the Loop in One Minute
 
@@ -243,7 +271,8 @@ Since the 19th-century Industrial Revolution, **equipment** has been the physica
 |---|---|
 | `ea/`, `onto/`, `books/`, `frame/` | Zero-LLM Rust CLI tools (`ea`, `onto`) and shared libraries |
 | `ea/explorer/` | Static Hanji light Graph & Coverage Explorer consuming `ea export` JSON and optional `media.json` |
-| `ea/demo/` | A made-up workbench and `loop.sh`, the loop in one minute; its printout is pinned in `loop.txt` |
+| `ea/demo/` | A made-up workbench and `loop.sh`, the loop in one minute; its printout is pinned in `loop.txt`. `desk/` is a made-up workbench with two decisions waiting |
+| `ea/desk/` | The page of a case's desk, its tests (`node --test ea/desk/test.mjs`), and a stand-in host to see it in a browser |
 | `workbench/ontology.json` | Declarative Data Catalog & Knowledge Graph manifest (`lists` + `uses` edge rules) |
 | `workbench/lists/` | 10 controlled vocabulary JSON files (12 typed lists: domains, equipment, machine parts, signals, data shapes, 40 methods, hypothesis kinds, hold-back rules, failure/pitfall tags) |
 | `workbench/datasets/` | 20 public dataset manifests (`shape` ticks, signal context, `publish.decision: "yes"`) |
@@ -302,19 +331,19 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 
 | System | Archive |
 |---|---|
-| macOS 11 or later, Apple silicon | `engineer-ontology-v0.4.0-aarch64-apple-darwin.tar.gz` |
-| Linux, x86_64 | `engineer-ontology-v0.4.0-x86_64-unknown-linux-musl.tar.gz` |
-| Linux, arm64 | `engineer-ontology-v0.4.0-aarch64-unknown-linux-musl.tar.gz` |
-| Windows, x86_64 | `engineer-ontology-v0.4.0-x86_64-pc-windows-msvc.zip` |
+| macOS 11 or later, Apple silicon | `engineer-ontology-v0.5.0-aarch64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `engineer-ontology-v0.5.0-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, arm64 | `engineer-ontology-v0.5.0-aarch64-unknown-linux-musl.tar.gz` |
+| Windows, x86_64 | `engineer-ontology-v0.5.0-x86_64-pc-windows-msvc.zip` |
 
-The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), and `workbench/` (`docs/` + `rules/`). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
+The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), `workbench/` (`docs/` + `rules/`), and `desk-demo/`, the made-up workbench for [the case desk](#settle-what-only-a-person-can-settle). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
 
 On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing                     # macOS; on Linux: sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf engineer-ontology-v0.4.0-aarch64-apple-darwin.tar.gz
-cd engineer-ontology-v0.4.0-aarch64-apple-darwin
+tar -xzf engineer-ontology-v0.5.0-aarch64-apple-darwin.tar.gz
+cd engineer-ontology-v0.5.0-aarch64-apple-darwin
 ./ea --version
 ./ea check --root workbench
 ./ea methods --root workbench --for uci-secom
@@ -324,9 +353,9 @@ cd engineer-ontology-v0.4.0-aarch64-apple-darwin
 On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 engineer-ontology-v0.4.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
-Expand-Archive engineer-ontology-v0.4.0-x86_64-pc-windows-msvc.zip -DestinationPath .
-cd engineer-ontology-v0.4.0-x86_64-pc-windows-msvc
+Get-FileHash -Algorithm SHA256 engineer-ontology-v0.5.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
+Expand-Archive engineer-ontology-v0.5.0-x86_64-pc-windows-msvc.zip -DestinationPath .
+cd engineer-ontology-v0.5.0-x86_64-pc-windows-msvc
 .\ea.exe --version
 .\ea.exe check --root workbench
 .\ea.exe methods --root workbench --for uci-secom

@@ -121,6 +121,11 @@ pub struct Case {
     pub card: Option<Card>,
     /// Whether the case has a `card.json` at all. One that did not read has its problems said.
     pub has_card_file: bool,
+    /// The case's `desk.json`, when it has one that read cleanly.
+    pub desk: Option<Desk>,
+    /// The entries of the case's `decisions.json`, oldest first. Empty when there is none, or
+    /// when it did not read.
+    pub decisions: Vec<Decision>,
 }
 
 impl Case {
@@ -464,4 +469,136 @@ pub struct TrialCase {
     pub key: Option<Key>,
     /// The hash committed before the key was opened: the first 64 characters of `key.sha256`.
     pub committed: Option<String>,
+}
+
+/// `cases/<id>/desk.json`: a chart of a closed case, and what on it needs a person.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Desk {
+    pub title: String,
+    pub chart: Chart,
+    pub points: Vec<Point>,
+    /// The same desk with its words in Korean, when the file gives them.
+    pub ko: Option<Box<Desk>>,
+}
+
+/// The chart of a desk: one dot for each row of one CSV file of the case.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Chart {
+    /// The file, from the case's folder.
+    pub file: String,
+    pub about: String,
+    pub x: Axis,
+    pub y: Axis,
+    /// The column that names each row's group.
+    pub group_column: String,
+    pub groups: Vec<DeskGroup>,
+    /// Further columns, shown when a dot is selected.
+    pub facts: Vec<Fact>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Axis {
+    pub column: String,
+    pub kind: AxisKind,
+    pub title: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AxisKind {
+    Date,
+    Number,
+    /// A fraction from 0 to 1, shown as a percentage.
+    Share,
+}
+
+impl AxisKind {
+    pub fn word(self) -> &'static str {
+        match self {
+            AxisKind::Date => "date",
+            AxisKind::Number => "number",
+            AxisKind::Share => "share",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeskGroup {
+    pub id: String,
+    pub title: String,
+    pub mark: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Fact {
+    pub column: String,
+    pub title: String,
+}
+
+/// One thing that needs a person: a question with two to four choices, and a line to drag when
+/// a choice takes one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Point {
+    pub id: String,
+    /// The findings of the case it comes from.
+    pub from: Vec<String>,
+    /// The files of the case that its numbers come from.
+    pub sources: Vec<String>,
+    pub say: String,
+    pub line: Option<Line>,
+    pub choices: Vec<Choice>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Line {
+    pub start: f64,
+    pub min: f64,
+    pub max: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Choice {
+    pub id: String,
+    pub title: String,
+    pub why: String,
+    /// The agent's own pick. A point has exactly one.
+    pub pick: bool,
+    /// Whether the choice is saved with the line's value.
+    pub takes_line: bool,
+    /// How the choice previews: the dots of one group drawn as another's.
+    pub show: Vec<(String, String)>,
+}
+
+/// One entry of `cases/<id>/decisions.json`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Decision {
+    pub at: String,
+    pub point: String,
+    pub via: Via,
+    /// What the person said. Always there when the decision was made in the conversation.
+    pub words: Option<String>,
+    pub what: What,
+}
+
+/// Where a decision was made.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Via {
+    Screen,
+    Chat,
+}
+
+impl Via {
+    pub fn word(self) -> &'static str {
+        match self {
+            Via::Screen => "screen",
+            Via::Chat => "chat",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum What {
+    /// A choice, with the question and the choice as they read that day.
+    Chose { choice: String, say: String, title: String, line: Option<f64> },
+    /// The decision before it is taken back.
+    Withdrew,
 }

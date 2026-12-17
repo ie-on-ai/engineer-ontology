@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What this case needs from you</title>
+<!-- The desk of a closed case: its chart, and the one to three things that need a person.
+     One file, with no library and no outside address. `ea mcp` serves it as ui://ea/desk. -->
+<style>
+:root {
+  --ground: var(--color-background-primary, #F3EDDF); --raised: var(--color-background-secondary, #EAE2D2);
+  --ink: var(--color-text-primary, #1B1916); --ink-2: var(--color-text-secondary, #3A3733);
+  --rule: var(--color-border-primary, #D6D2C6); --round: var(--border-radius-md, 6px);
+  --dot: #23438E; --diamond: #956003;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ground: var(--color-background-primary, #1E1C1A); --raised: var(--color-background-secondary, #262422);
+  --ink: var(--color-text-primary, #DCD8D4); --ink-2: var(--color-text-secondary, #B6B0AC);
+  --rule: var(--color-border-primary, #3E3A38);
+  --dot: #5C8CFF; --diamond: #FEA413;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font: 14px/1.5 var(--font-sans, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
+  word-break: keep-all; overflow-wrap: anywhere;
+  /* --over-…: what the host says lies over an edge of the page, such as its message box. */
+  --pad: 16px;
+  padding: calc(var(--pad) + var(--over-top, 0px)) calc(var(--pad) + var(--over-right, 0px)) calc(var(--pad) + var(--over-bottom, 0px)) calc(var(--pad) + var(--over-left, 0px));
+}
+h1, h2, p, ul, fieldset, legend { margin: 0; padding: 0; border: 0; font-size: inherit; }
+h1 { font-size: 18px; font-weight: 600; line-height: 1.35; }
+h2 { font-weight: 600; }
+ul { list-style: none; }
+.soft { color: var(--ink-2); }
+.num, svg text { font-variant-numeric: tabular-nums; }
+button {
+  font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: var(--round);
+  min-height: 36px; padding: 6px 12px; text-align: left; cursor: pointer;
+}
+button:hover { background: var(--raised); }
+button:disabled { opacity: .55; cursor: default; background: transparent; }
+button.main { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; } /* Chrome rings a clicked svg element */
+.head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.tools { display: flex; gap: 8px; flex: none; }
+:lang(ko) { line-height: 1.6; }
+:lang(ko) h1 { line-height: 1.4; }
+#plot { position: relative; margin-top: 12px; }
+#chart { display: block; width: 100%; height: 270px; border-radius: var(--round); }
+#chart text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+#handle { cursor: ns-resize; touch-action: none; }
+#handle:focus-visible { outline: none; }
+#handle:focus-visible rect { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 2; fill: var(--ground); }
+#handle:focus-visible text { fill: var(--ink) !important; }
+#tip {
+  position: absolute; pointer-events: none; padding: 4px 8px; font-size: 13px; max-width: 260px;
+  background: var(--ground); border: 1px solid var(--ink-2); border-radius: var(--round);
+}
+#key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; margin-top: 4px; }
+#key li { display: flex; align-items: center; gap: 6px; }
+#key svg { width: 14px; height: 14px; flex: none; }
+#day { min-height: 21px; margin-top: 8px; font-size: 13px; }
+section { margin-top: 24px; }
+#ask fieldset { margin-top: 12px; min-width: 0; }
+.say { font-size: 16px; line-height: 1.45; margin-top: 4px; max-width: 68ch; }
+label.choice {
+  display: grid; grid-template-columns: 18px 1fr; gap: 0 10px; padding: 8px 12px; margin-top: 8px; max-width: 68ch;
+  border: 1px solid var(--rule); border-radius: var(--round); cursor: pointer;
+}
+label.choice:hover { background: var(--raised); }
+label.choice:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+label.choice:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+label.choice input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--ink); outline: none; }
+label.choice small { grid-column: 2; font-size: 13px; color: var(--ink-2); }
+#count { margin-top: 12px; font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+#others li, #cases li { border-top: 1px solid var(--rule); padding: 10px 0; display: flex; gap: 16px; justify-content: space-between; align-items: center; }
+#others ul, #cases ul { margin-top: 8px; }
+#others button, #cases button { flex: none; }
+#note { margin-top: 12px; max-width: 68ch; }
+#note:not(:empty) { border-left: 3px solid var(--ink-2); padding-left: 12px; }
+#from { margin-top: 12px; font-size: 13px; }
+@media (max-width: 480px) { .head { flex-direction: column; gap: 8px; } body { --pad: 12px; } }
+</style>
+</head>
+<body>
+<main id="main" aria-busy="true">
+  <div class="head"><div><h1 id="title"></h1><p id="about" class="soft"></p></div><div class="tools"><button id="lang" type="button" hidden></button><button id="full" type="button" hidden></button></div></div>
+  <div id="one" hidden>
+    <div id="plot">
+      <svg id="chart" tabindex="0" role="group"><g id="axes"></g><g id="dots"></g><g id="mark"></g><g id="line"></g></svg>
+      <div id="tip" hidden></div>
+    </div>
+    <ul id="key"></ul>
+    <p id="day" class="soft" aria-live="polite"></p>
+    <section id="ask">
+      <h2 id="need"></h2>
+      <fieldset><legend id="say" class="say"></legend><div id="choices"></div></fieldset>
+      <p id="count" class="num" aria-live="polite" hidden></p>
+      <p id="from" class="soft"></p>
+      <div class="row" id="acts">
+        <button id="save" class="main" type="button"></button>
+        <button id="next" type="button"></button>
+        <button id="clear" type="button"></button>
+      </div>
+    </section>
+    <section id="others" hidden><h2></h2><ul></ul></section>
+  </div>
+  <div id="cases" hidden><ul></ul></div>
+  <p id="note" role="status"></p>
+  <div class="row"><button id="again" type="button" hidden></button><button id="back" type="button" hidden></button></div>
+</main>
+
+<script id="logic">
+// What the page works out. Nothing here touches the document, so it runs without a browser.
+//
+// `data` is what the server gives: the desk, the rows, what stands. `held` is what the person has
+// chosen here and not saved: {answers: {point: {choice, say, title, line | withdraw, over}}, lines:
+// {point: value}, at: the point open, day: the row selected, saved: whether this page has saved}.
+// An answer keeps the words and the line the person saw, so that it is never saved as an answer to
+// others. `over` is the decision it would replace, so that a newer one is not replaced unseen.
+var desk = (() => {
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DAY = 86400000;
+
+  /** The page's own words, in each language it speaks. */
+  const WORDS = {
+    en: {
+      other: 'English',
+      opening: 'Opening the desk', notOpened: 'The desk did not open', notCome: 'The desk did not come.', callStopped: 'The desk was not opened: the call was stopped.',
+      full: 'Full screen', small: 'Close full screen',
+      day: (year, month, day) => `${day} ${MONTHS[month - 1]} ${year}`,
+      shortDay: (month, day) => `${day} ${MONTHS[month - 1].slice(0, 3)}`,
+      month: (year, month) => `${MONTHS[month - 1].slice(0, 3)}${month === 1 ? ` ${year}` : ''}`,
+      dayAndHour: (day, hour) => `${day}, ${hour}`,
+      chart: (about, dots) => `${about} ${dots} dots. The left and right arrows go from dot to dot.`,
+      key: 'Groups on the chart', line: 'The line', noDot: 'Select a dot to see it here, and to ask about it in the conversation.',
+      group: (title, all, moved) => `${title}: ${all}${moved ? `, ${moved} of them with this choice` : ''}`,
+      above: (line, groups) => `On or above ${line}: ${groups.map(({ title, above, of }) => `${title} ${above} of ${of}`).join('; ')}.`,
+      needs: (open, all) => `Needs you: ${open === all ? all : `${open} of ${all}`} ${all === 1 ? 'question' : 'questions'}`,
+      decided: (what) => `Decided: ${what}`,
+      decision: (title, line, day, words) => `${title}${line ? `, line ${line}` : ''}, on ${day}${words ? `, said in the conversation: “${words}”` : ''}`,
+      choice: (title, line) => title + (line ? `, line ${line}` : ''),
+      pick: (why) => `My pick. ${why}`,
+      takeBack: 'Take the decision back', takeBackWhy: 'The question is open again.',
+      from: (findings, files) => `From finding ${findings.join(', ')} of the case. Numbers: ${files.join(', ')}.`,
+      others: 'The other questions', chosen: (what) => `Chosen, not saved: ${what}`, open: 'Open', change: 'Change', answer: 'Answer',
+      save: 'Save', saveSome: (n) => `Save ${n} ${n === 1 ? 'decision' : 'decisions'}`, saving: 'Saving', next: 'Next question', clear: 'Clear this choice',
+      again: 'Try again', back: 'All cases that need you',
+      otherBooks: 'This desk is of another copy of the books, so nothing can be saved from here.',
+      noSaving: 'Nothing can be saved from here: the server was started without --decide.',
+      nothing: 'Nothing on this case needs you.',
+      meanwhile: (decisions) => `Decided meanwhile: ${ended(decisions.join('; '))} Your choice here is not saved. Saving it replaces that.`,
+      takenBack: 'a decision was taken back',
+      reworded: (questions) => `Changed since you chose: ${questions.map((say) => `“${say}”`).join(' ')} Your choice there is let go, so please look at it again.`,
+      list: 'Cases that need you', emptyList: 'No case needs you', openCase: 'Open',
+      inList: (open, all, id) => `${open} of ${all} ${all === 1 ? 'question' : 'questions'} open, ${id}`,
+      asOf: (time) => `This is the desk as of ${time}.`,
+      stopped: 'The agent of this conversation is not running. Send any message below, then press Try again.',
+      notRead: (why) => `It could not be read again: ${why}`,
+      saved: (file) => `Saved in ${file}.`, allDone: 'Nothing else on this case needs you.',
+      notSavedStopped: 'Not saved: the agent of this conversation is not running. Send any message below, then press Save. Your choices stay here while the page is open.',
+      notSavedRefused: 'Not saved, since the box was answered with no. Your choices are still here: press Save to try again.',
+      notSaved: (why) => `Not saved. ${why} Your choices are still here.`,
+      notSavedYet: (why) => `Not saved so far. ${why} If the conversation still asks you to allow it, answer that first. Your choices are still here.`,
+      notKnown: (why) => `It is not known whether this was saved. ${why} Press Try again to read the desk before you save again.`,
+    },
+    ko: {
+      other: '한국어',
+      opening: '사례를 여는 중입니다', notOpened: '사례를 열지 못했습니다', notCome: '사례의 내용이 오지 않았습니다.', callStopped: '여는 요청이 중단되어 사례를 열지 못했습니다.',
+      full: '전체 화면', small: '전체 화면 닫기',
+      day: (year, month, day) => `${year}년 ${month}월 ${day}일`,
+      shortDay: (month, day) => `${month}월 ${day}일`,
+      month: (year, month) => `${month === 1 ? `${year}년 ` : ''}${month}월`,
+      dayAndHour: (day, hour) => `${day} ${hour}`,
+      chart: (about, dots) => `${about} 점은 모두 ${dots}개입니다. 왼쪽과 오른쪽 화살표 키로 점을 옮겨 다닙니다.`,
+      key: '그래프의 점 종류', line: '기준선', noDot: '점을 고르면 여기에 내용이 나오고, 대화에서 그 점에 대해 물을 수 있습니다.',
+      group: (title, all, moved) => `${title} ${all}개${moved ? ` (이 답에 따라 옮겨 온 ${moved}개 포함)` : ''}`,
+      above: (line, groups) => `${line} 이상: ${groups.map(({ title, above, of }) => `${title} ${of}개 중 ${above}개`).join(', ')}`,
+      needs: (open, all) => (open === all ? `답을 기다리는 질문 ${all}개` : `답을 기다리는 질문: ${all}개 중 ${open}개`),
+      decided: (what) => `정한 답: ${what}`,
+      decision: (title, line, day, words) => `${title}${line ? `, 기준선 ${line}` : ''} (${day})${words ? `, 대화에서 한 말: “${words}”` : ''}`,
+      choice: (title, line) => title + (line ? `, 기준선 ${line}` : ''),
+      pick: (why) => `추천하는 답입니다. ${why}`,
+      takeBack: '정한 답을 취소한다', takeBackWhy: '질문이 다시 답을 기다립니다.',
+      from: (findings, files) => `이 사례의 발견 사항 ${findings.join(', ')}에서 나온 질문입니다. 숫자가 있는 파일: ${files.join(', ')}`,
+      others: '나머지 질문', chosen: (what) => `골랐지만 아직 저장하지 않음: ${what}`, open: '아직 답하지 않음', change: '바꾸기', answer: '답하기',
+      save: '저장', saveSome: (n) => `답 ${n}개 저장`, saving: '저장하는 중', next: '다음 질문', clear: '고른 답 지우기',
+      again: '다시 시도', back: '답을 기다리는 사례 모두 보기',
+      otherBooks: '다른 폴더에 있는 사례라서 여기서는 저장할 수 없습니다.',
+      noSaving: '여기서는 저장할 수 없습니다. 서버를 시작할 때 --decide를 붙이지 않았습니다.',
+      nothing: '이 사례에는 답을 기다리는 질문이 없습니다.',
+      meanwhile: (decisions) => `그사이에 바뀐 내용이 있습니다: ${ended(decisions.join(', '))} 여기서 고른 답은 저장되지 않았습니다. 저장하면 여기서 고른 답으로 바뀝니다.`,
+      takenBack: '정한 답이 취소되었습니다',
+      reworded: (questions) => `답을 고른 뒤에 질문이 바뀌었습니다: ${questions.map((say) => `“${say}”`).join(' ')} 고른 답은 지웠으니 다시 보고 골라 주세요.`,
+      list: '답을 기다리는 사례', emptyList: '답을 기다리는 사례가 없습니다', openCase: '열기',
+      inList: (open, all, id) => `질문 ${all}개 중 ${open}개가 답을 기다림, ${id}`,
+      asOf: (time) => `${time}에 읽은 내용입니다.`,
+      stopped: '이 대화의 AI가 실행 중이 아닙니다. 아래 입력창에 아무 말이나 보낸 다음 “다시 시도”를 눌러 주세요.',
+      notRead: (why) => `다시 읽지 못했습니다: ${why}`,
+      saved: (file) => `${file} 파일에 저장했습니다.`, allDone: '이 사례에는 답을 기다리는 질문이 더 없습니다.',
+      notSavedStopped: '저장하지 못했습니다. 이 대화의 AI가 실행 중이 아닙니다. 아래 입력창에 아무 말이나 보낸 다음 저장을 눌러 주세요. 이 화면이 열려 있는 동안 고른 답은 그대로 있습니다.',
+      notSavedRefused: '허용을 묻는 창에서 거절하셔서 저장하지 않았습니다. 고른 답은 그대로 있으니, 저장하려면 다시 눌러 주세요.',
+      notSaved: (why) => `저장하지 못했습니다. ${why} 고른 답은 그대로 있습니다.`,
+      notSavedYet: (why) => `아직 저장되지 않았습니다. ${why} 대화에 허용을 묻는 창이 남아 있으면 먼저 답해 주세요. 고른 답은 그대로 있습니다.`,
+      notKnown: (why) => `저장되었는지 알 수 없습니다. ${why} 다시 저장하기 전에 “다시 시도”를 눌러 지금 상태를 읽어 주세요.`,
+    },
+  };
+  const wordsOf = (data) => WORDS[data?.lang] ?? WORDS.en;
+
+  /** The language of a locale such as ko-KR, when the page speaks it. */
+  const languageOf = (locale) => (/^ko([-_]|$)/i.test(locale ?? '') ? 'ko' : 'en');
+
+  /**
+   * What the server gave, in the language asked for. A page is in one language: a desk that has no
+   * Korean is in English whole. `both` says whether the other language can be had; `desks` are the
+   * desk in each language, the English first.
+   */
+  function inLanguage(given, asked) {
+    const both = given.cases ? given.cases.some((one) => one.title_ko) : !!given.desk_ko;
+    const lang = asked === 'ko' && (both || (given.cases ? !given.cases.length : !given.desk)) ? 'ko' : 'en';
+    const data = { ...given, lang, both };
+    if (given.desk) { data.desks = [given.desk, given.desk_ko].filter(Boolean); data.desk = lang === 'ko' ? given.desk_ko : given.desk; }
+    if (given.cases) data.cases = given.cases.map((one) => ({ ...one, title: (lang === 'ko' && one.title_ko) || one.title }));
+    return data;
+  }
+
+  /** A text with its full stop, unless it has one, be it within a quotation. */
+  const ended = (text) => (/[.!?][”"]?$/.test(text) ? text : `${text}.`);
+
+  /** About how wide a text is in the chart's small letters: a Korean one is nearly twice a Latin one. */
+  const widthOf = (text) => [...text].reduce((wide, letter) => wide + (letter >= '\u1100' ? 12 : 7), 0);
+  const pointOf = (data, id) => data.desk.points.find((point) => point.id === id);
+  const choiceOf = (point, id) => point.choices.find((choice) => choice.id === id);
+  const standsOn = (data, id) => data.standing.find((decision) => decision.point === id) ?? null;
+  const keyOf = (decision) => (decision ? `${decision.at} ${decision.choice} ${decision.line ?? ''}` : null);
+
+  /** A value as a person reads it. */
+  function shown(value, kind, lang = 'en') {
+    if (kind === 'date') return WORDS[lang].day(+value.slice(0, 4), +value.slice(5, 7), +value.slice(8, 10));
+    if (kind === 'share') return `${+(value * 100).toFixed(1)}%`;
+    return value.toLocaleString('en-US', Math.abs(value) >= 1 ? { maximumFractionDigits: 2 } : { maximumSignificantDigits: 4 });
+  }
+
+  /** A time of the server's as the day, or the day and the hour, where the person is. */
+  function momentOf(at, hour, lang = 'en') {
+    const time = new Date(at), two = (number) => String(number).padStart(2, '0');
+    const day = WORDS[lang].day(time.getFullYear(), time.getMonth() + 1, time.getDate());
+    return hour ? WORDS[lang].dayAndHour(day, `${two(time.getHours())}:${two(time.getMinutes())}`) : day;
+  }
+
+  /** The group whose mark a dot gets while a choice is looked at. */
+  const drawnAs = (group, choice) => choice?.show?.[group] ?? group;
+
+  function countAbove(rows, line) {
+    const counts = {};
+    for (const [, y, group] of rows) {
+      counts[group] ??= { above: 0, of: 0 };
+      counts[group].of += 1;
+      if (y >= line) counts[group].above += 1;
+    }
+    return counts;
+  }
+
+  /** How many of each group lie on or above a line, in words. */
+  function countInWords(data, line) {
+    const counts = countAbove(data.rows, line), { group, y } = data.desk.chart;
+    return wordsOf(data).above(shown(line, y.type), group.values.filter(({ id }) => counts[id]).map(({ id, title }) => ({ title, ...counts[id] })));
+  }
+
+  /** A dragged value kept in its range, in steps of one percent or a hundredth of the range. */
+  function tidyLine(value, line, kind) {
+    const step = kind === 'share' ? 0.01 : (line.max - line.min) / 100;
+    const start = kind === 'share' ? 0 : line.min;
+    const near = +(start + Math.round((value - start) / step) * step).toPrecision(12);
+    return Math.min(line.max, Math.max(line.min, near));
+  }
+
+  /** Where a point's line is: where it was moved or chosen, else where it was decided, else its start. */
+  const lineOf = (data, point, held) => held.lines?.[point.id] ?? held.answers?.[point.id]?.line ?? standsOn(data, point.id)?.line ?? point.line?.start;
+
+  /** What is held when a choice is taken ('' takes the decision back), or null when that is what stands already. */
+  function answerFor(data, point, held, id) {
+    const stands = standsOn(data, point.id), over = keyOf(stands);
+    if (!id) return { withdraw: true, over };
+    const choice = choiceOf(point, id), line = choice.takes_line ? lineOf(data, point, held) : undefined;
+    if (stands?.choice === id && (line === undefined || stands.line === line)) return null;
+    return { choice: id, say: point.say, title: choice.title, ...(line !== undefined && { line }), over };
+  }
+
+  function nextOpen(data, held) {
+    return data.open.find((id) => !held.answers?.[id]) ?? null;
+  }
+
+  /** The arguments of a save: each question and answer as the person reads them. */
+  function toSave(data, held) {
+    const answers = data.desk.points.filter((point) => held.answers?.[point.id]).map((point) => {
+      const answer = held.answers[point.id];
+      if (answer.withdraw) return { question: point.say, withdraw: true };
+      return { question: answer.say, answer: answer.title, ...(answer.line !== undefined && { line: answer.line }) };
+    });
+    return { case: data.case, answers, seen: data.seen };
+  }
+
+  /** Whether an answer is what stands already. */
+  const stood = (stands, answer) => (answer.withdraw ? !stands : stands?.choice === answer.choice && stands.line === answer.line);
+
+  /** Whether an answer still says what the person chose: the same words, in either language, and a line in its range. */
+  function asChosen(data, point, answer) {
+    const choice = choiceOf(point, answer.choice);
+    const reads = ({ points }) => { const same = points.find(({ id }) => id === point.id); return same.say === answer.say && choiceOf(same, answer.choice).title === answer.title; };
+    if (!choice || !(data.desks ?? [data.desk]).some(reads)) return false;
+    return choice.takes_line ? answer.line >= point.line.min && answer.line <= point.line.max : answer.line === undefined;
+  }
+
+  /** Whether what was sent to be saved now stands, when the answer to the save was lost. */
+  const landed = (data, sent) => Object.entries(sent.answers).every(([id, answer]) => stood(standsOn(data, id), answer));
+
+  /** The case to open again in place of a list: the one opened on it, unless the list was asked for after that. */
+  const reopens = (held, askedAt) => (held?.case && Date.parse(held.at) >= Date.parse(askedAt) ? held.case : null);
+
+  /**
+   * What is held, as far as it still fits the desk; the points that were decided anew since; and
+   * the questions whose answer is let go, since they no longer read as they did.
+   */
+  function catchUp(data, before) {
+    const held = { answers: {}, lines: {} };
+    const changed = [], reworded = [];
+    for (const [id, answer] of Object.entries(before?.answers ?? {})) if (!pointOf(data, id) && answer.say) reworded.push(answer.say);
+    for (const point of data.desk.points) {
+      const line = before?.lines?.[point.id];
+      if (point.line && typeof line === 'number') held.lines[point.id] = tidyLine(line, point.line, data.desk.chart.y.type);
+      const answer = before?.answers?.[point.id];
+      const stands = standsOn(data, point.id);
+      if (!answer || stood(stands, answer)) continue;
+      if (!answer.withdraw && !asChosen(data, point, answer)) { delete held.lines[point.id]; if (answer.say) reworded.push(answer.say); continue; }
+      if (answer.over !== undefined && answer.over !== keyOf(stands)) changed.push(point.id);
+      held.answers[point.id] = { ...answer, over: keyOf(stands) };
+    }
+    if (pointOf(data, before?.at)) held.at = before.at;
+    if (data.rows[before?.day]) held.day = before.day;
+    if (before?.saved) held.saved = true;
+    return { held, changed, reworded };
+  }
+
+  /** What was kept, with what was chosen on the page before that was known laid over it. */
+  const joined = (kept, held) => ({ ...held, answers: { ...kept?.answers, ...held.answers }, lines: { ...kept?.lines, ...held.lines }, ...((kept?.saved || held.saved) && { saved: true }) });
+
+  const titleOf = (data, group) => data.desk.chart.group.values.find((value) => value.id === group)?.title ?? group;
+
+  /** One dot in words: its day or number, its value, its group and its facts. */
+  function dot(data, row) {
+    const { x, y, facts } = data.desk.chart;
+    const said = [`${x.type === 'date' ? '' : `${x.title ?? x.column} `}${shown(row[0], x.type, data.lang)}: ${y.title ?? y.column} ${shown(row[1], y.type)}`, titleOf(data, row[2])];
+    facts.forEach((fact, i) => { if (row[3 + i]) said.push(`${fact.title}: ${row[3 + i]}`); });
+    return said.join('; ');
+  }
+
+  function answerInWords(data, held, id) {
+    const answer = held.answers[id], point = pointOf(data, id);
+    if (answer.withdraw) return wordsOf(data).takeBack;
+    return wordsOf(data).choice(choiceOf(point, answer.choice).title, lineInWords(data, answer));
+  }
+  const lineInWords = (data, { line }) => (line === undefined ? '' : shown(line, data.desk.chart.y.type));
+
+  /** A decision in the words of the page's language, where the desk still has the words it was made with. */
+  function decidedInWords(data, decision) {
+    const titleIn = ({ points }) => points.find(({ id }) => id === decision.point)?.choices.find(({ id }) => id === decision.choice)?.title;
+    const title = (data.desks ?? []).some((desk) => titleIn(desk) === decision.title) ? titleIn(data.desk) : decision.title;
+    return wordsOf(data).decision(title, lineInWords(data, decision), momentOf(decision.at, false, data.lang), decision.words);
+  }
+
+  /**
+   * What the agent is told, so that "what happened here?" has an answer. It is told in English, as
+   * ea_desk tells it, with the question as the person reads it. The dots on or above the line are
+   * counted for it: in a plain chat it cannot open the chart's file.
+   */
+  function context(read, held) {
+    const data = read.desks ? inLanguage({ ...read, desk: read.desks[0] }, 'en') : read;
+    const said = [`The person is looking at the desk of case ${data.case}.`];
+    const point = pointOf(data, held.at);
+    if (point) said.push(`The question open on it is ${point.id}: "${point.say}"`);
+    if (point && read.lang === 'ko') said.push(`The person reads the page in Korean, where it is: "${pointOf(read, held.at).say}"`);
+    if (point?.line) said.push(`The line is at ${shown(lineOf(data, point, held), data.desk.chart.y.type)}. ${countInWords(data, lineOf(data, point, held))}`);
+    if (data.rows[held.day]) said.push(`Selected on the chart: ${dot(data, data.rows[held.day])}.`);
+    const ids = Object.keys(held.answers);
+    if (ids.length) {
+      const list = ids.map((id) => `${id}: ${answerInWords(data, held, id)}`).join('; ');
+      said.push(`Chosen on the screen and not saved yet, so not decided: ${list}. The person saves it there with Save.`);
+    }
+    if (held.saved) said.push(`The person has saved decisions on the screen: ea_desk gives what stands now. If ${data.path ?? data.file} has changes that are not committed, an agent that works in that repository commits that file alone. Elsewhere nothing is left to do.`);
+    return said.join('\n');
+  }
+
+  /** Round numbers from at or below `low` to at or above `high`, at most seven. */
+  function ticks(low, high) {
+    if (low === high) { const by = Math.abs(low) || 1; [low, high] = [low - by / 2, high + by / 2]; }
+    const rough = (high - low) / 5, ten = 10 ** Math.floor(Math.log10(rough));
+    for (const step of [1, 2, 2.5, 5, 10, 20].map((by) => by * ten)) {
+      const from = Math.floor(low / step + 1e-9), to = Math.ceil(high / step - 1e-9);
+      if (to - from <= 6) return Array.from({ length: to - from + 1 }, (_, i) => +((from + i) * step).toPrecision(12));
+    }
+    return [low, high];
+  }
+
+  /** The days marked under the chart: first days of months, or days evenly apart when it is short. */
+  function dayTicks(first, last) {
+    const text = (time) => new Date(time).toISOString().slice(0, 10);
+    const from = Date.parse(first), days = Math.round((Date.parse(last) - from) / DAY);
+    if (days < 75) {
+      const step = [1, 2, 7, 14].find((step) => days / step <= 7) ?? 14;
+      return Array.from({ length: Math.floor(days / step) + 1 }, (_, i) => text(from + i * step * DAY));
+    }
+    const year = +first.slice(0, 4), month = +first.slice(5, 7) - 1, months = days / 30.44;
+    const step = [1, 2, 3, 6, 12, 24, 60, 120].find((step) => months / step <= 7) ?? 240;
+    const marks = [];
+    for (let m = Math.ceil(month / step) * step; ; m += step) {
+      const day = text(Date.UTC(year, m, 1));
+      if (day > last) return marks;
+      if (day >= first) marks.push(day);
+    }
+  }
+
+  const perDay = (day, long, lang = 'en') => {
+    const [year, month, date] = day.split('-').map(Number);
+    return long ? WORDS[lang].month(year, month) : WORDS[lang].shortDay(month, date);
+  };
+
+  return { WORDS, wordsOf, languageOf, inLanguage, ended, widthOf, countInWords, pointOf, choiceOf, standsOn, keyOf, answerFor, shown, momentOf, drawnAs, countAbove, tidyLine, lineOf, nextOpen, toSave, landed, reopens, catchUp, joined, titleOf, dot, decidedInWords, context, ticks, dayTicks, perDay };
+})();
+</script>
+
+<script>
+// <host>
+// The one part that knows where the page is shown: here, a host that speaks MCP Apps. Elsewhere
+// only this part is written again. It gets a desk, saves, keeps what is not saved, tells the
+// agent what is looked at, and takes the theme.
+const host = (() => {
+  let last = 0, modes = [], mode = 'inline', locale = navigator.language;
+  const waiting = new Map();
+  const post = (message) => parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+  const ask = (method, params) => new Promise((yes, no) => { const id = `desk-${++last}`; waiting.set(id, [yes, no]); post({ id, method, params }); });
+
+  /**
+   * What went wrong: `refused` by the person, `stopped` when no agent runs, `failed` when the
+   * server said so, or `lost` when no answer came and it may have been done all the same.
+   */
+  function trouble(text) {
+    const kind = /declined|denied|rejected/i.test(text) ? 'refused' : /not running/i.test(text) ? 'stopped' : 'lost';
+    return Object.assign(new Error(text), { kind });
+  }
+  const textOf = (result) => (result?.content ?? []).map((part) => part.text ?? '').join('\n').replaceAll('ea: ', '').trim();
+  const dataOf = (result) => result?._meta?.['ea/desk'];
+  async function call(name, given) {
+    let result;
+    try { result = await ask('tools/call', { name, arguments: given }); } catch (error) { throw trouble(error?.message ?? String(error)); }
+    if (result?.isError) throw Object.assign(new Error(textOf(result)), { kind: 'failed' });
+    return result;
+  }
+  const desk = async (name, given) => { const data = dataOf(await call(name, given)); if (!data) throw trouble('The answer held no desk.'); return data; };
+
+  function dress(context, onTheme) {
+    const given = context?.styles?.variables ?? {};
+    // All of the ground, ink and line, or none: half of them may not be readable on the rest.
+    const whole = ['--color-background-primary', '--color-background-secondary', '--color-text-primary', '--color-text-secondary', '--color-border-primary'].every((name) => given[name]);
+    for (const [name, value] of Object.entries(given)) if (value && (whole || !name.startsWith('--color-'))) document.documentElement.style.setProperty(name, value);
+    if (context?.theme) document.documentElement.dataset.theme = context.theme;
+    if (context?.availableDisplayModes) modes = context.availableDisplayModes;
+    if (context?.displayMode) mode = context.displayMode;
+    // An update names only what has changed, so what it leaves out stays as it was.
+    if (context?.locale) locale = context.locale;
+    for (const [edge, over] of Object.entries(context?.safeAreaInsets ?? {})) document.documentElement.style.setProperty(`--over-${edge}`, `${+over || 0}px`);
+    onTheme({ locale, canFill: modes.includes('fullscreen'), filled: mode === 'fullscreen' });
+  }
+
+  return {
+    async start({ onData, onTheme, onTrouble }) {
+      addEventListener('message', ({ source, data: message }) => {
+        if (source !== parent || message?.jsonrpc !== '2.0') return;
+        if (message.method === undefined) {
+          const [yes, no] = waiting.get(message.id) ?? [];
+          waiting.delete(message.id);
+          if (message.error) no?.(message.error); else yes?.(message.result);
+        } else if (message.method === 'ui/notifications/tool-result') {
+          const data = dataOf(message.params);
+          if (data) onData(data); else onTrouble(textOf(message.params), 'notCome');
+        } else if (message.method === 'ui/notifications/tool-cancelled') onTrouble('', 'callStopped');
+        else if (message.method === 'ui/notifications/host-context-changed') dress(message.params, onTheme);
+        else if (message.method === 'ui/resource-teardown') post({ id: message.id, result: {} });
+        else if (message.id !== undefined) post({ id: message.id, error: { code: -32601, message: 'no such method' } });
+      });
+      // The host is told the whole height, so the page scrolls only where the host gives it less.
+      const root = document.documentElement, high = () => Math.ceil(document.body.getBoundingClientRect().height);
+      let check;
+      const size = () => {
+        root.style.overflowY = mode === 'fullscreen' ? 'auto' : 'hidden';
+        post({ method: 'ui/notifications/size-changed', params: { width: root.clientWidth, height: high() } });
+        clearTimeout(check);
+        check = setTimeout(() => { if (high() > innerHeight + 1) root.style.overflowY = 'auto'; }, 600);
+      };
+      const begun = await ask('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'ea-desk', version: '1' }, appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } });
+      dress(begun?.hostContext, onTheme);
+      post({ method: 'ui/notifications/initialized' });
+      new ResizeObserver(size).observe(document.body);
+    },
+    load: (id, root) => desk('ea_desk', { ...(id && { case: id }), ...(root && { root }) }),
+    save: (given) => desk('save_answers', given),
+    hold: (id, held) => call('ea_hold', { ...(id && { case: id }), held }).catch(() => {}),
+    speak: (lang) => call('ea_hold', { lang }).catch(() => {}),
+    tell: (text) => ask('ui/update-model-context', { content: [{ type: 'text', text }] }).catch(() => {}),
+    async fill() { const now = await ask('ui/request-display-mode', { mode: mode === 'fullscreen' ? 'inline' : 'fullscreen' }); mode = now?.mode ?? mode; return mode === 'fullscreen'; },
+  };
+})();
+// </host>
+
+const $ = (id) => document.getElementById(id);
+const svg = $('chart');
+const PLOT = { high: 270, left: 46, right: 14, top: 26, bottom: 28 };
+// `given` is what came last, as it came; `data` is that in the page's language.
+let given = null, data = null, held = null, look = null, busy = false, touched = false, fresh = false, readAt = 0, askedAt = 0, wide = 700, fromList = false;
+let local = desk.languageOf(navigator.language), picked = null, filled = false, shut = false;
+// Whether the server has said what it keeps unsaved. Until then nothing is put in its place.
+let known = false;
+
+const node = (name, text, more = {}) => { const made = Object.assign(document.createElement(name), more); if (text !== undefined) made.textContent = text; return made; };
+const draw = (name, given, into, text) => { const made = document.createElementNS(svg.namespaceURI, name); for (const key in given) made.setAttribute(key, given[key]); if (text !== undefined) made.textContent = text; into?.append(made); return made; };
+const soon = (work, wait) => { let timer; return () => { clearTimeout(timer); timer = setTimeout(work, wait); }; };
+/** Says a remark: a text, or what gives one in the language the page is then in. */
+let remark = '';
+const note = (what) => { remark = what; $('note').textContent = typeof what === 'function' ? what() : what; };
+/** The page's own words, in its language. */
+const words = () => desk.wordsOf(data ?? { lang: picked ?? local });
+const point = () => desk.pointOf(data, held.at);
+const answered = () => Object.keys(held.answers).length;
+/** The choice the chart shows: the one pointed at, else the one chosen, else the one that stands. */
+const choice = () => { const id = look ?? held.answers[held.at]?.choice ?? (held.answers[held.at]?.withdraw ? null : desk.standsOn(data, held.at)?.choice); return id && desk.choiceOf(point(), id); };
+
+const keep = soon(() => { if (known && data?.can_save && data.desk) host.hold(data.case, held); }, 120);
+const tell = soon(() => { if (data?.desk) host.tell(desk.context(data, held)); }, 250);
+const changed = () => { touched = true; keep(); tell(); };
+
+// ---- the chart ----
+
+let scale = null;
+function rescale() {
+  const { x, y } = data.desk.chart, rows = data.rows;
+  const xs = rows.map((row) => (x.type === 'date' ? Date.parse(row[0]) : row[0]));
+  const ys = rows.map((row) => row[1]).concat(data.desk.points.flatMap((point) => (point.line ? [point.line.min, point.line.max] : [])));
+  const min = (list) => list.reduce((a, b) => Math.min(a, b)), max = (list) => list.reduce((a, b) => Math.max(a, b));
+  const up = desk.ticks(y.type === 'share' ? 0 : min(ys), max(ys));
+  let along, marks;
+  if (x.type === 'date') {
+    const days = [min(xs), max(xs)].map((time) => new Date(time).toISOString().slice(0, 10));
+    const long = xs.length && max(xs) - min(xs) >= 75 * 86400000;
+    marks = desk.dayTicks(...days).map((day) => [Date.parse(day), desk.perDay(day, long, data.lang)]);
+    along = [min(xs), max(xs)];
+    if (along[0] === along[1]) along = [along[0] - 86400000, along[1] + 86400000];
+  } else {
+    marks = desk.ticks(min(xs), max(xs)).map((value) => [value, desk.shown(value, 'number')]);
+    along = [marks[0][0], marks.at(-1)[0]];
+  }
+  scale = { up, along, marks, xs };
+}
+const atX = (value) => PLOT.left + 6 + ((value - scale.along[0]) / (scale.along[1] - scale.along[0])) * (wide - PLOT.left - PLOT.right - 12);
+const atY = (value) => PLOT.top + (1 - (value - scale.up[0]) / (scale.up.at(-1) - scale.up[0])) * (PLOT.high - PLOT.top - PLOT.bottom);
+const valueAt = (y) => scale.up[0] + (1 - (y - PLOT.top) / (PLOT.high - PLOT.top - PLOT.bottom)) * (scale.up.at(-1) - scale.up[0]);
+
+function mark(kind, x, y, into) {
+  const ring = { stroke: 'var(--ground)', 'stroke-width': 1.5 };
+  if (kind === 'dot') draw('circle', { cx: x, cy: y, r: 5, fill: 'var(--dot)', ...ring }, into);
+  else if (kind === 'diamond') draw('path', { d: `M${x} ${y - 6.5}L${x + 6.5} ${y}L${x} ${y + 6.5}L${x - 6.5} ${y}Z`, fill: 'var(--diamond)', ...ring }, into);
+  else if (kind === 'ring') draw('circle', { cx: x, cy: y, r: 4.5, fill: 'var(--ground)', stroke: 'var(--ink)', 'stroke-width': 2 }, into);
+  else draw('circle', { cx: x, cy: y, r: 2.75, fill: 'var(--ink-2)', opacity: 0.55 }, into);
+}
+const markOf = (group) => data.desk.chart.group.values.find((value) => value.id === group)?.mark;
+
+function drawChart() {
+  wide = svg.clientWidth || wide;
+  const { chart } = data.desk, right = wide - PLOT.right, shown = choice();
+  svg.setAttribute('viewBox', `0 0 ${wide} ${PLOT.high}`);
+  svg.setAttribute('aria-label', words().chart(chart.about, data.rows.length));
+  const axes = $('axes'), dots = $('dots');
+  axes.replaceChildren(); dots.replaceChildren();
+  draw('text', { x: 0, y: 12 }, axes, chart.y.title ?? chart.y.column);
+  for (const value of scale.up) {
+    draw('line', { x1: PLOT.left, x2: right, y1: atY(value), y2: atY(value), stroke: 'var(--rule)' }, axes);
+    draw('text', { x: PLOT.left - 8, y: atY(value) + 4, 'text-anchor': 'end' }, axes, desk.shown(value, chart.y.type));
+  }
+  // Every mark, or every second, or every third: as many as fit, evenly apart.
+  const widest = Math.max(...scale.marks.map(([, text]) => desk.widthOf(text))) + 10;
+  const apart = scale.marks.length > 1 ? atX(scale.marks[1][0]) - atX(scale.marks[0][0]) : widest;
+  const every = Math.max(1, Math.ceil(widest / apart));
+  for (const [value, text] of scale.marks.filter((_, i) => i % every === 0)) {
+    const x = atX(value), half = desk.widthOf(text) / 2;
+    const anchor = x + half > wide ? 'end' : 'middle';
+    draw('text', { x: anchor === 'end' ? wide : x, y: PLOT.high - 8, 'text-anchor': anchor }, axes, text);
+  }
+  if (chart.x.title) draw('text', { x: right, y: 12, 'text-anchor': 'end' }, axes, chart.x.title);
+  const rank = { faint: 0, ring: 1, diamond: 2, dot: 3 };
+  const marked = data.rows.map((row, i) => [markOf(desk.drawnAs(row[2], shown)), i]).sort((a, b) => rank[a[0]] - rank[b[0]]);
+  for (const [kind, i] of marked) mark(kind, atX(scale.xs[i]), atY(data.rows[i][1]), dots);
+  drawDay(); drawLine(); drawKey(shown);
+}
+
+function drawKey(shown) {
+  const counts = {};
+  for (const row of data.rows) { const to = desk.drawnAs(row[2], shown); (counts[to] ??= { all: 0, moved: 0 }).all += 1; if (to !== row[2]) counts[to].moved += 1; }
+  $('key').replaceChildren(...data.desk.chart.group.values.map((group) => {
+    const item = node('li'), small = draw('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' });
+    mark(group.mark, 7, 7, small);
+    const { all, moved } = counts[group.id] ?? { all: 0, moved: 0 };
+    item.append(small, node('span', words().group(group.title, all, moved), { className: 'num' }));
+    return item;
+  }));
+}
+
+function drawDay() {
+  $('mark').replaceChildren();
+  const row = data.rows[held.day];
+  if (row) draw('circle', { cx: atX(scale.xs[held.day]), cy: atY(row[1]), r: 10, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5 }, $('mark'));
+  $('day').textContent = row ? desk.dot(data, row) : words().noDot;
+}
+
+/** The line and its handle. The handle stays the same element while it is moved, so it keeps the focus. */
+function drawLine() {
+  const layer = $('line'), now = point();
+  if (!now?.line) { layer.replaceChildren(); $('count').hidden = true; return; }
+  const kind = data.desk.chart.y.type, value = desk.lineOf(data, now, held), text = desk.shown(value, kind), room = 22 + text.length * 8;
+  if (!$('handle')) {
+    draw('line', { stroke: 'var(--ink)', 'stroke-width': 2 }, layer);
+    const handle = draw('g', { id: 'handle', tabindex: 0, role: 'slider', 'aria-orientation': 'vertical' }, layer);
+    draw('rect', { height: 28, rx: 6, fill: 'var(--ink)' }, handle);
+    draw('text', { 'text-anchor': 'middle', style: 'fill:var(--ground);font-size:13px;font-weight:600' }, handle);
+    handle.addEventListener('pointerdown', (event) => { handle.setPointerCapture(event.pointerId); handle.dragged = true; $('tip').hidden = true; event.preventDefault(); handle.focus({ focusVisible: false }); });
+    handle.addEventListener('pointermove', (event) => { if (handle.dragged) moveLine(valueAt(((event.clientY - svg.getBoundingClientRect().top) / svg.clientHeight) * PLOT.high)); });
+    for (const over of ['pointerup', 'pointercancel']) handle.addEventListener(over, () => { handle.dragged = false; });
+    handle.addEventListener('click', (event) => event.stopPropagation());
+    handle.addEventListener('keydown', (event) => {
+      const { line } = point(), step = data.desk.chart.y.type === 'share' ? 0.01 : (line.max - line.min) / 100;
+      const by = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: 10 * step, PageDown: -10 * step }[event.key];
+      const to = event.key === 'Home' ? line.min : event.key === 'End' ? line.max : by && desk.lineOf(data, point(), held) + by;
+      if (to === undefined) return;
+      event.preventDefault(); event.stopPropagation(); moveLine(to);
+    });
+  }
+  const y = atY(value), right = wide - PLOT.right, handle = $('handle'), [stroke] = layer.children, [box, label] = handle.children;
+  for (const [key, to] of Object.entries({ x1: PLOT.left, x2: right, y1: y, y2: y })) stroke.setAttribute(key, to);
+  for (const [key, to] of Object.entries({ x: right - room, y: y - 14, width: room })) box.setAttribute(key, to);
+  label.setAttribute('x', right - room / 2); label.setAttribute('y', y + 4.5); label.textContent = text;
+  for (const [key, to] of Object.entries({ valuemin: now.line.min, valuemax: now.line.max, valuenow: value, valuetext: text })) handle.setAttribute(`aria-${key}`, to);
+  handle.setAttribute('aria-label', words().line);
+  $('count').textContent = desk.countInWords(data, value);
+  $('count').hidden = false;
+}
+
+function moveLine(to) {
+  if (busy) return;
+  const now = point();
+  held.lines[now.id] = desk.tidyLine(to, now.line, data.desk.chart.y.type);
+  // On a decided question, moving the line is already another answer.
+  const had = held.answers[now.id], id = had ? had.choice : desk.standsOn(data, now.id)?.choice;
+  if (id && desk.choiceOf(now, id)?.takes_line) hold(now, id);
+  drawLine(); drawActs(); changed();
+}
+
+function nearest(event) {
+  const box = svg.getBoundingClientRect(), x = ((event.clientX - box.left) / box.width) * wide, y = ((event.clientY - box.top) / box.height) * PLOT.high;
+  let best = null, least = 24 ** 2;
+  data.rows.forEach((row, i) => { const far = (atX(scale.xs[i]) - x) ** 2 + (atY(row[1]) - y) ** 2; if (far < least) { least = far; best = i; } });
+  return best;
+}
+svg.addEventListener('pointermove', (event) => {
+  const tip = $('tip'), i = $('handle')?.dragged || event.target.closest?.('#handle') ? null : nearest(event);
+  tip.hidden = i === null;
+  svg.style.cursor = i === null ? '' : 'pointer';
+  if (i === null) return;
+  const row = data.rows[i], x = atX(scale.xs[i]), y = atY(row[1]);
+  tip.textContent = desk.dot(data, row);
+  tip.style.left = `${Math.max(0, Math.min(wide - tip.offsetWidth, x - tip.offsetWidth / 2))}px`;
+  tip.style.top = `${y < 60 ? y + 14 : y - tip.offsetHeight - 12}px`;
+});
+svg.addEventListener('pointerleave', () => { $('tip').hidden = true; });
+function select(i) { held.day = i; drawDay(); changed(); }
+svg.addEventListener('click', (event) => { const i = nearest(event); if (i !== null) select(i); });
+svg.addEventListener('keydown', (event) => {
+  const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!by || event.target !== svg) return;
+  event.preventDefault();
+  const order = data.rows.map((_, i) => i).sort((a, b) => scale.xs[a] - scale.xs[b] || a - b);
+  const now = order.indexOf(held.day);
+  select(order[now < 0 ? (by > 0 ? 0 : order.length - 1) : Math.max(0, Math.min(order.length - 1, now + by))]);
+});
+
+// ---- the questions ----
+
+function drawQuestion() {
+  const now = point(), stands = desk.standsOn(data, now.id), answer = held.answers[now.id], open = data.open.length, all = data.desk.points.length;
+  $('need').textContent = stands ? words().decided(desk.decidedInWords(data, stands)) : words().needs(open, all);
+  $('say').textContent = now.say;
+  const rows = now.choices.map((choice) => ({ id: choice.id, title: choice.title, why: choice.pick ? words().pick(choice.why) : choice.why, on: answer ? answer.choice === choice.id : stands?.choice === choice.id }));
+  if (stands) rows.push({ id: '', title: words().takeBack, why: words().takeBackWhy, on: !!answer?.withdraw });
+  $('choices').replaceChildren(...rows.map((row) => {
+    const label = node('label', undefined, { className: 'choice' });
+    const input = node('input', undefined, { type: 'radio', name: 'choice', value: row.id, checked: row.on });
+    const show = (id) => { if (look !== id) { look = id; drawChart(); } };
+    input.addEventListener('change', () => { look = null; pick(now, row.id); });
+    label.addEventListener('pointerenter', () => show(row.id || null));
+    label.addEventListener('pointerleave', () => show(null));
+    label.append(input, node('span', row.title), node('small', row.why));
+    return label;
+  }));
+  $('from').textContent = words().from(now.from, now.sources);
+}
+
+function hold(now, id) {
+  const answer = desk.answerFor(data, now, held, id);
+  if (answer) held.answers[now.id] = answer; else delete held.answers[now.id];
+}
+
+function pick(now, id) {
+  hold(now, id);
+  note(''); drawChart(); drawOthers(); drawActs(); changed();
+}
+
+function go(id, focus = true) {
+  held.at = id; look = null; note('');
+  drawAll(); changed();
+  if (focus) { $('say').tabIndex = -1; $('say').focus({ focusVisible: false }); }
+}
+
+function drawOthers() {
+  const others = data.desk.points.filter((other) => other.id !== held.at);
+  $('others').hidden = !others.length;
+  $('others').querySelector('ul').replaceChildren(...others.map((other) => {
+    const item = node('li'), text = node('div'), stands = desk.standsOn(data, other.id), answer = held.answers[other.id];
+    const state = answer ? words().chosen(answer.withdraw ? words().takeBack : desk.choiceOf(other, answer.choice).title) : stands ? words().decided(desk.decidedInWords(data, stands)) : words().open;
+    text.append(node('p', other.say), node('p', state, { className: 'soft' }));
+    const button = node('button', stands || answer ? words().change : words().answer, { type: 'button' });
+    button.setAttribute('aria-label', `${button.textContent}: ${other.say}`);
+    button.addEventListener('click', () => go(other.id));
+    item.append(text, button);
+    return item;
+  }));
+}
+
+function drawActs() {
+  const n = answered(), next = desk.nextOpen(data, held);
+  $('save').hidden = !data.can_save || (!n && !data.open.length);
+  $('save').disabled = busy || !n;
+  $('save').textContent = busy ? words().saving : n ? words().saveSome(n) : words().save;
+  $('next').hidden = !next || next === held.at || !held.answers[held.at];
+  $('next').onclick = () => go(next);
+  $('clear').hidden = !held.answers[held.at];
+  // While a save waits for its answer, what is chosen stays as it was sent.
+  for (const still of [$('choices').parentElement, $('clear'), $('back')]) still.disabled = busy;
+  $('acts').hidden = [...$('acts').children].every((button) => button.hidden);
+}
+$('clear').addEventListener('click', () => { delete held.answers[held.at]; delete held.lines[held.at]; note(''); drawAll(); changed(); });
+
+function drawAll() { $('acts').after($('note')); $('title').textContent = data.desk.title; $('about').textContent = data.desk.chart.about; $('one').hidden = false; rescale(); drawQuestion(); drawOthers(); drawActs(); drawChart(); }
+
+// ---- what came ----
+
+const cannotSave = () => (data.root ? words().otherBooks : words().noSaving);
+
+/** Writes the page's fixed words, and offers the other language where there is one. */
+function drawWords() {
+  const now = words(), other = now === desk.WORDS.ko ? 'en' : 'ko';
+  document.documentElement.lang = now === desk.WORDS.ko ? 'ko' : 'en';
+  for (const id of ['next', 'clear', 'again', 'back']) $(id).textContent = now[id];
+  $('others').querySelector('h2').textContent = now.others;
+  $('key').setAttribute('aria-label', now.key);
+  $('full').textContent = filled ? now.small : now.full;
+  if (!data) $('title').textContent = shut ? now.notOpened : now.opening;
+  $('lang').hidden = !data?.both;
+  $('lang').lang = other; $('lang').textContent = desk.WORDS[other].other;
+}
+
+/** Says everything again in the language that is wanted now. */
+function speak() {
+  if (given) data = desk.inLanguage(given, picked ?? given.lang ?? local);
+  drawWords();
+  if (data?.cases) listCases(); else if (data?.desk) { look = null; drawAll(); } else if (data) nothingHere();
+  note(remark);
+}
+$('lang').addEventListener('click', () => {
+  picked = data.lang === 'ko' ? 'en' : 'ko';
+  speak();
+  // The language is kept apart from the choices: what is held may not have come yet.
+  if (data.can_save) host.speak(picked);
+  if (fresh) tell();
+});
+
+function nothingHere() { $('main').append($('note')); $('one').hidden = true; $('title').textContent = data.case_title ?? data.case; $('about').textContent = words().nothing; }
+
+/** Takes what the server gave, and draws it if it says anything new. */
+function take(came) {
+  const plain = (data) => JSON.stringify({ ...data, read_at: 0, held: 0 }), before = data && plain(data);
+  given = came; data = desk.inLanguage(came, picked ?? came.lang ?? local); readAt = Date.now();
+  drawWords();
+  $('main').setAttribute('aria-busy', 'false');
+  $('back').hidden = !fromList || !data.case;
+  if (data.cases) return listCases();
+  $('cases').hidden = true;
+  if (!data.desk) { nothingHere(); return calm; }
+  const { held: now, ...met } = desk.catchUp(data, touched ? held : data.held);
+  held = now;
+  held.at ??= desk.nextOpen(data, held) ?? data.desk.points[0].id;
+  if (before !== plain(data) || met.changed.length || met.reworded.length || (!touched && data.held)) { look = null; drawAll(); }
+  if (!data.can_save) note(cannotSave);
+  return met;
+}
+
+/** What take gives when nothing was met that the person should look at first. */
+const calm = { changed: [], reworded: [] };
+
+/** Says what has changed under the person's choices. True when there was nothing to say. */
+function settle({ changed: anew, reworded }) {
+  const said = () => [anew.length ? words().meanwhile(anew.map((id) => { const stands = desk.standsOn(data, id); return stands ? desk.decidedInWords(data, stands) : words().takenBack; })) : '', reworded.length ? words().reworded(reworded) : ''].filter(Boolean).join(' ');
+  if (!anew.length && !reworded.length) return true;
+  if (reworded.length) changed();
+  note(said);
+  return false;
+}
+
+function listCases() {
+  $('main').append($('note'));
+  $('one').hidden = true; $('cases').hidden = false;
+  $('title').textContent = data.cases.length ? words().list : words().emptyList;
+  $('about').textContent = '';
+  $('cases').querySelector('ul').replaceChildren(...data.cases.map((one) => {
+    const item = node('li'), text = node('div'), button = node('button', words().openCase, { type: 'button' });
+    text.append(node('p', one.title), node('p', words().inList(one.open, one.points, one.case), { className: 'soft num' }));
+    button.setAttribute('aria-label', `${words().openCase}: ${one.title}`);
+    button.addEventListener('click', () => openCase(one.case));
+    item.append(text, button);
+    return item;
+  }));
+  return calm;
+}
+
+async function openCase(id) {
+  const list = data, { root } = data;
+  note('');
+  try {
+    const given = await host.load(id, root);
+    fromList = true; known = true; held = null; touched = false; data = null;
+    settle(take(given));
+    if (list.can_save) host.hold(null, { case: id, at: new Date().toISOString() });
+  } catch (error) { failed(error); }
+}
+$('back').addEventListener('click', async () => {
+  const { root, can_save } = data;
+  note('');
+  try { const given = await host.load(null, root); fromList = false; held = null; touched = false; data = null; take(given); if (can_save) host.hold(null, {}); } catch (error) { failed(error); }
+});
+
+function failed(error) {
+  $('again').hidden = false;
+  const { read_at } = data ?? {};
+  const since = () => (read_at ? `${words().asOf(desk.momentOf(read_at, true, data?.lang))} ` : '');
+  note(() => since() + (error.kind === 'stopped' ? words().stopped : words().notRead(error.message)));
+}
+
+/** Reads the desk again. True when the page shows the present state, with nothing new to look at. */
+async function refresh() {
+  const asked = data;
+  try {
+    const given = await host.load(asked.case, asked.root);
+    if (data?.case !== asked.case) return false; // another case was opened meanwhile
+    if (!$('again').hidden) { $('again').hidden = true; note(''); }
+    fresh = true;
+    const joins = !known && touched;
+    if (joins) held = desk.joined(given.held, held);
+    known = true;
+    const again = given.cases && !fromList && !touched && desk.reopens(given.held, askedAt);
+    const met = take(given);
+    if (joins && data.desk) { drawAll(); keep(); }
+    if (again) { await openCase(again); return false; }
+    return settle(met);
+  } catch (error) { failed(error); fresh = false; throw error; }
+}
+$('again').addEventListener('click', () => refresh().catch(() => {}));
+// The conversation may have decided something while the page stood there.
+document.addEventListener('pointermove', () => { if (data && fresh && !busy && Date.now() - readAt > 10000) { readAt = Date.now(); refresh().catch(() => {}); } });
+
+function saved(given) {
+  held = { answers: {}, lines: {}, at: held.at, day: held.day, saved: true };
+  const next = desk.nextOpen(given, held);
+  if (next) held.at = next;
+  busy = false;
+  touched = true;
+  take({ ...given, held: null }); drawAll(); changed();
+  const { file } = data;
+  note(() => words().saved(file) + (next ? '' : ` ${words().allDone}`));
+}
+
+$('save').addEventListener('click', async () => {
+  if (busy) return;
+  busy = true; note(''); drawActs();
+  let sent = null;
+  try {
+    if (await refresh() && answered()) {
+      sent = held;
+      saved(await host.save(desk.toSave(data, held)));
+    }
+  } catch (error) {
+    const why = desk.ended(error.message);
+    if (error.kind === 'stopped') note(() => words().notSavedStopped);
+    else if (error.kind === 'refused') note(() => words().notSavedRefused);
+    else if (error.kind === 'lost' && sent) await lookUp(sent, why);
+    else note(() => words().notSaved(why));
+  }
+  busy = false; if (data?.desk) drawActs();
+});
+
+/** No answer came to a save, which may have been written all the same: the desk is read to see. */
+async function lookUp(sent, why) {
+  try {
+    const given = await host.load(data.case, data.root);
+    if (desk.landed(given, sent)) return saved(given);
+    if (settle(take(given))) note(() => words().notSavedYet(why));
+  } catch { note(() => words().notKnown(why)); $('again').hidden = false; }
+}
+
+$('full').addEventListener('click', async () => { try { filled = await host.fill(); drawWords(); } catch { $('full').hidden = true; } });
+new ResizeObserver(() => { if (data?.desk && svg.clientWidth && svg.clientWidth !== wide) drawChart(); }).observe(svg);
+
+let first = true;
+drawWords();
+host.start({
+  onTheme: (now) => {
+    $('full').hidden = !now.canFill; filled = now.filled;
+    const before = local;
+    local = desk.languageOf(now.locale);
+    if (local === before) drawWords(); else speak();
+  },
+  onTrouble: (text, why) => { if (!data) { shut = true; drawWords(); $('main').setAttribute('aria-busy', 'false'); note(text || (() => words()[why])); } },
+  onData: (given) => {
+    if (!first) return;
+    first = false;
+    // What was given may be days old, so the present state is read at once.
+    askedAt = given.read_at;
+    take({ ...given, held: null });
+    refresh().then(() => { if (held && (answered() || held.saved)) tell(); }).catch(() => {});
+  },
+}).catch((error) => { shut = true; drawWords(); note(error?.message ?? String(error)); });
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 
 pub mod cards;
 pub mod cases;
+pub mod desk;
 pub mod lists;
 pub mod records;
 pub mod rules;
@@ -23,6 +24,7 @@ pub fn load(root: &Path) -> (Repo, Vec<Problem>) {
     lists::load(root, &mut repo, &mut problems);
     tags::load(root, &mut repo, &mut problems);
     cards::load(root, &mut repo, &mut problems);
+    desk::load(root, &mut repo, &mut problems);
     signals::load(root, &mut repo, &mut problems);
     repo.shared_tests = file_names(&root.join("tests"))
         .iter()

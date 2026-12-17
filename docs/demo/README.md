@@ -33,6 +33,15 @@ Requirements: Node ≥ 18, Playwright (resolved here from the global `@playwrigh
 via `MX_PLAYWRIGHT_FROM`), ffmpeg. Fonts: Menlo (mono) and Pretendard / Apple SD
 Gothic Neo for Korean labels (system-local; render warns if one falls back).
 
+## The case desk
+
+`desk.mjs` films the case desk in 34 seconds: the real page, on the made-up workbench of `ea/demo/desk/`, used with a real mouse. It also takes the README's picture of the page.
+
+```sh
+node docs/demo/desk.mjs case-desk-en.mp4 --lang en --fps 60
+node docs/demo/desk.mjs docs/images/case-desk.png --still
+```
+
 ## Audio
 
 `render.mjs` writes a *silent* video. Add a music bed separately with ffmpeg
@@ -44,6 +53,6 @@ https://mixkit.co/license/#musicFree before publishing.
 
 ## Licence and credit
 
-- `ea.html` and `render.mjs`: MIT (repo `LICENSE`).
+- `ea.html`, `render.mjs` and `desk.mjs`: MIT (repo `LICENSE`).
 - The one-take visual grammar is adapted from `Barty-Bart/motion-graphics` (MIT).
 - The on-screen terminal text is verbatim `ea` output.

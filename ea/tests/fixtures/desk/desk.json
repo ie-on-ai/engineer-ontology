@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "Does the pump leak before anyone reports it?",
+  "chart": {
+    "file": "out/desk-days.csv",
+    "about": "Each dot is one day: the share of time the pump ran under load.",
+    "x": {"column": "day", "type": "date"},
+    "y": {"column": "under_load_share", "type": "share", "title": "Time under load"},
+    "group": {
+      "column": "kind",
+      "values": [
+        {"id": "leak", "title": "Reported leak", "mark": "dot"},
+        {"id": "similar", "title": "Looks similar, no report", "mark": "diamond"},
+        {"id": "other", "title": "Other day", "mark": "faint"}
+      ]
+    },
+    "facts": [{"column": "note", "title": "Operator's note"}]
+  },
+  "points": [
+    {
+      "id": "similar-days",
+      "from": ["F1"],
+      "sources": ["out/desk-days.csv"],
+      "say": "Six days look like the leaks, but nobody reported one. What should we do with them?",
+      "choices": [
+        {"id": "ask", "title": "Ask the operator first", "why": "Nothing in the file can settle it.", "pick": true},
+        {"id": "count", "title": "Count them as leaks", "why": "Better score, but it rests on a guess.",
+         "show": {"similar": "leak"}},
+        {"id": "keep", "title": "Keep them as false alarms", "why": "Safest score, but may hide real leaks.",
+         "show": {"similar": "other"}}
+      ]
+    },
+    {
+      "id": "fixed-line",
+      "from": ["F1"],
+      "sources": ["out/desk-days.csv"],
+      "say": "A simple fixed alarm might do. Drag the line to where you would want to be called.",
+      "line": {"start": 0.4, "min": 0.1, "max": 1.0},
+      "choices": [
+        {"id": "test", "title": "Test this line on new data", "why": "It was chosen on these days, so here it proves nothing.", "pick": true, "takes_line": true},
+        {"id": "drop", "title": "Drop the idea", "why": "The case stays as it is."}
+      ]
+    }
+  ]
+}

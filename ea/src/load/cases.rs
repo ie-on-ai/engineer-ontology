@@ -112,6 +112,8 @@ fn read_done(folder: &str, top: &Object, sink: &mut Sink) -> Option<Case> {
         has_tags_file: false,
         card: None,
         has_card_file: false,
+        desk: None,
+        decisions: Vec::new(),
     })
 }
 

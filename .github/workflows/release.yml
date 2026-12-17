@@ -103,6 +103,8 @@ jobs:
           done
           ./ea$exe check --root workbench
           ./onto$exe check --root workbench
+          ./ea$exe check --root desk-demo
+          ./ea$exe desk --root desk-demo | grep -q '2 open of 2'
           ./ea$exe write --check --root workbench
           ./onto$exe index --root workbench
           ./onto$exe export --format turtle --root workbench | grep -q 'skos:ConceptScheme'

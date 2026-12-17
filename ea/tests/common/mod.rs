@@ -1,6 +1,8 @@
 //! Helpers shared by the tests: a private copy of a fixture, and the binary run on it.
 #![allow(dead_code)]
 
+pub mod mcp;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -305,4 +307,20 @@ impl Bench {
         let folders = vec![bin, git.parent().unwrap().to_path_buf()];
         std::env::join_paths(folders).unwrap().into_string().unwrap()
     }
+}
+
+/// The folder of the made-up case that `with_desk` gives a desk.
+pub const DESK_CASE: &str = "cases/2026-01-05-pump-seal";
+
+/// Gives the pump case of the `books` copy the made-up desk: `desk.json` and `out/desk-days.csv`.
+pub fn with_desk(s: &Scratch) {
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/desk");
+    copy_dir(&from, &s.root.join(DESK_CASE));
+}
+
+/// The same, with the desk in Korean too.
+pub fn with_desk_in_korean(s: &Scratch) {
+    with_desk(s);
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/desk-ko.json");
+    std::fs::copy(from, s.root.join(DESK_CASE).join("desk.json")).unwrap();
 }

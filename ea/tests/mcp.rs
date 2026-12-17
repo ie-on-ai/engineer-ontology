@@ -5,6 +5,7 @@
 //! started. `ea mcp --print-config` prints what an AI tool needs to start it.
 
 mod common;
+use common::mcp::*;
 use common::*;
 use serde_json::{Value, json};
 use std::io::Write;
@@ -27,78 +28,6 @@ fn nowhere() -> Scratch {
     Scratch { root }
 }
 
-/// A server started in `cwd` with `args` after `ea`, sent `lines` and then the end of its input.
-/// Every line it wrote is parsed, and must be a JSON-RPC 2.0 message; the messages, its exit
-/// code and its standard error come back.
-fn session_in(program: &Path, cwd: &Path, args: &[&str], lines: &[String]) -> (i32, Vec<Value>, String) {
-    let mut child = Command::new(program)
-        .args(args)
-        .current_dir(cwd)
-        .env_remove("EA_ROOT")
-        .env_remove("EA_GUIDES_DIR")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    let mut stdin = child.stdin.take().unwrap();
-    let input: String = lines.iter().map(|line| format!("{line}\n")).collect();
-    let writer = std::thread::spawn(move || {
-        let _ = stdin.write_all(input.as_bytes());
-    });
-    let out = child.wait_with_output().unwrap();
-    writer.join().unwrap();
-    let stdout = String::from_utf8(out.stdout).expect("standard output is UTF-8");
-    let messages = stdout
-        .lines()
-        .map(|line| {
-            let message: Value = serde_json::from_str(line).unwrap_or_else(|e| panic!("not a JSON line ({e}): {line:?}"));
-            assert_eq!(message["jsonrpc"], "2.0", "{line}");
-            message
-        })
-        .collect();
-    (out.status.code().unwrap_or(-1), messages, String::from_utf8_lossy(&out.stderr).into_owned())
-}
-
-fn session(cwd: &Path, args: &[&str], lines: &[String]) -> (i32, Vec<Value>, String) {
-    session_in(Path::new(env!("CARGO_BIN_EXE_ea")), cwd, args, lines)
-}
-
-fn request(id: u64, method: &str, params: Value) -> String {
-    json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}).to_string()
-}
-
-fn initialize(id: u64) -> String {
-    request(id, "initialize", json!({"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}))
-}
-
-fn call(id: u64, tool: &str, arguments: Value) -> String {
-    request(id, "tools/call", json!({"name": tool, "arguments": arguments}))
-}
-
-/// The answer to the request `id`, of which there must be one.
-fn answer(messages: &[Value], id: u64) -> &Value {
-    let found: Vec<&Value> = messages.iter().filter(|message| message["id"] == json!(id)).collect();
-    assert_eq!(found.len(), 1, "one answer to {id}: {messages:#?}");
-    found[0]
-}
-
-/// The text of a tool's result, and whether it is an error.
-fn tool_text(messages: &[Value], id: u64) -> (String, bool) {
-    let result = &answer(messages, id)["result"];
-    let content = result["content"].as_array().unwrap_or_else(|| panic!("no content: {result}"));
-    assert_eq!(content.len(), 1, "{result}");
-    assert_eq!(content[0]["type"], "text", "{result}");
-    (content[0]["text"].as_str().unwrap().to_string(), result["isError"].as_bool().expect("isError is a boolean"))
-}
-
-fn error_code(messages: &[Value], id: Value) -> i64 {
-    let found: Vec<&Value> = messages.iter().filter(|message| message["id"] == id).collect();
-    assert_eq!(found.len(), 1, "one answer to {id}: {messages:#?}");
-    assert!(found[0].get("result").is_none(), "{}", found[0]);
-    found[0]["error"]["code"].as_i64().unwrap_or_else(|| panic!("no error code: {}", found[0]))
-}
-
 #[test]
 fn initialize_answers_with_the_server_and_its_capabilities() {
     let here = nowhere();
@@ -110,6 +39,8 @@ fn initialize_answers_with_the_server_and_its_capabilities() {
     assert_eq!(result["serverInfo"], json!({"name": "ea", "version": env!("CARGO_PKG_VERSION")}));
     assert_eq!(result["capabilities"], json!({"tools": {}, "resources": {}, "prompts": {}}));
     assert!(result["instructions"].as_str().is_some_and(|text| text.contains("ea_check")), "{result}");
+    let what_needs_me = "When the person asks what needs them (\"what needs me?\"), call ea_desk";
+    assert!(result["instructions"].as_str().is_some_and(|text| text.contains(what_needs_me)), "{result}");
 }
 
 #[test]
@@ -212,11 +143,21 @@ fn a_batch_is_answered_by_a_batch() {
     assert_eq!(answers[1]["error"]["code"], -32601);
 }
 
-const TOOLS: [&str; 9] =
-    ["ea_check", "ea_coverage", "ea_hypotheses", "ea_lessons", "ea_like", "ea_list_guides", "ea_methods", "ea_read_guide", "ea_show"];
+const TOOLS: [&str; 10] = [
+    "ea_check",
+    "ea_coverage",
+    "ea_desk",
+    "ea_hypotheses",
+    "ea_lessons",
+    "ea_like",
+    "ea_list_guides",
+    "ea_methods",
+    "ea_read_guide",
+    "ea_show",
+];
 
 #[test]
-fn tools_list_names_the_nine_read_only_tools_with_their_schemas() {
+fn tools_list_names_the_ten_read_only_tools_with_their_schemas() {
     let here = nowhere();
     let (_, messages, _) = session(&here.root, &["mcp"], &[initialize(1), request(2, "tools/list", json!({}))]);
     let tools = answer(&messages, 2)["result"]["tools"].as_array().unwrap().clone();
@@ -227,6 +168,8 @@ fn tools_list_names_the_nine_read_only_tools_with_their_schemas() {
         assert_eq!(tool["inputSchema"]["type"], "object", "{tool}");
         assert!(tool["description"].as_str().is_some_and(|text| !text.is_empty()), "{tool}");
         assert_eq!(tool["annotations"]["readOnlyHint"], true, "{tool}");
+        let screen = if tool["name"] == "ea_desk" { json!({"ui": {"resourceUri": "ui://ea/desk"}}) } else { Value::Null };
+        assert_eq!(tool["_meta"], screen, "{tool}");
     }
     let show = tools.iter().find(|tool| tool["name"] == "ea_show").unwrap();
     assert_eq!(show["inputSchema"]["required"], json!(["case"]));
@@ -442,6 +385,8 @@ fn repo_calls() -> Vec<(&'static str, Value, Vec<&'static str>)> {
         ("ea_hypotheses", json!({"verdict": "supported", "json": true}), vec!["hypotheses", "--verdict", "supported", "--json"]),
         ("ea_hypotheses", json!({"question": 2, "machine": "pump"}), vec!["hypotheses", "--question", "2", "--machine", "pump"]),
         ("ea_show", json!({"case": "pump"}), vec!["show", "pump"]),
+        ("ea_desk", json!({}), vec!["desk"]),
+        ("ea_desk", json!({"case": "press"}), vec!["desk", "press"]),
         ("ea_coverage", json!({}), vec!["coverage"]),
         ("ea_coverage", json!({"json": true}), vec!["coverage", "--json"]),
     ]
@@ -597,4 +542,46 @@ fn the_config_is_printed_for_each_tool_outside_any_repository() {
 
     let (code, _, stderr) = run(&["mcp", "--print-config", "no-such-tool"]);
     assert_eq!(code, 2, "{stderr}");
+}
+
+// ---- the desk ----
+
+#[test]
+fn ea_desk_gives_the_agent_the_text_and_the_page_the_data() {
+    let books = copy_of("books");
+    with_desk(&books);
+    let lines = [
+        call(1, "ea_desk", json!({"case": "pump"})),
+        call(2, "ea_desk", json!({})),
+        call(3, "ea_show", json!({"case": "pump"})),
+        call(4, "ea_desk", json!({"case": "no-such"})),
+    ];
+    let (_, messages, _) = session(&books.root, &["mcp"], &lines);
+    for (id, args) in [(1, vec!["desk", "pump"]), (2, vec!["desk"])] {
+        let (text, error) = tool_text(&messages, id);
+        assert!(!error, "{text}");
+        assert_eq!(text, ea(&books.root, &args).1);
+        assert!(!text.contains("seal changed, floor wet"), "a row of the chart is in the text: {text}");
+        let data = desk_data(&messages, id);
+        let mut expected: Value = serde_json::from_str(&ea(&books.root, &[&args[..], &["--json"]].concat()).1).unwrap();
+        expected["read_at"] = data["read_at"].clone();
+        expected["lang"] = json!(null); // the server's to say, as `held` is
+        assert_eq!(data, expected);
+    }
+    assert!(answer(&messages, 3)["result"].get("_meta").is_none());
+    assert!(tool_text(&messages, 4).1);
+    assert!(answer(&messages, 4)["result"].get("_meta").is_none());
+}
+
+#[test]
+fn the_page_of_the_desk_is_read_as_a_resource() {
+    let books = copy_of("books");
+    let lines = [request(1, "resources/read", json!({"uri": "ui://ea/desk"})), request(2, "resources/list", json!({}))];
+    let (_, messages, _) = session(&books.root, &["mcp"], &lines);
+    let contents = &answer(&messages, 1)["result"]["contents"];
+    assert_eq!(contents.as_array().unwrap().len(), 1);
+    assert_eq!((&contents[0]["uri"], &contents[0]["mimeType"]), (&json!("ui://ea/desk"), &json!("text/html;profile=mcp-app")));
+    let page = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("desk/desk.html")).unwrap();
+    assert_eq!(contents[0]["text"], page);
+    assert!(!answer(&messages, 2)["result"].to_string().contains("ui://"), "the page is for its tool, and no guide");
 }

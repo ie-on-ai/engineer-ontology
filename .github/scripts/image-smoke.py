@@ -20,7 +20,7 @@ LABEL = "io.modelcontextprotocol.server.name"
 CASE = "2026-11-23-metropt3-compressor"
 MARKER = "Read from the mounted folder"
 TOOLS = {
-    "ea_check", "ea_methods", "ea_like", "ea_lessons", "ea_hypotheses", "ea_show", "ea_coverage",
+    "ea_check", "ea_methods", "ea_like", "ea_lessons", "ea_hypotheses", "ea_show", "ea_coverage", "ea_desk",
     "ea_list_guides", "ea_read_guide",
 }
 GUIDES = ["skill/equipment-analysis", "agents", "docs/workflow", "docs/five-questions", "docs/casebook", "rules/measuring"]
@@ -97,6 +97,15 @@ def main():
         check(MARKER in said(shown), "a call with root=/data did not read the mounted folder")
         _, shown = ask(mount, image, [call("ea_show", case=CASE)], ["--root", "/data"])
         check(MARKER in said(shown), "a server started with --root /data did not read the mounted folder")
+
+    # The desk's demo: without --decide nothing writes; with it, the page's tools and the agent's are there.
+    demo = ["--root", "/app/desk-demo"]
+    _, listed, desk = ask([], image, [("tools/list", {}), call("ea_desk")], demo)
+    check({tool["name"] for tool in listed["tools"]} == TOOLS, "a server without --decide offers a tool that writes")
+    check("2 open of 2" in said(desk), f"the desk's demo: {said(desk)}")
+    _, listed = ask([], image, [("tools/list", {})], [*demo, "--decide"])
+    extra = {tool["name"] for tool in listed["tools"]} - TOOLS
+    check(extra == {"ea_decide", "ea_hold", "save_answers"}, f"--decide adds {sorted(extra)}")
 
     print(f"image-smoke: ok ({image}, ea {version})")
 

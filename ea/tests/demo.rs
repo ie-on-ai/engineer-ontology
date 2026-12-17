@@ -64,3 +64,30 @@ fn the_demo_leaves_its_own_folder_as_it_found_it() {
     assert_eq!(code, 0, "{err}");
     assert_eq!(files_of(&demo()), before, "demo/loop.sh changed a file under demo/; it must work on a copy");
 }
+
+/// Runs `ea` on a copy of `demo/desk/` (a made-up workbench with one decision waiting).
+fn on_the_desk_demo(args: &[&str]) -> (i32, String) {
+    let out =
+        Command::new(env!("CARGO_BIN_EXE_ea")).arg("--root").arg(demo().join("desk")).args(args).env_remove("EA_ROOT").output().unwrap();
+    (out.status.code().unwrap_or(-1), format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)))
+}
+
+#[test]
+fn the_desk_demo_agrees_with_itself_and_waits_for_two_answers() {
+    let (code, said) = on_the_desk_demo(&["check"]);
+    assert_eq!((code, said.as_str()), (0, "books ok (1 done, 0 in progress)\n"));
+    let (code, said) = on_the_desk_demo(&["write", "--check"]);
+    assert_eq!(code, 0, "{said}");
+    let (code, said) = on_the_desk_demo(&["desk"]);
+    assert_eq!(code, 0, "{said}");
+    assert!(said.contains("pump-seal") && said.contains("2 open of 2"), "{said}");
+}
+
+#[test]
+fn the_desk_demo_speaks_korean_too_and_holds_no_decision() {
+    let (code, said) = on_the_desk_demo(&["desk", "pump-seal", "--json"]);
+    assert_eq!(code, 0, "{said}");
+    let desk: serde_json::Value = serde_json::from_str(&said).unwrap();
+    assert!(desk["desk_ko"].is_object(), "{said}");
+    assert!(!demo().join("desk/cases/pump-seal/decisions.json").exists(), "someone's answer was left in the demo");
+}

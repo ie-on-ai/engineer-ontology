@@ -1,0 +1,85 @@
+{
+  "id": "pump-seal",
+  "title": "Pump 7: does the load show a seal leak before anyone reports it?",
+  "question": 2,
+  "status": "done",
+  "dataset": "pump-a",
+  "context": {
+    "equipment": "A made-up centrifugal pump with a mechanical shaft seal.",
+    "process": "It moves water around a loop, under load when the loop asks for water.",
+    "data_reach": {
+      "collected": "The share of each day the pump ran under load, for 40 days, and the leaks that people reported.",
+      "how": "Made up for the demo of the case desk.",
+      "misses": "Nothing is measured at the seal itself, and a leak nobody reported leaves no note."
+    },
+    "limits": [],
+    "events": [
+      {
+        "when": "2026-02-15",
+        "what": "seal changed"
+      }
+    ]
+  },
+  "inferred": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "On a day with a reported leak the pump runs longer under load than on any ordinary day.",
+      "prediction_if_true": "Every reported day lies above every ordinary day.",
+      "prediction_if_false": "Some reported day lies among the ordinary ones.",
+      "decision_rule": "Supported if the lowest reported day is above the highest ordinary day.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "A day that looks like the leaks is a leak.",
+      "prediction_if_true": "Each such day has a report.",
+      "prediction_if_false": "Some such days are known to have had no leak.",
+      "decision_rule": "Supported if every such day has a report; rejected if one is known to have had no leak; else it cannot be told.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/verdict-H1.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/verdict-H2.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 0.34,
+      "deciding_text": "lowest reported day 0.34, highest ordinary day 0.30",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "cannot_tell",
+      "deciding_number": 6,
+      "deciding_text": "6 such days have no report, and no note says why",
+      "test": "T2"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "The 4 days with a reported leak lie above every ordinary day, and so do 6 days that nobody reported.",
+      "evidence": "out/desk-days.csv",
+      "tests": [
+        "T1",
+        "T2"
+      ]
+    }
+  ],
+  "actions": [],
+  "open_items": []
+}

@@ -6,8 +6,9 @@
 Writes OUT_DIR/engineer-ontology-vVERSION-TARGET.tar.gz, or .zip when TARGET is a Windows one, and
 prints its path. Under one top folder of the same name it holds, and nothing else: `ea` and `onto`
 from BIN_DIR (`.exe` on Windows), README.md, LICENSE, CONTENT-LICENSE.md, AGENTS.md,
-docs/workflow.md, skills/ and workbench/ as committed at HEAD, and THIRD-PARTY-LICENSES.md for
-TARGET. Every entry is dated at HEAD's commit time, so one commit gives one archive.
+docs/workflow.md, skills/ and workbench/ as committed at HEAD, ea/demo/desk/ as desk-demo/ (`ea` is
+the program there), and THIRD-PARTY-LICENSES.md for TARGET. Every entry is dated at HEAD's commit
+time, so one commit gives one archive.
 """
 
 import gzip
@@ -21,6 +22,7 @@ import time
 import zipfile
 
 COMMITTED = ["README.md", "LICENSE", "CONTENT-LICENSE.md", "AGENTS.md", "docs/workflow.md", "skills", "workbench"]
+DESK_DEMO = "ea/demo/desk"
 
 
 def git(args, root):
@@ -28,9 +30,10 @@ def git(args, root):
 
 
 def committed_files(root):
-    """(path, bytes, mode) for each committed file of COMMITTED, from `git archive HEAD`."""
-    with tarfile.open(fileobj=io.BytesIO(git(["archive", "--format=tar", "HEAD", *COMMITTED], root))) as archive:
-        return [(m.name, archive.extractfile(m).read(), m.mode) for m in archive.getmembers() if m.isfile()]
+    """(path, bytes, mode) for each committed file of COMMITTED and the desk's demo, from `git archive HEAD`."""
+    with tarfile.open(fileobj=io.BytesIO(git(["archive", "--format=tar", "HEAD", *COMMITTED, DESK_DEMO], root))) as archive:
+        files = [m for m in archive.getmembers() if m.isfile()]
+        return [(m.name.replace(DESK_DEMO, "desk-demo", 1), archive.extractfile(m).read(), m.mode) for m in files]
 
 
 def main():

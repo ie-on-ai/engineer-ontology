@@ -1,4 +1,4 @@
-# The image of `ea mcp`, the read-only MCP server, with the casebook and the guides inside.
+# The image of `ea mcp`, the MCP server (read-only unless started with --decide), with the casebook and the guides inside.
 #
 # The build context is not this repository but a folder with amd64/ and arm64/, each a Linux release
 # archive unpacked without its top folder; .github/workflows/mcp-registry.yml makes it. The programs

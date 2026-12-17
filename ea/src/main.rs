@@ -9,6 +9,8 @@ mod compare;
 mod counts;
 mod coverage;
 mod datafiles;
+mod decide;
+mod desk;
 mod eajson;
 mod export;
 mod fetch;
@@ -38,6 +40,7 @@ mod voice;
 
 use clap::error::ErrorKind;
 use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
+use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use voice::Voice;
@@ -201,6 +204,15 @@ enum Command {
         #[arg(value_name = "CASE")]
         case: String,
     },
+    /// Show what on a closed case needs a person: each question with its choices, and what is decided.
+    Desk {
+        /// The case: its folder's name under cases/, or a part of the name that no other case holds. Without it: every case that needs a person.
+        #[arg(value_name = "CASE")]
+        case: Option<String>,
+        /// Print the desk as JSON, with the rows of its chart.
+        #[arg(long)]
+        json: bool,
+    },
     /// Rebuild a case: Rscript cases/CASE/run.R from the root, keeping a copy of its results from before.
     Run {
         /// The case: its folder's name under cases/.
@@ -283,6 +295,10 @@ enum Command {
         /// Print MCP configuration snippet(s) for supported AI tools and exit
         #[arg(long, value_enum, value_name = "HARNESS", num_args = 0..=1, default_missing_value = "all")]
         print_config: Option<mcp::Harness>,
+        /// Let decisions be saved: the desk's page gets a Save button, and the agent the tool ea_decide. Only a case's decisions.json is ever written.
+        /// Use it with a client that keeps the page's own tools from the agent, as MCP Apps asks: elsewhere an agent could save as if on the page
+        #[arg(long)]
+        decide: bool,
     },
 }
 
@@ -321,7 +337,7 @@ fn main() -> ExitCode {
         (None, true) => return upgrade::run(cli.apply, false, cli.dir.as_deref()),
         (None, false) => Cli::command().error(ErrorKind::MissingSubcommand, "'ea' requires a subcommand but one was not provided").exit(),
         (Some(Command::Upgrade { apply, json, dir }), false) => return upgrade::run(apply, json, dir.as_deref()),
-        (Some(Command::Mcp { guides, print_config }), false) => return mcp::run(cli.root, guides, print_config),
+        (Some(Command::Mcp { guides, print_config, decide }), false) => return mcp::run(cli.root, guides, print_config, decide),
         (Some(command), false) => command,
     };
     let root = match the_root(cli.root) {
@@ -357,6 +373,7 @@ fn main() -> ExitCode {
         }
         Command::Coverage { json } => done(show_the_coverage(&root, json, voice)),
         Command::Show { case } => done(show_a_case(&root, &case, voice)),
+        Command::Desk { case, json } => done(print_the_desk(&root, case.as_deref(), json, voice)),
         Command::Compare { case, against, digits } => compare::run(&root, &case, against, digits),
         Command::Run { case, fresh, keep } => run::run(&root, &case, fresh, keep),
         Command::Verify { name, names } => verify::run(&root, name.as_deref(), names),
@@ -386,8 +403,12 @@ fn done(result: Result<(), ExitCode>) -> ExitCode {
 fn check_the_books(root: &Path, voice: &mut Voice) -> Result<(), ExitCode> {
     let (repo, mut problems) = load::load(root);
     let files_read = problems.is_empty();
-    let (declared, notes) = check::declared(root, &repo, &problems);
+    let (declared, mut notes) = check::declared(root, &repo, &problems);
     problems.extend(declared);
+    // A desk that did not read has no points here, and its decisions would be noted wrongly.
+    if files_read {
+        notes.extend(desk::notes(&repo));
+    }
     // A note does not make the books wrong: it comes first, and the result after it.
     voice.say(&notes.iter().map(|note| format!("note: {note}\n")).collect::<String>());
     problems.extend(check::check(&repo));
@@ -605,6 +626,66 @@ fn show_a_case(root: &Path, asked: &str, voice: &mut Voice) -> Result<(), ExitCo
     };
     voice.say(&text);
     Ok(())
+}
+
+/// `ea desk`: what on a closed case needs a person, in words or as JSON.
+fn print_the_desk(root: &Path, asked: Option<&str>, json: bool, voice: &mut Voice) -> Result<(), ExitCode> {
+    let shown = the_desk(root, asked, voice)?;
+    voice.say(&if json { format!("{}\n", shown.data) } else { shown.words });
+    Ok(())
+}
+
+/// The desk of a case, or the list of the cases that need a person: in words, and as data.
+struct Shown {
+    words: String,
+    data: Value,
+}
+
+/// The desk as both `ea desk` and `ea mcp` show it. A case with nothing on its desk is told so;
+/// an unfinished case shows its status and no more, as `ea show` does.
+fn the_desk(root: &Path, asked: Option<&str>, voice: &mut Voice) -> Result<Shown, ExitCode> {
+    let repo = read_to_look_up(root, voice)?;
+    let Some(asked) = asked else {
+        return Ok(Shown { words: desk::list_in_words(&repo), data: desk::list_as_data(&repo) });
+    };
+    let case = match ask::case(&repo, asked, voice)? {
+        ask::Found::Done(case) => case,
+        ask::Found::Unfinished(id, status) => {
+            return Ok(Shown { words: show::unfinished(id, status), data: desk::as_data(id, None, None) });
+        }
+    };
+    let Some(desk) = &case.desk else {
+        let words = "nothing on this case needs you\n".to_string();
+        return Ok(Shown { words, data: desk::as_data(&case.id, Some(case), None) });
+    };
+    let rows = desk::rows(root, case, desk).map_err(|problems| report_in(voice, problems))?;
+    Ok(Shown { words: desk::in_words(case, desk, &rows), data: desk::as_data(&case.id, Some(case), Some(rows)) })
+}
+
+/// Saves what was decided on a case's desk, and shows the desk as it then is.
+fn save_decisions(
+    root: &Path,
+    asked: &str,
+    via: model::Via,
+    seen: usize,
+    decisions: &[decide::Asked],
+    voice: &mut Voice,
+) -> Result<Shown, ExitCode> {
+    let mut repo = read_to_look_up(root, voice)?;
+    let found = match ask::case(&repo, asked, voice)? {
+        ask::Found::Done(case) => Ok(case.id.clone()),
+        ask::Found::Unfinished(id, status) => Err(format!("{id} is {}, and only a closed case has a desk", status.word())),
+    };
+    let refused = |why: String, voice: &mut Voice| {
+        voice.warn(&format!("nothing is saved: {why}"));
+        ExitCode::from(1)
+    };
+    let id = found.map_err(|why| refused(why, voice))?;
+    let case = repo.cases.iter_mut().find(|case| case.id == id).expect("the case was just found");
+    let Some(desk) = case.desk.clone() else { return Err(refused(format!("{id} has no desk.json"), voice)) };
+    let rows = desk::rows(root, case, &desk).map_err(|problems| report_in(voice, problems))?;
+    case.decisions = decide::save(root, case, &desk, via, seen, decisions).map_err(|why| refused(why, voice))?;
+    Ok(Shown { words: desk::in_words(case, &desk, &rows), data: desk::as_data(&id, Some(case), Some(rows)) })
 }
 
 /// The books, for a command that computes from them. It stops when any file does not read, so

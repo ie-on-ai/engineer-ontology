@@ -9,6 +9,7 @@ use std::path::Path;
 
 use crate::blocks;
 use crate::counts::Counts;
+use crate::desk;
 use crate::model::{Case, Lists, Record, Repo, Rule, VerdictEntry};
 use crate::problem::Problem;
 
@@ -20,6 +21,7 @@ pub fn check(repo: &Repo) -> Vec<Problem> {
         check_records_of(case, &repo.record_files, &mut problems);
         check_tags(case, repo, &mut problems);
         check_card(case, &repo.records, &mut problems);
+        problems.extend(desk::problems(&repo.root, case));
     }
     for record in &repo.records {
         check_record(record, lists, &mut problems);

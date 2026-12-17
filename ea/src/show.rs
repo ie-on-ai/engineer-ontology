@@ -6,7 +6,7 @@
 
 use crate::generate;
 use crate::model::{Case, Item, Lists, Status, Tags, title_of};
-use crate::text;
+use crate::{desk, text};
 use serde_json::Value;
 
 /// The columns before a value, at any depth: a value starts where the value of a tag starts.
@@ -18,7 +18,7 @@ const ADVISED_AND_OPEN: [(&str, &str); 2] = [("actions", "Actions"), ("open_item
 
 /// One done case in full: its head and title, its tags, its context, what was inferred, its
 /// hypotheses with verdicts and deciding texts, its findings, what was advised and left open,
-/// what review caught and the rules it added. A part with nothing in it is left out. Without
+/// what a person decided on its desk, what review caught and the rules it added. A part with nothing in it is left out. Without
 /// lists, ids are shown as written.
 pub fn case(case: &Case, lists: Option<&Lists>) -> String {
     let tags = case.tags.as_ref();
@@ -47,6 +47,7 @@ pub fn case(case: &Case, lists: Option<&Lists>) -> String {
     for (key, head) in ADVISED_AND_OPEN {
         parts.extend(free_part(head, more(key)));
     }
+    parts.extend(desk::decided(case));
     if let Some(tags) = tags {
         let review: String =
             tags.review.iter().filter(|line| !line.trim().is_empty()).map(|line| text::wrap(line, "  - ", "    ")).collect();

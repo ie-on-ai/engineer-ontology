@@ -56,7 +56,7 @@ Once `ea mcp` is connected, you do not need to memorize flags or hand-write JSON
 - *"I have 1 Hz sensor data from one machine with a normal period and fault times. Draft `workbench/datasets/my-machine.json` from `lists/data-shape.json`, then check which methods fit and what went wrong in similar cases."* (`ea_methods`, `ea_like`, `ea_lessons`)
 - *"Run the equipment preflight before we touch the data."* (`equipment-preflight` prompt + bundled guides)
 
-All `ea mcp` tools are strictly read-only (`readOnlyHint: true`) and read only the ontology workbench and guides — your raw CSV/Parquet files stay local on your machine.
+As started here, all `ea mcp` tools are read-only (`readOnlyHint: true`). Started with `--decide`, the server also writes your answers on a case's desk to that case's `decisions.json`, and nothing else. The tools read only the ontology workbench and guides — your raw CSV/Parquet files stay local on your machine.
 
 If you prefer to write the descriptor and run the CLI directly, drop a short shape file into `workbench/datasets/my-machine.json` (see [`workbench/lists/data-shape.json`](../workbench/lists/data-shape.json) for valid ticks):
 
