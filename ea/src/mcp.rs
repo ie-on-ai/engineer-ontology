@@ -565,8 +565,11 @@ const TOOLS: [Tool; 10] = [
         name: "ea_desk",
         about: "\"What needs me?\" Show what on a closed case needs a person: its chart and one to three questions, each with its choices, \
                 and what is decided. Without a case: the cases that need a person. Call it when the person asks what \
-                needs them, or wants to see or decide a case. The person sees the chart where the client shows it, so \
-                answer in a sentence or two and do not repeat the questions. As `ea desk`.",
+                needs them, or wants to see or decide a case. The person sees no page \
+                and no chart unless you know that you run inside T3 Code or Claude Desktop, which show them with this tool's \
+                result. There, answer in a sentence or two and do not repeat the questions. Anywhere else, as in a terminal, \
+                never speak of a page above: give every question and its choices in words, and say that to see the chart, open \
+                the case in T3 Code or Claude Desktop. `ea desk` on the command line prints this same text, with no chart.",
         params: &[(
             "case",
             Kind::Text,

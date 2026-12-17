@@ -8,9 +8,9 @@ Built to plug straight into AI coding harnesses — **Claude Code**, **Codex**, 
 
 An analysis often ends with a question the data cannot answer: is a strange day a fault, or did nobody write it down? Such questions usually sit at the end of a long report. Here the day starts with them. Ask your assistant *"What do I need to do today?"* or *"오늘 내가 할 일이 뭐지?"*, and the closed cases that wait for you come up in the conversation. Each opens with its chart, its question and the choices:
 
-<img src="docs/images/what-do-i-need-to-do-today.png" width="560" alt="A chat. The question: What do I need to do today? Below it, a list with one case that needs the person, and that case open: a chart of 40 days with the reported leaks and the similar days marked, the question what to do with six days nobody reported, three choices, and a Save button">
+<img src="docs/images/what-do-i-need-to-do-today.png" width="560" alt="A chat. The question: What do I need to do today? Below it, a list with one case that needs the person, and that case open: a chart of seven months of days with the reported leaks and the similar days marked, the question what to do with eight days nobody reported, three choices, and a Save button">
 
-*T3 Code with Claude, on the made-up pump data that comes with the download. If your assistant can also see your mail or calendar, it may put those in the same answer.*
+*T3 Code with Claude, on public data: the air compressor of a metro train, [MetroPT-3](https://doi.org/10.24432/C5VW3R) (INESC TEC / University of Porto, CC BY 4.0). The case comes with the download. If your assistant can also see your mail or calendar, it may put those in the same answer.*
 
 We call this page a **case desk**. To try it in Claude Desktop, unpack the [download](#install), add this to `mcpServers` in the app's settings file (Settings, Developer, Edit Config), with the folder you unpacked in place of `/absolute/path/to`, and restart the app:
 
@@ -19,19 +19,19 @@ We call this page a **case desk**. To try it in Claude Desktop, unpack the [down
   "mcpServers": {
     "ea": {
       "command": "/absolute/path/to/ea",
-      "args": ["mcp", "--root", "/absolute/path/to/desk-demo", "--decide"]
+      "args": ["mcp", "--root", "/absolute/path/to/workbench", "--decide"]
     }
   }
 }
 ```
 
-`desk-demo/` is a made-up workbench with two questions waiting (in this repository, `ea/demo/desk/`). On your own books, use your own folder as the `--root`.
+`workbench/` is the casebook of 20 public cases, and one of them, [the train compressor](workbench/cases/2026-11-23-metropt3-compressor/), has two questions waiting. On your own books, use your own folder as the `--root`.
 
 - **On the page** you look at any point of the chart, see what each choice would change, drag a line where a question has one, and save. You can also just say your answer in the conversation.
 - **What you save** goes to the case's own `decisions.json`, with the question as you saw it and the date. The file only grows: a changed mind is a new entry. Nothing else is written, and without `--decide` nothing at all.
 - **In English and Korean.** The page follows the application's language and has a button for the other one. Both texts are written with the case, never translated on the spot.
-- **On your own case**, an agent writes `cases/<id>/desk.json` when the case closes: one to three questions, each with two to four choices and its own recommendation. `ea check` holds it against the case, the chart's file and the decisions. `ea desk` lists the cases that wait, in any terminal. None of the 20 public cases has a desk yet.
-- **Where the page opens:** it is an MCP App. It was tried in Claude Desktop and in T3 Code with Claude, both on macOS. Where a client shows no page, `ea_desk` answers in words. Use `--decide` only with a client that keeps the page's own tools from the agent, as these two do: elsewhere an agent could save an answer as if you had given it on the page.
+- **On your own case**, an agent writes `cases/<id>/desk.json` when the case closes: one to three questions, each with two to four choices and its own recommendation. `ea check` holds it against the case, the chart's file and the decisions. `ea desk` lists the cases that wait, in any terminal. One of the 20 public cases has a desk so far.
+- **Where the page opens:** it is an MCP App. It was tried in Claude Desktop and in T3 Code with Claude, both on macOS. In a terminal (Claude Code, also inside a multiplexer such as Rex) there is no chart: the same question is answered in words, and you give your answer in words too. Use `--decide` only with a client that keeps the page's own tools from the agent, as these two do: elsewhere an agent could save an answer as if you had given it on the page.
 
 ## Ask in Plain Words (Claude Code, Codex, Gemini CLI, Antigravity)
 
@@ -42,7 +42,7 @@ You do not need to memorize `ea` flags or hand-write JSON to use the casebook. C
 Unpack the release archive for your OS (see [Install](#install)) and print the config with `--root workbench` baked in as an absolute path, so the agent finds the casebook even when you open it inside your own equipment-data folder:
 
 ```sh
-cd engineer-ontology-v0.5.0-<your-os>
+cd engineer-ontology-v0.5.1-<your-os>
 ./ea mcp --root workbench --print-config        # Claude Code, Codex, and Antigravity
 ./ea mcp --root workbench --print-config json   # Gemini CLI (or any mcpServers JSON client)
 ```
@@ -57,7 +57,7 @@ cd engineer-ontology-v0.5.0-<your-os>
 **Or run it with Docker**, with nothing to unpack. The image holds `ea`, the casebook and the guides, for x86_64 and arm64:
 
 ```sh
-claude mcp add ea -- docker run -i --rm ghcr.io/ie-on-ai/engineer-ontology:0.5.0
+claude mcp add ea -- docker run -i --rm ghcr.io/ie-on-ai/engineer-ontology:0.5.1
 ```
 
 For a client that takes `mcpServers` JSON:
@@ -67,7 +67,7 @@ For a client that takes `mcpServers` JSON:
   "mcpServers": {
     "ea": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/ie-on-ai/engineer-ontology:0.5.0"]
+      "args": ["run", "-i", "--rm", "ghcr.io/ie-on-ai/engineer-ontology:0.5.1"]
     }
   }
 }
@@ -76,14 +76,14 @@ For a client that takes `mcpServers` JSON:
 To ask about your own casebook (a folder that holds `cases/` and `datasets/`), mount it read-only and start the server on it:
 
 ```sh
-docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engineer-ontology:0.5.0 --root /data
+docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engineer-ontology:0.5.1 --root /data
 ```
 
 ### 2. Ask in normal words
 
 | You say to Claude / Codex / Gemini / Antigravity | MCP tool / prompt | What the server returns |
 |---|---|---|
-| *"What do I need to do today?"* / *"오늘 내가 할 일이 뭐지?"* | `ea_desk` | The closed cases with a question only a person can settle, and [the page to settle it on](#start-with-one-question-what-do-i-need-to-do-today) (the 20 public cases have none yet; `desk-demo/` has two) |
+| *"What do I need to do today?"* / *"오늘 내가 할 일이 뭐지?"* | `ea_desk` | The closed cases with a question only a person can settle, and [the page to settle it on](#start-with-one-question-what-do-i-need-to-do-today) (the train compressor among the 20 public cases has two) |
 | *"My centrifugal pump leaks — has anyone studied a leak?"* / *"펌프 누설 사례 있어?"* | `ea_like` | Nearest closed cases by machine, group, or failure, with verdicts, review catches, and rules (`3` leak cases here) |
 | *"I have 1 Hz data from one machine with a normal period and fault times. Draft `my-machine.json` and check which methods fit."* | `ea_methods` | Agent drafts the 7-line shape file from `workbench/lists/data-shape.json`, then lists fitting methods out of 40 (`5` for `metropt-3` ticks) |
 | *"I plan to forecast a degradation path — what went wrong for others?"* / *"열화 경로 예측할 때 흔한 실수 알려줘"* | `ea_lessons` | Every review catch and rule added for that method across machines (`38` lessons in `4` cases for `path-forecast`) |
@@ -349,19 +349,19 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 
 | System | Archive |
 |---|---|
-| macOS 11 or later, Apple silicon | `engineer-ontology-v0.5.0-aarch64-apple-darwin.tar.gz` |
-| Linux, x86_64 | `engineer-ontology-v0.5.0-x86_64-unknown-linux-musl.tar.gz` |
-| Linux, arm64 | `engineer-ontology-v0.5.0-aarch64-unknown-linux-musl.tar.gz` |
-| Windows, x86_64 | `engineer-ontology-v0.5.0-x86_64-pc-windows-msvc.zip` |
+| macOS 11 or later, Apple silicon | `engineer-ontology-v0.5.1-aarch64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `engineer-ontology-v0.5.1-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, arm64 | `engineer-ontology-v0.5.1-aarch64-unknown-linux-musl.tar.gz` |
+| Windows, x86_64 | `engineer-ontology-v0.5.1-x86_64-pc-windows-msvc.zip` |
 
-The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), `workbench/` (`docs/` + `rules/`), and `desk-demo/`, the made-up workbench for [the case desk](#start-with-one-question-what-do-i-need-to-do-today). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. The macOS archive of v0.5.0 is the exception: no GitHub Mac was free, so it was built on the maintainer's own Mac with the same steps. `SHA256SUMS` gives the SHA-256 of each archive.
+The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), `workbench/` (`docs/` + `rules/`), and `desk-demo/`, the made-up workbench for [the case desk](#start-with-one-question-what-do-i-need-to-do-today). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. The macOS archives of v0.5.0 and v0.5.1 are the exception: they were built on the maintainer's own Mac with the same steps. `SHA256SUMS` gives the SHA-256 of each archive.
 
 On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing                     # macOS; on Linux: sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf engineer-ontology-v0.5.0-aarch64-apple-darwin.tar.gz
-cd engineer-ontology-v0.5.0-aarch64-apple-darwin
+tar -xzf engineer-ontology-v0.5.1-aarch64-apple-darwin.tar.gz
+cd engineer-ontology-v0.5.1-aarch64-apple-darwin
 ./ea --version
 ./ea check --root workbench
 ./ea methods --root workbench --for uci-secom
@@ -371,9 +371,9 @@ cd engineer-ontology-v0.5.0-aarch64-apple-darwin
 On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 engineer-ontology-v0.5.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
-Expand-Archive engineer-ontology-v0.5.0-x86_64-pc-windows-msvc.zip -DestinationPath .
-cd engineer-ontology-v0.5.0-x86_64-pc-windows-msvc
+Get-FileHash -Algorithm SHA256 engineer-ontology-v0.5.1-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
+Expand-Archive engineer-ontology-v0.5.1-x86_64-pc-windows-msvc.zip -DestinationPath .
+cd engineer-ontology-v0.5.1-x86_64-pc-windows-msvc
 .\ea.exe --version
 .\ea.exe check --root workbench
 .\ea.exe methods --root workbench --for uci-secom

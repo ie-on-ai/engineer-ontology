@@ -573,6 +573,24 @@ fn ea_desk_gives_the_agent_the_text_and_the_page_the_data() {
     assert!(answer(&messages, 4)["result"].get("_meta").is_none());
 }
 
+/// In a terminal no page is shown, and an agent there sent the person to `ea desk` for the chart,
+/// which prints text alone. The tool itself says where the chart is seen.
+#[test]
+fn ea_desk_tells_the_agent_where_the_chart_is_seen() {
+    let books = copy_of("books");
+    let (_, messages, _) = session(&books.root, &["mcp"], &[request(1, "tools/list", json!({}))]);
+    let tools = answer(&messages, 1)["result"]["tools"].as_array().unwrap();
+    let about = tools.iter().find(|tool| tool["name"] == "ea_desk").unwrap()["description"].as_str().unwrap();
+    for said in [
+        "The person sees no page and no chart unless you know that you run inside T3 Code or Claude Desktop",
+        "give every question and its choices in words",
+        "to see the chart, open the case in T3 Code or Claude Desktop",
+        "`ea desk` on the command line prints this same text, with no chart",
+    ] {
+        assert!(about.contains(said), "{said:?} is not in: {about}");
+    }
+}
+
 #[test]
 fn the_page_of_the_desk_is_read_as_a_resource() {
     let books = copy_of("books");

@@ -13,9 +13,10 @@ The air production unit of an operating metro train, recorded from February to S
 | `checkpoint.md` | The unit of analysis, the hypotheses and their rules as agreed before the tests. |
 | `case.json` | The same case as structured data. Its verdicts are written by the scripts. |
 | `events.csv` | The four reported air leaks, as the data's documentation gives them. |
+| `desk.json` | The two questions the data cannot answer, with their choices, in English and Korean. `ea desk` and `ea_desk` open them. |
 | `run.R` | Rebuilds the case: runs `scripts/*.R` in name order. |
-| `scripts/` | `00-load.R` to `04-helpers.R`: load, census, load cycles, checkpoint figures, helpers. `10-tests.R`: H1 to H3. `85-hourly.R`: H4. `39-` to `42-`: the four steps (described after the tests). `80-finding-figures.R`: figures. `90-assemble.R`: verdicts into `case.json`. |
-| `out/` | Every number in the write-up, as CSV. `census-*` comes from the census, `h1-` to `h4-` from the tests, `four-steps-*` was described after the tests, and `verdict-H*.csv` holds the verdicts. |
+| `scripts/` | `00-load.R` to `04-helpers.R`: load, census, load cycles, checkpoint figures, helpers. `10-tests.R`: H1 to H3. `85-hourly.R`: H4. `39-` to `42-`: the four steps (described after the tests). `80-finding-figures.R`: figures. `86-desk.R`: the chart of the desk, from `out/days.csv` and `events.csv`. `90-assemble.R`: verdicts into `case.json`. |
+| `out/` | Every number in the write-up, as CSV. `census-*` comes from the census, `h1-` to `h4-` from the tests, `four-steps-*` was described after the tests, `desk-days.csv` is the chart of `desk.json`, and `verdict-H*.csv` holds the verdicts. |
 | `figures/` | The figures in the write-up. |
 | `tests/test-watch.R` | A check of the watch's helper functions on made-up numbers. |
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Films the case desk: the real page of `ea mcp --decide`, on the made-up workbench of
-// ea/demo/desk/, used with a real mouse in the stand-in host of ea/desk/harness.mjs. Nothing on the
+// Films the case desk: the real page of `ea mcp --decide`, on a public case of
+// workbench/ (a metro train's air compressor, MetroPT-3), used with a real mouse in the stand-in host of ea/desk/harness.mjs. Nothing on the
 // page is redrawn for the film; around it stand the person's message, the captions and an end card.
 //
 //   node docs/demo/desk.mjs OUT.mp4 [--lang en|ko] [--fps 30]     the silent film
@@ -23,14 +23,14 @@ if (!out || out.startsWith('--')) { console.error('usage: node docs/demo/desk.mj
 
 const WORDS = {
   en: {
-    ask: 'What is waiting for my decision?', made: 'Made-up pump data',
+    ask: 'What do I need to do today?', made: 'Public data example: a metro train\'s air compressor\nMetroPT-3, INESC TEC / University of Porto, CC BY 4.0',
     caps: ['An analysis ends with a question the data cannot answer.', 'The chart and the question come to you, in the conversation.', 'See what each choice would change.', 'The agent recommends. You decide.', 'Draw the line where you would want a call.', 'Your answer is kept with the case.'],
-    end: ['Case desk', 'New in engineer-ontology 0.5.0', 'Tried in Claude Desktop and T3 Code, on macOS'],
+    end: ['Case desk', 'New in engineer-ontology 0.5.0', 'The page in Claude Desktop and T3 Code, text in a terminal. Tried on macOS'],
   },
   ko: {
-    ask: '내가 결정해야 할 사례가 있어?', made: '지어낸 펌프 데이터',
+    ask: '오늘 내가 할 일이 뭐지?', made: '공개 데이터 예제: 전동차 공기압축기\nMetroPT-3, INESC TEC·포르투 대학교, CC BY 4.0',
     caps: ['분석이 끝나도, 데이터로는 답할 수 없는 질문이 남습니다.', '차트와 질문이 대화창 안으로 찾아옵니다.', '고르면 무엇이 달라지는지 바로 보입니다.', '추천은 AI가, 결정은 내가 합니다.', '연락을 받고 싶은 높이로 선을 끕니다.', '내 답은 사례와 함께 남습니다.'],
-    end: ['케이스 데스크', 'engineer-ontology 0.5.0의 새 기능', 'macOS의 Claude Desktop과 T3 Code에서 시험했습니다'],
+    end: ['케이스 데스크', 'engineer-ontology 0.5.0의 새 기능', 'Claude Desktop과 T3 Code에서는 화면으로, 터미널에서는 글로 (macOS에서 시험)'],
   },
 }[lang];
 
@@ -50,8 +50,8 @@ function chromium() {
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'desk-film-'));
 const books = path.join(work, 'books'), stage = path.join(work, 'stage.html');
-fs.cpSync(path.join(ROOT, 'ea/demo/desk'), books, { recursive: true });
-execFileSync('node', [path.join(ROOT, 'ea/desk/harness.mjs'), books, stage, 'pump-seal', '--bare', ...(lang === 'ko' ? ['--ko'] : [])], { stdio: 'ignore' });
+fs.cpSync(path.join(ROOT, 'workbench'), books, { recursive: true });
+execFileSync('node', [path.join(ROOT, 'ea/desk/harness.mjs'), books, stage, '2026-11-23-metropt3-compressor', '--bare', ...(lang === 'ko' ? ['--ko'] : [])], { stdio: 'ignore' });
 
 const browser = await playwright().chromium.launch({ executablePath: chromium() });
 const page = await browser.newPage({ viewport: still ? { width: 860, height: 1000 } : { width: 1920, height: 1080 }, deviceScaleFactor: still ? 2 : 1, colorScheme: 'light' });
@@ -68,7 +68,7 @@ await page.addStyleTag({ content: `
   body { max-width: none; margin: 0; overflow: hidden; background: #F3EDDF; color: #1B1916; font-family: Pretendard, "Apple SD Gothic Neo", "Helvetica Neue", sans-serif; word-break: keep-all; }
   #log { display: none; } #cur, #end { pointer-events: none; }
   #cap { position: fixed; left: 96px; top: 0; bottom: 0; width: 500px; display: flex; align-items: center; font-size: 52px; line-height: 1.28; text-wrap: balance; font-weight: 600; letter-spacing: -0.01em; }
-  #made { position: fixed; left: 96px; bottom: 64px; font-size: 24px; color: #3A3733; }
+  #made { position: fixed; left: 96px; bottom: 64px; width: 520px; font-size: 20px; line-height: 1.5; white-space: pre-line; color: #3A3733; }
   #view { position: fixed; left: 680px; top: 0; width: 1240px; height: 1080px; overflow: hidden; border-left: 1px solid #D6D2C6; }
   #cam { position: absolute; left: 60px; top: 0; width: 860px; transform-origin: 0 0; }
   #msg { width: fit-content; margin: 0 0 28px auto; padding: 14px 20px; border-radius: 18px; background: #E5E1D6; font-size: 20px; min-height: 26px; }
@@ -134,7 +134,7 @@ const spots = await similar.evaluateAll((all) => all.map((one) => { const b = on
 const frameBox = await page.locator('#frame').boundingBox();
 const k = frameBox.width / 860;
 const high = spots.filter((s) => s.w > 7).sort((a, b) => a.x - b.x);
-for (const spot of [high[5], high[7]]) { await go(0.8, { x: frameBox.x + spot.x * k, y: frameBox.y + spot.y * k }); await page.mouse.click(state.x, state.y); await page.waitForTimeout(120); await go(1.3); }
+for (const spot of [high[3], high[5]]) { await go(0.8, { x: frameBox.x + spot.x * k, y: frameBox.y + spot.y * k }); await page.mouse.click(state.x, state.y); await page.waitForTimeout(120); await go(1.3); }
 await go(0.8, { scale: 1.1, top: 10 });
 await say(2);
 await press(choice(1), 0.1); await go(1.5);

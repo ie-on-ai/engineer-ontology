@@ -35,7 +35,7 @@ Gothic Neo for Korean labels (system-local; render warns if one falls back).
 
 ## The case desk
 
-`desk.mjs` films the case desk in 34 seconds: the real page, on the made-up workbench of `ea/demo/desk/`, used with a real mouse. It also takes the README's picture of the page.
+`desk.mjs` films the case desk in 34 seconds: the real page, on a public case of `workbench/` (the metro train compressor, MetroPT-3, CC BY 4.0), used with a real mouse. It also takes the README's picture of the page.
 
 ```sh
 node docs/demo/desk.mjs case-desk-en.mp4 --lang en --fps 60

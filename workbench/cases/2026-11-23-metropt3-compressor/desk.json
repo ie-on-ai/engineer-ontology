@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "title": "Did the compressor leak on days nobody reported?",
+  "chart": {
+    "file": "out/desk-days.csv",
+    "about": "Each dot is one day: the share of time the train's air compressor ran under load. Public data, MetroPT-3 (CC BY 4.0).",
+    "x": {
+      "column": "day",
+      "type": "date"
+    },
+    "y": {
+      "column": "under_load_share",
+      "type": "share",
+      "title": "Time under load",
+      "ko": {
+        "title": "부하 운전 시간"
+      }
+    },
+    "group": {
+      "column": "kind",
+      "values": [
+        {
+          "id": "leak",
+          "title": "Reported leak",
+          "mark": "dot",
+          "ko": {
+            "title": "누설 신고"
+          }
+        },
+        {
+          "id": "similar",
+          "title": "Looks similar, no report",
+          "mark": "diamond",
+          "ko": {
+            "title": "비슷하지만 신고 없음"
+          }
+        },
+        {
+          "id": "other",
+          "title": "Other day",
+          "mark": "faint",
+          "ko": {
+            "title": "그 밖의 날"
+          }
+        }
+      ]
+    },
+    "facts": [
+      {
+        "column": "hours_recorded",
+        "title": "Hours recorded",
+        "ko": {
+          "title": "기록 시간(h)"
+        }
+      }
+    ],
+    "ko": {
+      "about": "점 하나가 하루이고, 높이는 그날 전동차 공기압축기가 부하 상태로 돈 시간의 비율입니다. 공개 데이터: MetroPT-3, CC BY 4.0."
+    }
+  },
+  "points": [
+    {
+      "id": "similar-days",
+      "from": [
+        "F3"
+      ],
+      "sources": [
+        "out/desk-days.csv",
+        "out/h3-watch-by-day.csv"
+      ],
+      "say": "Eight days look like the leaks, but nobody reported one. What should we do with them?",
+      "choices": [
+        {
+          "id": "ask",
+          "title": "Ask the operator first",
+          "why": "Nothing in the file can settle it.",
+          "pick": true,
+          "ko": {
+            "title": "작업자에게 먼저 묻는다",
+            "why": "파일만으로는 가릴 수 없습니다."
+          }
+        },
+        {
+          "id": "count",
+          "title": "Count them as leaks",
+          "why": "The daily watch looks better, but it rests on a guess.",
+          "show": {
+            "similar": "leak"
+          },
+          "ko": {
+            "title": "누설로 센다",
+            "why": "하루 단위 감시의 성적은 오르지만 추측에 기댑니다."
+          }
+        },
+        {
+          "id": "keep",
+          "title": "Keep them as false alarms",
+          "why": "As the case counts them now, but it may hide real leaks.",
+          "show": {
+            "similar": "other"
+          },
+          "ko": {
+            "title": "가성알람으로 둔다",
+            "why": "지금 사례가 센 방식이지만, 실제 누설을 놓칠 수 있습니다."
+          }
+        }
+      ],
+      "ko": {
+        "say": "여드레가 누설이 난 날과 비슷한데 신고는 없었습니다. 이 여드레를 어떻게 할까요?"
+      }
+    },
+    {
+      "id": "fixed-line",
+      "from": [
+        "F3"
+      ],
+      "sources": [
+        "out/desk-days.csv"
+      ],
+      "say": "A simple fixed alarm might do. Drag the line to where you would want to be called.",
+      "line": {
+        "start": 0.4,
+        "min": 0.1,
+        "max": 1.0
+      },
+      "choices": [
+        {
+          "id": "test",
+          "title": "Test this line on new data",
+          "why": "It was chosen on these days, so here it proves nothing.",
+          "pick": true,
+          "takes_line": true,
+          "ko": {
+            "title": "새 데이터로 이 선을 시험한다",
+            "why": "이 날들을 보고 고른 선이라, 여기서는 아무것도 증명하지 못합니다."
+          }
+        },
+        {
+          "id": "drop",
+          "title": "Drop the idea",
+          "why": "The case stays as it is.",
+          "ko": {
+            "title": "이 생각은 접는다",
+            "why": "사례는 지금 그대로 둡니다."
+          }
+        }
+      ],
+      "ko": {
+        "say": "고정 알람선 하나로 충분할 수도 있습니다. 연락을 받고 싶은 높이로 선을 끌어 주세요."
+      }
+    }
+  ],
+  "ko": {
+    "title": "신고가 없던 날에도 압축기가 샜는가?"
+  }
+}
