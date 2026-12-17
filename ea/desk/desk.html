@@ -805,7 +805,8 @@ function take(came) {
   drawWords();
   $('main').setAttribute('aria-busy', 'false');
   $('back').hidden = !fromList || !data.case;
-  if (data.cases) return listCases();
+  // A list that says the same is left alone: a button drawn anew under a press loses the click.
+  if (data.cases) return before === plain(data) ? calm : listCases();
   $('cases').hidden = true;
   if (!data.desk) { nothingHere(); return calm; }
   const { held: now, ...met } = desk.catchUp(data, touched ? held : data.held);
