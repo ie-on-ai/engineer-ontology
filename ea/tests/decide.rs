@@ -419,7 +419,7 @@ fn the_desk_of_another_root_cannot_be_saved_here() {
     assert_eq!(other["root"], json!(there.root));
     let own = desk_data(&messages, 3);
     assert_eq!((&own["can_save"], &own["held"], &own["root"]), (&json!(true), &json!({"a": 1}), &json!(null)));
-    assert_eq!(own["path"], json!(format!("{}/{DESK_CASE}/decisions.json", real(&here.root))));
+    assert_eq!(own["path"], json!(std::path::Path::new(&real(&here.root)).join(DESK_CASE).join("decisions.json").display().to_string()));
     // The agent is told too, or it would decide here what it read there.
     let (text, _) = tool_text(&messages, 2);
     assert!(text.contains("nothing on this desk can be decided here") && text.contains(&real(&here.root)), "{text}");
@@ -441,15 +441,24 @@ fn a_server_without_books_of_its_own_saves_nothing() {
 #[test]
 fn two_savers_wait_for_each_other() {
     let s = with_the_desk();
-    let desk = std::fs::File::open(s.root.join(DESK_CASE).join("desk.json")).unwrap();
-    desk.lock().unwrap();
+    // On Windows nobody else can read a locked file, so there it is not one of the books.
+    let turn = if cfg!(windows) {
+        let name = format!("ea-{CASE}.lock");
+        std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(std::env::temp_dir().join(name))
+    } else {
+        std::fs::File::open(s.root.join(DESK_CASE).join("desk.json"))
+    };
+    let turn = turn.unwrap();
+    turn.lock().unwrap();
     let (text, error) = std::thread::scope(|scope| {
         let saving = scope.spawn(|| one(&s, "save_answers", both_answers(0)));
         std::thread::sleep(std::time::Duration::from_millis(700));
         assert!(!file(&s).exists(), "it waits for the other");
+        let (text, error) = one(&s, "ea_desk", json!({"case": CASE}));
+        assert!(!error, "the desk is read while another saves: {text}");
         let other = json!({"at": "2026-01-01T00:00:00Z", "point": "fixed-line", "choice": "drop", "say": LINE, "title": "Drop the idea", "via": "screen"});
         put(&s.root, &format!("{DESK_CASE}/decisions.json"), &json!({"version": 1, "decisions": [other]}).to_string());
-        desk.unlock().unwrap();
+        turn.unlock().unwrap();
         saving.join().unwrap()
     });
     assert!(error && text.contains("fixed-line was decided after the desk was read"), "{text}");

@@ -29,7 +29,7 @@ pub fn save(root: &Path, case: &Case, desk: &Desk, via: Via, seen: usize, asked:
     }
     // Two servers may save at the same time: the second waits here, and then reads what the first
     // wrote. A file system that has no locks is gone on without one.
-    let _turn = File::open(root.join(format!("cases/{}/desk.json", case.id))).and_then(|file| file.lock().map(|()| file));
+    let _turn = turn_file(root, &case.id).and_then(|file| file.lock().map(|()| file));
     let mut problems = Vec::new();
     // Read again now: another session may have saved since the books were read.
     let Some(mut decisions) = read_decisions(root, &case.id, &mut problems) else {
@@ -65,6 +65,17 @@ pub fn save(root: &Path, case: &Case, desk: &Desk, via: Via, seen: usize, asked:
     let rel = decisions_file(&case.id);
     blocks::write(root, &rel, &desk::decisions_text(&decisions)).map_err(|e| format!("{rel}: cannot be written ({e})"))?;
     Ok(decisions)
+}
+
+/// The file whose lock is a saver's turn: the case's `desk.json`. On Windows nobody else can read
+/// a locked file, and the desk is read while another saves, so there it is a file of its own in the
+/// folder for temporary files.
+fn turn_file(root: &Path, id: &str) -> std::io::Result<File> {
+    if cfg!(windows) {
+        let path = std::env::temp_dir().join(format!("ea-{id}.lock"));
+        return File::options().create(true).truncate(false).write(true).open(path);
+    }
+    File::open(root.join(format!("cases/{id}/desk.json")))
 }
 
 fn the_point<'a>(desk: &'a Desk, via: Via, named: &str) -> Result<&'a Point, String> {
