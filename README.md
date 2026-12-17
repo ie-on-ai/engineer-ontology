@@ -4,6 +4,35 @@ A server-free, zero-LLM **file ontology, Data Catalog, and typed Knowledge Graph
 
 Built to plug straight into AI coding harnesses — **Claude Code**, **Codex**, **Gemini CLI**, and **Antigravity** — in under 5 minutes.
 
+## Start With One Question: What Do I Need to Do Today?
+
+An analysis often ends with a question the data cannot answer: is a strange day a fault, or did nobody write it down? Such questions usually sit at the end of a long report. Here the day starts with them. Ask your assistant *"What do I need to do today?"* or *"오늘 내가 할 일이 뭐지?"*, and the closed cases that wait for you come up in the conversation. Each opens with its chart, its question and the choices:
+
+<img src="docs/images/what-do-i-need-to-do-today.png" width="560" alt="A chat. The question: What do I need to do today? Below it, a list with one case that needs the person, and that case open: a chart of 40 days with the reported leaks and the similar days marked, the question what to do with six days nobody reported, three choices, and a Save button">
+
+*T3 Code with Claude, on the made-up pump data that comes with the download. If your assistant can also see your mail or calendar, it may put those in the same answer.*
+
+We call this page a **case desk**. To try it in Claude Desktop, unpack the [download](#install), add this to `mcpServers` in the app's settings file (Settings, Developer, Edit Config), with the folder you unpacked in place of `/absolute/path/to`, and restart the app:
+
+```json
+{
+  "mcpServers": {
+    "ea": {
+      "command": "/absolute/path/to/ea",
+      "args": ["mcp", "--root", "/absolute/path/to/desk-demo", "--decide"]
+    }
+  }
+}
+```
+
+`desk-demo/` is a made-up workbench with two questions waiting (in this repository, `ea/demo/desk/`). On your own books, use your own folder as the `--root`.
+
+- **On the page** you look at any point of the chart, see what each choice would change, drag a line where a question has one, and save. You can also just say your answer in the conversation.
+- **What you save** goes to the case's own `decisions.json`, with the question as you saw it and the date. The file only grows: a changed mind is a new entry. Nothing else is written, and without `--decide` nothing at all.
+- **In English and Korean.** The page follows the application's language and has a button for the other one. Both texts are written with the case, never translated on the spot.
+- **On your own case**, an agent writes `cases/<id>/desk.json` when the case closes: one to three questions, each with two to four choices and its own recommendation. `ea check` holds it against the case, the chart's file and the decisions. `ea desk` lists the cases that wait, in any terminal. None of the 20 public cases has a desk yet.
+- **Where the page opens:** it is an MCP App. It was tried in Claude Desktop and in T3 Code with Claude, both on macOS. Where a client shows no page, `ea_desk` answers in words. Use `--decide` only with a client that keeps the page's own tools from the agent, as these two do: elsewhere an agent could save an answer as if you had given it on the page.
+
 ## Ask in Plain Words (Claude Code, Codex, Gemini CLI, Antigravity)
 
 You do not need to memorize `ea` flags or hand-write JSON to use the casebook. Connect the bundled MCP server (`ea mcp`) once, then ask your AI coding assistant in normal English or Korean — it calls the read-only look-up tools over the 20 closed cases and bundled guides and answers from what they return.
@@ -54,19 +83,28 @@ docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engin
 
 | You say to Claude / Codex / Gemini / Antigravity | MCP tool / prompt | What the server returns |
 |---|---|---|
+| *"What do I need to do today?"* / *"오늘 내가 할 일이 뭐지?"* | `ea_desk` | The closed cases with a question only a person can settle, and [the page to settle it on](#start-with-one-question-what-do-i-need-to-do-today) (the 20 public cases have none yet; `desk-demo/` has two) |
 | *"My centrifugal pump leaks — has anyone studied a leak?"* / *"펌프 누설 사례 있어?"* | `ea_like` | Nearest closed cases by machine, group, or failure, with verdicts, review catches, and rules (`3` leak cases here) |
 | *"I have 1 Hz data from one machine with a normal period and fault times. Draft `my-machine.json` and check which methods fit."* | `ea_methods` | Agent drafts the 7-line shape file from `workbench/lists/data-shape.json`, then lists fitting methods out of 40 (`5` for `metropt-3` ticks) |
 | *"I plan to forecast a degradation path — what went wrong for others?"* / *"열화 경로 예측할 때 흔한 실수 알려줘"* | `ea_lessons` | Every review catch and rule added for that method across machines (`38` lessons in `4` cases for `path-forecast`) |
 | *"What hypotheses were tested on battery cells and how did they turn out?"* | `ea_hypotheses` | Tested hypotheses with `supported`, `rejected`, or `cannot tell` verdicts (`19` on `battery-cell`) |
 | *"Show me the MetroPT-3 compressor case in full."* | `ea_show` | Full case context, hypotheses, verdicts, findings, and review notes |
 | *"What equipment groups and questions are covered, and where are the gaps?"* | `ea_coverage` | Four grids: cases by group × question, methods by use, hypotheses by verdict, data shapes by record |
-| *"What is waiting for my decision?"* / *"내가 결정해야 할 사례가 있어?"* | `ea_desk` | The closed cases with a question only a person can settle, and [the page to settle it on](#settle-what-only-a-person-can-settle) (the public cases have none yet) |
 | *"Check that our ontology books still agree."* | `ea_check` | Deterministic integrity check (`books ok (20 done, 0 in progress)` or one line per mismatch) |
 | *"Run the equipment preflight before we touch the data."* / *"데이터 보기 전에 사전 점검부터 해줘"* | `equipment-preflight` prompt + `ea_list_guides` / `ea_read_guide` | Walks the 5 shop-floor questions, rules, `ea_check`, `ea_like`, `ea_methods`, `ea_lessons`, and `ea_hypotheses` before any analysis code runs |
 
-### What a real tool call returns
+### What an answer looks like
 
-When you ask *"My centrifugal pump leaks — has anyone studied a leak?"*, the agent calls `ea_like` with `{"machine": "centrifugal-pump", "fails": "leak"}` and receives this verbatim output from `workbench/` (first of 3 matching leak cases shown; `2026-11-28-hydraulic-rig-condition` and `2026-12-01-metropt-learned-detectors` follow in the same response):
+The question below was asked of the 20 public cases. The agent says first that the match is not close, then what the case found, with its numbers:
+
+<img src="docs/images/ask-a-leaking-pump.png" width="640" alt="A chat. The question: My pump leaks. Find the closest closed case, read it in full, and tell me in a few sentences what it found. The answer names the UCI hydraulic rig case, says it is not a close match, and gives its finding: the leak shows in the steady part of a load step, 7.25 against 0.83 pooled standard deviations for the whole-cycle average">
+
+*T3 Code with Claude Opus 5.5. Asking it to read the case in full is worth the words: the look-up gives only each verdict, and the case gives the numbers behind it.*
+
+<details>
+<summary>What the agent receives from the tool (verbatim)</summary>
+
+For *"My centrifugal pump leaks — has anyone studied a leak?"*, the agent calls `ea_like` with `{"machine": "centrifugal-pump", "fails": "leak"}` and receives this output from `workbench/` (first of 3 matching leak cases shown; `2026-11-28-hydraulic-rig-condition` and `2026-12-01-metropt-learned-detectors` follow in the same response):
 
 ```text
 Same machine kind: centrifugal pump (no closed case)
@@ -106,35 +144,10 @@ Same failure: leak (3 closed cases)
   rules         detect-is-not-predict, reports-are-not-the-full-record
 ```
 
-- **Your plant data stay local:** as started above, every `ea mcp` tool is read-only (`readOnlyHint: true`). Only with `--decide` does the server write, and then only the answers you give on [a case's desk](#settle-what-only-a-person-can-settle). It reads only the ontology workbench and guides — never your raw CSV/Parquet files unless you explicitly ask the agent to analyze files in your own folder.
+</details>
+
+- **Your plant data stay local:** as started above, every `ea mcp` tool is read-only (`readOnlyHint: true`). Only with `--decide` does the server write, and then only the answers you give on [a case's desk](#start-with-one-question-what-do-i-need-to-do-today). It reads only the ontology workbench and guides — never your raw CSV/Parquet files unless you explicitly ask the agent to analyze files in your own folder.
 - **No R or `equipment-cards` required:** describe your data in plain words, let the agent draft `my-machine.json`, and run your actual sensor analysis in Python, MATLAB, SQL, Julia, or R (see [`docs/workflow.md`](docs/workflow.md)).
-
-## Settle What Only a Person Can Settle
-
-An analysis often ends with a question the data cannot answer: is a strange day a fault, or did nobody write it down? Such questions usually sit at the end of a long report. A **case desk** asks them in the conversation instead, beside the chart they are about.
-
-![A case desk with made-up pump data: a chart of 40 days with the reported leaks marked, and a question with three choices, the first one recommended](docs/images/case-desk.png)
-
-The download holds a made-up workbench with two questions waiting, in `desk-demo/` (in this repository, `ea/demo/desk/`). To try it in Claude Desktop, add this to `mcpServers` in its settings file (Settings, Developer, Edit Config), with the folder you unpacked in place of `/absolute/path/to`, and restart the app:
-
-```json
-{
-  "mcpServers": {
-    "ea": {
-      "command": "/absolute/path/to/ea",
-      "args": ["mcp", "--root", "/absolute/path/to/desk-demo", "--decide"]
-    }
-  }
-}
-```
-
-Then ask *"What is waiting for my decision?"* or *"내가 결정해야 할 사례가 있어?"*.
-
-- **On the page** you look at any point of the chart, see what each choice would change, drag a line where a question has one, and save. You can also just say your answer in the conversation.
-- **What you save** goes to the case's own `decisions.json`, with the question as you saw it and the date. The file only grows: a changed mind is a new entry. Nothing else is written, and without `--decide` nothing at all.
-- **In English and Korean.** The page follows the application's language and has a button for the other one. Both texts are written with the case, never translated on the spot.
-- **On your own case**, an agent writes `cases/<id>/desk.json` when the case closes: one to three questions, each with two to four choices and its own recommendation. `ea check` holds it against the case, the chart's file and the decisions. `ea desk` lists the cases that wait, in any terminal. None of the 20 public cases has a desk yet.
-- **Where the page opens:** it is an MCP App. It was tried in Claude Desktop and in T3 Code with Claude, both on macOS. Where a client shows no page, `ea_desk` answers in words. Use `--decide` only with a client that keeps the page's own tools from the agent, as these two do: elsewhere an agent could save an answer as if you had given it on the page.
 
 ## See the Loop in One Minute
 
@@ -143,6 +156,9 @@ Then ask *"What is waiting for my decision?"* or *"내가 결정해야 할 사�
 ```sh
 sh ea/demo/loop.sh
 ```
+
+<details>
+<summary>What the script prints</summary>
 
 ```text
 # A made-up workbench: one pump case, tested but not closed. What has the workbench learned?
@@ -176,6 +192,8 @@ Like data: pump-b has one-unit, normal-period, slow
       one-unit, normal-period
   (ea show CASE gives a case's verdicts, what review caught and the rules it added)
 ```
+
+</details>
 
 Before the case closes, the workbench has nothing to serve. Once its verdicts are in and the engineer approves the rule it found, `ea check` passes, and the next analysis on a pump is served that rule. `ea like` also names the one trait of the new data that no closed case has. What the script prints is pinned in `ea/demo/loop.txt`: `cargo test` fails if `ea` ever prints anything else.
 
@@ -336,7 +354,7 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 | Linux, arm64 | `engineer-ontology-v0.5.0-aarch64-unknown-linux-musl.tar.gz` |
 | Windows, x86_64 | `engineer-ontology-v0.5.0-x86_64-pc-windows-msvc.zip` |
 
-The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), `workbench/` (`docs/` + `rules/`), and `desk-demo/`, the made-up workbench for [the case desk](#settle-what-only-a-person-can-settle). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
+The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), `AGENTS.md`, [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), `workbench/` (`docs/` + `rules/`), and `desk-demo/`, the made-up workbench for [the case desk](#start-with-one-question-what-do-i-need-to-do-today). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. `SHA256SUMS` gives the SHA-256 of each archive.
 
 On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
 
