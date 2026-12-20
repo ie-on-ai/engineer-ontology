@@ -1,0 +1,229 @@
+{
+  "id": "2026-12-07-chronos3-timestral-battery-replication",
+  "title": "Battery cells across three labs (MATR, HUST, Tongji): frozen-protocol replication of Amazon Chronos-3 and Mistral Timestral-209M against Chronos-2",
+  "question": 5,
+  "status": "done",
+  "dataset": "matr-fast-charge-2017-05-12",
+  "context": {
+    "equipment": "Commercial 18650 lithium-ion cells cycled to end of life across three independent laboratories: MATR (A123 APR18650M1A LFP 1.1 Ah, Stanford/MIT/TRI), HUST (A123 LFP 1.1 Ah, Mendeley nsc7hnsg4s v2), and Tongji/KIT (LG INR18650-35E NCA 3.5 Ah, Samsung INR18650-MJ1 NCM 3.5 Ah, Samsung INR18650-25R NCM+NCA 2.5 Ah; Zenodo 6405084).",
+    "process": "Repeated charge-discharge cycling until discharge capacity crosses 80% of nominal capacity (0.88 Ah on MATR and HUST; 0.80 of nominal on Tongji). This case reuses the exact frozen per-cycle series, held-back splits, and R/warning.R operating point committed in 2026-11-28-matr-battery-early-warning and 2026-11-28-tongji-cells-early-warning to score two newly evaluated zero-shot models: Amazon Chronos-3 (v3.0.0, Apache-2.0, sizes tiny/small/base plus direct aggregation='min') and Mistral Timestral-209M (v1.0.0, Modified MIT <$20M/mo revenue clause).",
+    "data_reach": {
+      "collected": "169 held-back cells with an end of life across three labs: 65 MATR LFP cells, 50 HUST LFP cells, and 54 Tongji NCM/NCA cells (5 of which reach 80% before two evaluation points and count as missed for every method). Baseline model results (Chronos-2, TimesFM 2.5, TiRex-2, Toto 2.0, line, quad) are taken verbatim from the closed 2026-11-28 cases.",
+      "how": "Cached per-cycle discharge capacity series verified from the five CC BY 4.0 dataset records; forecasts generated on CPU with fixed threads (8), fixed seed (0), exact Hugging Face commit SHAs, and cross_learning=False on Chronos-3 inside a pinned Python 3.13 uv environment (py/uv.lock).",
+      "misses": "This is a post-hoc model-version replication on datasets whose held-back outcomes were already read on 2026-11-28. No rule, threshold, context length, or window spacing is altered; blind evaluation of Chronos-3 and Timestral on unseen equipment data is carried out separately in Track 2B."
+    },
+    "limits": [
+      {
+        "signal": "discharge capacity (MATR and HUST)",
+        "kind": "specification",
+        "note": "80% of nominal capacity, 0.88 Ah, carried over unchanged from 2026-11-28-matr-battery-early-warning."
+      },
+      {
+        "signal": "discharge capacity (Tongji)",
+        "kind": "specification",
+        "note": "80% of nominal capacity (2.8 Ah NCA/NCM, 2.0 Ah NCM+NCA), carried over unchanged from 2026-11-28-tongji-cells-early-warning."
+      }
+    ],
+    "events": [
+      {
+        "source": "end of life per cell across MATR (65 held), HUST (50 held), Tongji (54 held)",
+        "status": "previously read on 2026-11-28; frozen splits and rules reused verbatim without re-tuning"
+      }
+    ]
+  },
+  "inferred": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Amazon Chronos-3 tiny (25M) matches or exceeds Chronos-2 (120M) in-time warning share on MATR's 65 held-back cells under the frozen q50 rule.",
+      "prediction_if_true": "chronos3-tiny share in time on MATR is at least Chronos-2's 0.769 (50 of 65; difference >= 0).",
+      "prediction_if_false": "chronos3-tiny share in time is at least 0.10 below Chronos-2 (<= 0.669).",
+      "decision_rule": "chronos3-tiny share_in_time minus Chronos-2 share_in_time (0.769) on MATR's 65 held-back cells with an end of life. Supported >= 0.00; rejected <= -0.10; otherwise cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "Chronos-3 base (473M) cuts MATR early warnings below Chronos-2's 0.231 (15 of 65) to at most 0.10.",
+      "prediction_if_true": "chronos3-base share warned early on MATR is 0.10 or less (at most 6 of 65 cells).",
+      "prediction_if_false": "chronos3-base share warned early on MATR is 0.20 or more (at least 13 of 65 cells).",
+      "decision_rule": "chronos3-base share_early on MATR's 65 held-back cells. Supported <= 0.10; rejected >= 0.20; otherwise cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "Across HUST (50 cells) and Tongji (54 cells), Chronos-3 base gives more notice than Chronos-2 without losing in-time share.",
+      "prediction_if_true": "On both HUST and Tongji, chronos3-base in-time share is no lower than Chronos-2 minus 0.04, and median paired extra notice over Chronos-2 (cells where both warned and neither early) is >= +10 cycles on at least one lab and >= 0 on both.",
+      "prediction_if_false": "On both HUST and Tongji, median paired extra notice over Chronos-2 is <= 0 cycles (or chronos3-base drops > 0.04 in-time share on either lab).",
+      "decision_rule": "Paired chronos3-base lead minus chronos2 lead on cells where both warned and neither early, plus share_in_time delta vs chronos2 (HUST 0.980, Tongji 0.870). Supported if both share deltas >= -0.04 and both median deltas >= 0 with max >= +10; rejected if either share delta < -0.04 or both median deltas <= 0; otherwise cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "Chronos-3 base's direct horizon-minimum aggregation head (aggregation='min', q50_min < limit) improves or matches path-wise q50 without raising early warnings on MATR.",
+      "prediction_if_true": "chronos3-base-min achieves share_in_time >= chronos3-base (path) - 0.05 AND share_early <= chronos3-base (path) on MATR's 65 held-back cells.",
+      "prediction_if_false": "chronos3-base-min either drops share_in_time by more than 0.05 or increases share_early by more than 0.05 relative to chronos3-base (path).",
+      "decision_rule": "Compare chronos3-base-min vs chronos3-base on MATR (65 cells): d_in = share_in_time(min) - share_in_time(path), d_early = share_early(min) - share_early(path). Supported if d_in >= -0.05 and d_early <= 0; rejected if d_in < -0.05 or d_early > 0.05; otherwise cannot tell.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "Apache-2.0 Chronos-3 base matches or beats Modified-MIT Mistral Timestral-209M in pooled in-time accuracy across all 169 held-back cells (with per-lab numbers reported beside it).",
+      "prediction_if_true": "chronos3-base overall in-time share across the 169 cells is at least Timestral-209M's minus 0.02.",
+      "prediction_if_false": "chronos3-base overall in-time share is more than 0.05 below Timestral-209M's.",
+      "decision_rule": "chronos3-base minus timestral overall share_in_time across MATR (65) + HUST (50) + Tongji (54) = 169 cells (per-lab shares reported alongside). Supported >= -0.02; rejected <= -0.05; otherwise cannot tell.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 0.169,
+      "deciding_text": "MATR share_in_time: chronos3-tiny 0.938 (61/65) vs chronos2 0.769 (50/65), delta +0.169 (supported >= 0.00, rejected <= -0.10)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.169,
+      "deciding_text": "MATR share_early: chronos3-base 0.169 (11/65) vs chronos2 0.231 (15/65) (supported <= 0.10, rejected >= 0.20)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "rejected",
+      "deciding_number": 0,
+      "deciding_text": "HUST share delta -0.020, paired median lead delta +0.0; Tongji share delta -0.204, paired median lead delta -15.0",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 0.138,
+      "deciding_text": "MATR chronos3-base-min vs chronos3-base: share_in_time delta +0.138, share_early delta -0.062",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "rejected",
+      "deciding_number": -0.065,
+      "deciding_text": "Pooled 169 cells share_in_time: chronos3-base 0.781 (132/169) vs timestral 0.846 (143/169), delta -0.065 (MATR 0.738 vs 0.723; HUST 0.960 vs 0.980; Tongji 0.667 vs 0.870)",
+      "test": "T5"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "chronos3-tiny (25M) warned in time on 156 of 169 held-back cells (0.923; 5 early, 0.030), first in the pooled table of the 12 methods scored on all three labs; per lab MATR 61/65 (0.938), HUST 49/50 (0.98), Tongji 46/54 (0.852). It is not first per lab: HUST's straight line is 50/50, and on Tongji chronos2, small-min and timestral are 47/54 (0.870). Among path models, in-time share falls as size grows on MATR (0.938 > 0.862 > 0.738), Tongji (0.852 > 0.704 > 0.667) and pooled (0.923 > 0.840 > 0.781); on HUST small equals base (0.96), and the min-head variants break the size order (small-min pooled 0.899). The cause of the inversion is not separated.",
+      "tests": [
+        "T1",
+        "T5"
+      ],
+      "evidence": "out/test-summary-pooled.csv, out/test-summary-by-lab.csv, figures/a-in-time-by-lab.png, figures/b-pooled-ranking.png"
+    },
+    {
+      "id": "F2",
+      "statement": "The min-head configuration rescues the larger checkpoints: on MATR base-min warned in time on 57/65 against base's 48/65 (+0.138) with fewer early warnings (7 against 11, -0.062); on Tongji small-min 47/54 against small's 38/54; pooled small-min 152/169 (0.899) ties Toto 2.0 for second. Caveat (review): setting aggregation also disables symmetric averaging, trend differencing and context upsampling, so this compares two inference configurations, not an isolated aggregation head.",
+      "tests": [
+        "T4"
+      ],
+      "evidence": "out/test-summary-by-lab.csv, out/test-summary-pooled.csv, out/test-deciding.csv, figures/a-in-time-by-lab.png, figures/b-pooled-ranking.png"
+    },
+    {
+      "id": "F3",
+      "statement": "Pooled, timestral beats chronos3-base: 143/169 (0.846) against 132/169 (0.781), -0.065. The loss is Tongji-driven: base wins MATR (48/65 against 47/65), loses HUST (48/50 against 49/50) and Tongji (36/54 against 47/54), where its warnings are late (13 late; median paired notice -15 cycles against chronos2 on 48 pairs). Timestral's paired median against chronos2 is 0 on all three labs. Timestral carries a Modified MIT <$20M/month revenue clause; Chronos-3 is Apache-2.0.",
+      "tests": [
+        "T5"
+      ],
+      "evidence": "out/test-summary-by-lab.csv, out/test-summary-pooled.csv, out/test-paired-notice.csv, figures/a-in-time-by-lab.png, figures/c-paired-notice.png"
+    },
+    {
+      "id": "F4",
+      "statement": "Described after the tests: moving the in-time window's far edge from 100 to 110 cycles lifts MATR tiny 61 to 65 (1.000), base 48 to 52, base-min 57 to 60, and HUST base 48 to 50; Tongji is unchanged for every method (its base problem is lateness, not earliness). Most new models' early warnings sit just past the edge (tiny's 4 MATR early leads 101-108; base's 11 at 105-165), while timestral's 18 MATR early warnings are genuinely far out (102-225, median 144.5). The verdicts stand at the frozen edge.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": "out/after-horizon-edge.csv, out/after-early-leads.csv"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "For univariate degradation warning under this rule, start with the smallest checkpoint: tiny is first pooled and costs a fraction of the larger models' compute."
+    },
+    {
+      "id": "A2",
+      "finding": "F2",
+      "action": "If a larger checkpoint is used, run the native min-head configuration, but treat it as a configuration choice and re-check on the target lab, since the gain mixes several settings."
+    },
+    {
+      "id": "A3",
+      "finding": "F3",
+      "action": "Choose by lab and license: Apache-2.0 Chronos-3 base wins MATR; Timestral wins Tongji and HUST but carries the revenue clause. Do not read the pooled number as a per-lab recommendation."
+    },
+    {
+      "id": "A4",
+      "finding": "F4",
+      "action": "When the cost of an early warning is low, check the 100-cycle edge's sensitivity before deployment: several models' early warnings are one step past it."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Why does chronos3-base lose on Tongji?",
+      "why_data_cannot_answer": "Chemistry (NCA/NCM against LFP), protocol and lab differ together; these three labs cannot separate them."
+    },
+    {
+      "item": "Did the models see these public cells in training?",
+      "why_data_cannot_answer": "Training-data contamination is not answerable from the evaluation data; the closed Tongji checkpoint flags it."
+    },
+    {
+      "item": "How do the new models' false alarms compare with the baselines'?",
+      "why_data_cannot_answer": "The baselines' raw warning flags were not carried into this case; only the six new models have beyond-horizon columns."
+    },
+    {
+      "item": "Are fresh forecast runs deterministic?",
+      "why_data_cannot_answer": "Rebuilds reuse the forecast cache; only torch intra-op threads are pinned, and a fresh inference run was not re-verified (review)."
+    },
+    {
+      "item": "Is the min head a faithful horizon-minimum distribution?",
+      "why_data_cannot_answer": "Only the library's API semantics and output shape were verified, not the model internals (review)."
+    },
+    {
+      "item": "H2's early share (0.169) sits between its decision lines.",
+      "why_data_cannot_answer": "With 65 MATR cells the share cannot reach either line; a narrower band or more cells would decide it."
+    }
+  ]
+}

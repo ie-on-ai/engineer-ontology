@@ -1,0 +1,16 @@
+{
+  "name": "drive-log",
+  "title": "Drive current, one value a minute",
+  "source_page": "https://example.org/drive-log",
+  "download_url": "https://example.org/files/drive-log.csv",
+  "rel_path": "files/example/drive-log/drive-log.csv",
+  "bytes": 18,
+  "sha256": "09f2f236c530703442b6395b6a7af418a83091d79c604cdb34d82d026332eda9",
+  "retrieved_at": "2026-03-03",
+  "citation": "Someone (2026). Drive current. Example Archive.",
+  "terms": "CC BY 4.0",
+  "manifest": {"rel_path": "files/example/drive-log/manifest.csv", "sha256": "55e68de8770c487c71fec2f1eaabc8cb7946d7a78240d69dde11895baaff1c36"},
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {"decision": "yes", "date": "2026-03-03", "note": "made up"}
+}

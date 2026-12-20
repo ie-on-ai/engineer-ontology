@@ -1,0 +1,892 @@
+{
+  "name": "hill-of-towie-wind-farm",
+  "title": "Hill of Towie wind farm open dataset (RES on behalf of TRIG), Zenodo version 2.1.0 of 2026-09-08: 21 Siemens SWT-2.3-VS-82 turbines (2.3 MW, 82 m rotor, 59 m hub) in Scotland, in operation since May 2012; ten-minute SCADA and alarm logs by year, 2016 to April 2026; shutdown durations from SCADA and operator logs, 2016 to August 2024; high-resolution turbine and LiDAR data, January to April 2026",
+  "provider": "RES on behalf of TRIG, via Zenodo",
+  "source_page": "https://zenodo.org/records/22662930",
+  "rel_path": "files/zenodo/hill-of-towie-wind-farm/22662930/Hill_of_Towie_turbine_metadata.csv",
+  "sha256": "dd40789c2bf2268da9d77890cc48617266f3ed9d13c5af2be6d6535671f261bc",
+  "bytes": 2239,
+  "retrieved_at": "2026-12-02",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the Zenodo record and in its README (record JSON in docs/); provided as is. Nothing is redistributed from this repo.",
+  "citation": "Clerc, A., & Lingkan, E. (2026). Hill of Towie wind farm open dataset, version 2.1.0 [Data set]. Zenodo. https://doi.org/10.5281/zenodo.22662930 (concept DOI 10.5281/zenodo.14870021). Released by RES on behalf of TRIG under CC BY 4.0.",
+  "guidebook_rel_path": "files/zenodo/hill-of-towie-wind-farm/22662930/Hill_of_Towie_data_dictionary.md",
+  "all_files": [
+    {
+      "name": "README.md",
+      "bytes": 5930,
+      "sha256": "152a9a0ca3b47fba7145f37b23dd3f8e87e3dd507ee69b40e18e878a2bc85767",
+      "md5_from_source": "567004f1e3f81b3ad81f397272dc31b0",
+      "md5_matches_source": true
+    },
+    {
+      "name": "CHANGELOG.md",
+      "bytes": 2996,
+      "sha256": "9d403e8f53d158e60838bf03f28f2cb3d327e527a46e8a520f2794a3879fcfbe",
+      "md5_from_source": "7f3e2e71bed47e52f71032d7b8fb83c0",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Hill_of_Towie_data_dictionary.md",
+      "bytes": 14886,
+      "sha256": "f7f4fc2f3fd58a925e1894e2f7ac00d6bde9c69883563a4653b1cf8c5f25cfc7",
+      "md5_from_source": "8b34bcd19813feda5e45834763d46c0b",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Hill_of_Towie_alarms_description.csv",
+      "bytes": 428,
+      "sha256": "2c0f042e7177474c79135bb1bf703a97acde45f05b723c7d3dab1b45411dea64",
+      "md5_from_source": "65117a1d5740da6af2653147be471692",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Hill_of_Towie_tables_description.csv",
+      "bytes": 846,
+      "sha256": "466bdd9571344f3590028d4b03be38b22ba830dbf8158ae9f11f95908ff79f47",
+      "md5_from_source": "e138e6caaec5aed652bc8eda727f322b",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Hill_of_Towie_turbine_metadata.csv",
+      "bytes": 2239,
+      "sha256": "dd40789c2bf2268da9d77890cc48617266f3ed9d13c5af2be6d6535671f261bc",
+      "md5_from_source": "bb9673e7adb522b7e15a62f3e7ada6c8",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Hill_of_Towie_AeroUp_install_dates.csv",
+      "bytes": 629,
+      "sha256": "fca916cb2b32dfdd8cdf7d6fbb98e9f2ce15792267da3a717d861cd093d95191",
+      "md5_from_source": "6145283b4d93c00b7f614143f6f27972",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Hill_of_Towie_turbine_fields_description.csv",
+      "bytes": 3532,
+      "sha256": "c09390ee56a51bec3f2d942a02b292fecf58f78fb9572c1fd74988778c083d9c",
+      "md5_from_source": "d77de82c0b094f0788d4ed9b54ddfdfa",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Hill_of_Towie_grid_fields_description.csv",
+      "bytes": 670,
+      "sha256": "e9f382bdc834d1277ea574386ba4b49b2ee77006d6bd45836e33db430675bea7",
+      "md5_from_source": "beb450d696fa4aca3572ccf35cf74d7b",
+      "md5_matches_source": true
+    },
+    {
+      "name": "Hill_of_Towie_ShutdownDuration.zip",
+      "bytes": 19834579,
+      "sha256": "b69c5cb02e3c3e804b16ecdd024cead76edaba51a49a73ac12cc33f13170cab2",
+      "md5_from_source": "089be3c24d6fa80f2d652f244b51e470",
+      "md5_matches_source": true
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_01.csv",
+      "bytes": 2162003,
+      "sha256": "4c49ae2ee721d7fcd217b972a59411fcea9d590117ef4f26765d6cb07ae0690f",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "ead48d44"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_02.csv",
+      "bytes": 2197913,
+      "sha256": "ef10e5831c0d319b78911d2917c30cab243984fe7110b2b928bce0af6d4b675c",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "825877ff"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_03.csv",
+      "bytes": 4014627,
+      "sha256": "f7d51f6d810ac00a262dbe33ef77dea80d61cd8bc2b2e5a847651635f297da97",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "89e50a63"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_04.csv",
+      "bytes": 2984540,
+      "sha256": "c959847a31753aac4c70f0afbe4c7d4d2ad02282a3d90f8dde691ea686d8e0d3",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "330d8157"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_05.csv",
+      "bytes": 5259724,
+      "sha256": "e5622819e716fc4306ba737ca18612c6285ad6d1e61a10e22467590a4b0440b1",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "332814b5"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_06.csv",
+      "bytes": 5321300,
+      "sha256": "0f2b23328eb2434b6f660e1e45f56553e9d841f970f4c6332573da22b7bef71b",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "07a0668a"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_07.csv",
+      "bytes": 3576679,
+      "sha256": "62c7eaf2d87d213e64a6ec0644fd3f8ffb295bf35f23b0b0776b06f247534ee2",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "08d633d0"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_08.csv",
+      "bytes": 4557743,
+      "sha256": "b6932987ba6f055f4356e53042f2476cbfaf2d394b02a1004a82856d6bbb6092",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "058b0cc7"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_09.csv",
+      "bytes": 1760781,
+      "sha256": "86eb777ee9ff27d8f5d64e3bfa23c3dbb548e5dceaf1bd660c508524e6c75c10",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "2ac4d409"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_10.csv",
+      "bytes": 2120355,
+      "sha256": "8276a97d12c612852677d24de321bf0850a72d17be2c724bb4f5292ba29fca3e",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "99465e4e"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_11.csv",
+      "bytes": 4035625,
+      "sha256": "db7cf9c94dc9135781bc77957eaf5bf88781b05ea7ae80992c4d1d8ff8c19e3e",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "9b00a223"
+    },
+    {
+      "name": "members/2016/tblAlarmLog_2016_12.csv",
+      "bytes": 1317026,
+      "sha256": "6c42f74ac36f4792de631db44e0ef3223acebd9d48bef947df19e6684a249b43",
+      "from_zip": "2016.zip",
+      "crc32_from_zip_directory": "ce745c9b"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_01.csv",
+      "bytes": 2931164,
+      "sha256": "65f34a26514a0570819ef84ae2a434cede0516c484928e019ea239f1aaf60727",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "066c9355"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_02.csv",
+      "bytes": 2220795,
+      "sha256": "5854eee48717ab0c34cde38e536826ad16a06b311dbbbed490131c59ab965c73",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "d5a4a547"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_03.csv",
+      "bytes": 2975898,
+      "sha256": "11acd02635acbd092405fb75339c945e0b3214030ba1d6a0f1d192c002d4f9f1",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "6e6a2772"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_04.csv",
+      "bytes": 3679727,
+      "sha256": "fc61c0e99843f9025dc2c38c0c72e20ed8106be3df4bace2496dc06b4cdbcbbe",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "99933a95"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_05.csv",
+      "bytes": 2244807,
+      "sha256": "10a0d7d74ca79169c3ae793c42b46ed1d6e437ff2813642362350ccb3a672cdf",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "a860d676"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_06.csv",
+      "bytes": 1798348,
+      "sha256": "601c507494d6d0d73b7ae2ad0a6ce4346c3c7ebe39dba2c2fdb912c3c8b1c1c8",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "e1533117"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_07.csv",
+      "bytes": 2407688,
+      "sha256": "4a9c7f43f8716b586d1999196f88717e14d20c506367752ebd6bd6377ea21f4f",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "ca956bad"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_08.csv",
+      "bytes": 1909892,
+      "sha256": "bce3647593c9e7f8f953015d75e43945e1a950075816b6a92acc6a72f71b2bbd",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "1fe5b83a"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_09.csv",
+      "bytes": 3046684,
+      "sha256": "6abfe566cc5ad5c07c02ad1dcfe7a6ec12798dbfb500ce34126090edc515515c",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "153ca09f"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_10.csv",
+      "bytes": 826682,
+      "sha256": "99183b9e42dd0cf4555c76627ea526e048d6a38106bd13cc474bf7dfdae34689",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "6d891a13"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_11.csv",
+      "bytes": 870590,
+      "sha256": "ca3c51654c7456a528fb9e7da0431f25b6944ff3a02e9c6eef4e2caa8bc2e004",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "7123c6a2"
+    },
+    {
+      "name": "members/2017/tblAlarmLog_2017_12.csv",
+      "bytes": 1305987,
+      "sha256": "cf27a24d07f269c01e6bc1ad58d5cde0230b1f8dfe28310381329bdc35d22069",
+      "from_zip": "2017.zip",
+      "crc32_from_zip_directory": "a6bcacde"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_01.csv",
+      "bytes": 2091616,
+      "sha256": "3a1c1b818fb7bd60ad36c3a95c00a975d99bf296ca935d9db654f5436ba20ec8",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "726f2452"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_02.csv",
+      "bytes": 1406799,
+      "sha256": "7eca451c1bc5d5ab38638e8d9674046048bb156c54ec95b175c5ded626f192b6",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "f6b1f2ec"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_03.csv",
+      "bytes": 1888956,
+      "sha256": "2f26c73cacbcf0ef35946963b69ce92866cef81eed0e60a325ddc182d971aece",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "573901a2"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_04.csv",
+      "bytes": 2246073,
+      "sha256": "0f1c78640b68c603e5bdeabe31fe3719acfda3a1e4b0c34b7ca196b69d02e65c",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "ee010faf"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_05.csv",
+      "bytes": 2897441,
+      "sha256": "b2ad2d291a74570703ce0f9e93de4a671bf507d79549c8750e07721b0b2ce57a",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "8a1b03ec"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_06.csv",
+      "bytes": 3864094,
+      "sha256": "f521392803541a8e8b7163117a6b83f4daa00b114609a61a4c0a08a5f42cad26",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "fdab2dca"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_07.csv",
+      "bytes": 4156975,
+      "sha256": "b49c54a506828dc003011d209c386079ca3a32bb729fff8770c1744759193b46",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "906a00f9"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_08.csv",
+      "bytes": 2578658,
+      "sha256": "8abbb878e6107230478ab93d925f3170d1a2f53f8a4ebef829bcbc15af85e7a4",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "8c9501f4"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_09.csv",
+      "bytes": 2900345,
+      "sha256": "050339b355d3a2f9d4fc50a211fc8c2cf9f27ea4a9fb586ca3e57016cb9db5b5",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "8e841131"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_10.csv",
+      "bytes": 1564377,
+      "sha256": "aa55bcb21e59e599cfa9aedc9ce4378502af5b47cfaf5ef5d52d78840db183e2",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "17fa0376"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_11.csv",
+      "bytes": 1200298,
+      "sha256": "04a24420b7aa3c0a102c4021d660c3aec333b52a818915afcf5f2105081e7b6e",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "72f46dd0"
+    },
+    {
+      "name": "members/2018/tblAlarmLog_2018_12.csv",
+      "bytes": 1285120,
+      "sha256": "697d0f7c1b0c1f1c0673dc8dc8546ef87ff0cfe7998369e438af12a15d91d2eb",
+      "from_zip": "2018.zip",
+      "crc32_from_zip_directory": "430ffe66"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_01.csv",
+      "bytes": 823068,
+      "sha256": "7bf4d2f76313349904f2e5e7aaae049b34d9747705b4b0206a67b9dc6906c670",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "32429bc5"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_02.csv",
+      "bytes": 1399789,
+      "sha256": "251a86e911b5fe7adac21b5577e4308145eb72965fe132b33bc01b39e79f0a66",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "7cc7afdc"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_03.csv",
+      "bytes": 952207,
+      "sha256": "7cce3c124d9986c36a06bada1e61bee5ff12590b80b457911245136ebb53b670",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "b8e8d72f"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_04.csv",
+      "bytes": 2024702,
+      "sha256": "c7e4cfe198713c581f14402760b521204c829ec7404df3691901fa6d6883fcd8",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "7a354e75"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_05.csv",
+      "bytes": 2822897,
+      "sha256": "4f80c99dafde39a7db322ec6207432667773e709c76e38725e3f3ad54c45f483",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "19525002"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_06.csv",
+      "bytes": 2369405,
+      "sha256": "51cae007315bf508feb9c12c2a1deb757b1385c078ab74d39788b5782a5012a1",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "c6838e71"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_07.csv",
+      "bytes": 3167617,
+      "sha256": "a3b5f7129e4a2f049fb053618292921ec2f29cff3b9735c85043a518c25120ee",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "a5646f4e"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_08.csv",
+      "bytes": 2807212,
+      "sha256": "e9b513feea73533899ead9e638c8f21546e334c9085eabeb38d9f9a83eb09daf",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "4f829b55"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_09.csv",
+      "bytes": 1964934,
+      "sha256": "cf778bb9b3ded7e7cb7866a31308612e17208ab66a8195c897642b0fe64dc8f1",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "e38379e8"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_10.csv",
+      "bytes": 1435138,
+      "sha256": "2255e11adc8892b21532320ffeb736bf02fea640edfb4008031928f0e0e43a99",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "45b42874"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_11.csv",
+      "bytes": 1306339,
+      "sha256": "4e11c7e10277656d5fb2636002071af3661c0a49ec6b8b2c0eb0c45c42dd6481",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "515831a8"
+    },
+    {
+      "name": "members/2019/tblAlarmLog_2019_12.csv",
+      "bytes": 1251530,
+      "sha256": "c51b26a792d27f6c58da46e28b862373abba1ac59f48c05debbe0bbb72699f68",
+      "from_zip": "2019.zip",
+      "crc32_from_zip_directory": "391f8c87"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_01.csv",
+      "bytes": 710814,
+      "sha256": "5d61fb349e45a499fd440a3ee4fc4f18bd0080571ac19af2e9f7403341171642",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "45404dd5"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_02.csv",
+      "bytes": 746204,
+      "sha256": "3d3d28d22f02bb7b20fc66c8d4e55bbe4e1e516000f5385dbfbeeba7d2e4db1d",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "b47cd723"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_03.csv",
+      "bytes": 1138873,
+      "sha256": "e2e1c1d9be2555c7e64b678fc8528da53bc267e98cddfc57045b3f7bf4902bf7",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "8902e0e8"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_04.csv",
+      "bytes": 1842311,
+      "sha256": "98cda0cfa6adeb029d4e8ad974945657db2af74db74fb6d45c135828c70a47d7",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "629f43e1"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_05.csv",
+      "bytes": 2491200,
+      "sha256": "9f4cfe9bd73a33942ca38ae36e88af8eabfc3fc83323af666d36d42e431b323f",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "df5ceddc"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_06.csv",
+      "bytes": 3052639,
+      "sha256": "d2efc80659a83fa86c8644058cf8583c5f9652813f5809c6a1629e6cd1fac3dc",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "1d30d85c"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_07.csv",
+      "bytes": 2720193,
+      "sha256": "2d3a3a03ba3c8f66c2cd2157f2404ec576d3fab85f475568a4250f180cc024de",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "16062a77"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_08.csv",
+      "bytes": 2971887,
+      "sha256": "26a0fb7c38e97c7002ef7d320513639e48406da63cd29a4275e35a5e4ccbe101",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "e69124f5"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_09.csv",
+      "bytes": 1950171,
+      "sha256": "66e16b05664cd266963911a0c9e7c29bf311710549f0debf68bdcc402b97ea9a",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "8810fc8c"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_10.csv",
+      "bytes": 2162749,
+      "sha256": "3a350537c693c5c5b7b6ead17b13cab70cc5dd293e0b9ab84858e71cb6e9ead5",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "fc8902c4"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_11.csv",
+      "bytes": 1299610,
+      "sha256": "880532d14fe08abd6262eb55ed6b80b0880e20458ddfcf6ec8f5824cc33859e4",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "8a8c109d"
+    },
+    {
+      "name": "members/2020/tblAlarmLog_2020_12.csv",
+      "bytes": 1322528,
+      "sha256": "a658d95a951c5ad108932161af41e03ded53379260b370f713f9084b3c7e83ea",
+      "from_zip": "2020.zip",
+      "crc32_from_zip_directory": "9adc68a0"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_01.csv",
+      "bytes": 1659566,
+      "sha256": "20bb42bbd3b95029f75ba33fe9d244f3e1cd9f87be67145ddc13e554567bbca1",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "456f2649"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_02.csv",
+      "bytes": 814970,
+      "sha256": "953f5404cf5e963f6bfa2b98998cfe01aa6fcfbe8b3c00f515622081a2b75091",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "a9e853db"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_03.csv",
+      "bytes": 1142342,
+      "sha256": "0e4781dcf2c5ee20e3065a88ef960d1f72b45d47cf8cd3906e3ddee708b405f2",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "d32db076"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_04.csv",
+      "bytes": 2385825,
+      "sha256": "d3e052d981a04918a027b7c7c83befd4d5784ccd0f6f16ae29ea98c0d241348b",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "897a4cc0"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_05.csv",
+      "bytes": 1324745,
+      "sha256": "8bb2c71e5ac7fb463dd53b8a12fc3fff8e899e9e19f1d302bdc8f622fc12c8fc",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "24b3ab1e"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_06.csv",
+      "bytes": 2929962,
+      "sha256": "5978e0ad8582a81cae412ceac31a4ecb4a9a6bedab2344526636a1d845c73fb0",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "fe3c111d"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_07.csv",
+      "bytes": 3977692,
+      "sha256": "71730af7939286db3dcaaa307dad77766522ee09fa2e27515012ae9328467b0d",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "f1195b02"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_08.csv",
+      "bytes": 3761033,
+      "sha256": "3568bd5e19c85744e09757a205945b7890923d94bb9f85fe430f1c2b5f3cd726",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "e49ef4cb"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_09.csv",
+      "bytes": 2729523,
+      "sha256": "5481ba35fd1d502b7740828c71f40bbd087a0eb204aa5971f73151585c6d6ffa",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "25827254"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_10.csv",
+      "bytes": 3202216,
+      "sha256": "9afac64242f5faf75dc7bbc1e326a3b144d6f2989694b5800c4f1317b1bc0f00",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "7a2f6b19"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_11.csv",
+      "bytes": 2267644,
+      "sha256": "5d4cd52b6e6a009cbf3ca42e7530c131b31e2fa39fc6a9c01980aa4a86964409",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "7ad9ac2e"
+    },
+    {
+      "name": "members/2021/tblAlarmLog_2021_12.csv",
+      "bytes": 2290149,
+      "sha256": "3a0401c3010995b0b58c50d64baef627d2bdbfd2fb69e122172bfbc16c7aaccd",
+      "from_zip": "2021.zip",
+      "crc32_from_zip_directory": "446bbc30"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_01.csv",
+      "bytes": 1180541,
+      "sha256": "fdd0249703d6731e65949a536faa3734ce88baee3f4bdfedafe3594505d13c0c",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "3d4cf165"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_02.csv",
+      "bytes": 1683280,
+      "sha256": "39bf8716b1badcb59b259b21788220081cb94cc5af5d40f53f523194f8a1c827",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "c903e7a4"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_03.csv",
+      "bytes": 4243908,
+      "sha256": "74e3323c78f860c38add95ec98a448fa66c656ab87a13de76d0b3f1ce51ab378",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "7d9f11b9"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_04.csv",
+      "bytes": 1701468,
+      "sha256": "2bccc4e7cbb779b3aa613ad7d775d619761863776c668cc3299a51b836384612",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "429d0870"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_05.csv",
+      "bytes": 878911,
+      "sha256": "b6a5e6eb426e836dbbe65e0c5ee8cd44f4847973b83f5472bca104ec166f5002",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "9f512ce6"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_06.csv",
+      "bytes": 1337378,
+      "sha256": "060a6e01ab6b9d84f61bc32d1e8954f45b62306e2a9b2425ba661da8b4478fee",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "dd3067a8"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_07.csv",
+      "bytes": 1154257,
+      "sha256": "8a86d8e40ae1ad8b7f79384b1fa877dcc60ec13c64173e9bfaeaf25fbefcf4a0",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "c7440b45"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_08.csv",
+      "bytes": 1003155,
+      "sha256": "e5e09bfe19c914f9a9c84ea522e72ef2d5c5c17b6ee50582993e7fe0a0701e1a",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "ade45c5c"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_09.csv",
+      "bytes": 770571,
+      "sha256": "2f2e2ab5dc4a6167d5bb42acfeaab33ab9c7a1d830f1ebcae25403ce2c5f7c8f",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "32bc3a8d"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_10.csv",
+      "bytes": 847095,
+      "sha256": "c02fe69c077493934f362d532dd37ac799950113af0b24cce40cae38be80a09d",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "9eba2bdb"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_11.csv",
+      "bytes": 727793,
+      "sha256": "1497400a749639d8cefdb764e4f6370144a30ce39b6f51bc939cbcd8c1dbe782",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "8c2cb23f"
+    },
+    {
+      "name": "members/2022/tblAlarmLog_2022_12.csv",
+      "bytes": 578719,
+      "sha256": "ba402ebfc945d0be9ec42ef80a29d0445a56d8e87071563277056b1e3b48eed3",
+      "from_zip": "2022.zip",
+      "crc32_from_zip_directory": "74f2e0cf"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_01.csv",
+      "bytes": 532250,
+      "sha256": "b734bbec7627d5b629f68188580adc2142df516d6e10a6d2115122ed2e450554",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "16d70c7b"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_02.csv",
+      "bytes": 639257,
+      "sha256": "e1edbbcd0ce9d78d0572601626c00f902b92fc567b96c19032c071f8afb36087",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "5e8fab86"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_03.csv",
+      "bytes": 1211440,
+      "sha256": "11fe6ae845129c8e3171578b2a0fd968da9c3a1628d5a167d2d4c9fc8878dd35",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "20952d2d"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_04.csv",
+      "bytes": 1086990,
+      "sha256": "792a8bc21dfd49393b4364aa3da6b311937b5d35745758d11309fc2d223ab99a",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "ec5e6fea"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_05.csv",
+      "bytes": 1435561,
+      "sha256": "b9ebb3cdd0dd04db318559594e3a92b25ce37cadb9ca6f54aae0951c81f3b6b1",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "db309e19"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_06.csv",
+      "bytes": 1558237,
+      "sha256": "c00cb23eeb815455e6544ebb6996055e2d8f032bc5d0765aad9b4b99769c099b",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "221d838a"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_07.csv",
+      "bytes": 1141490,
+      "sha256": "258f3f86d71f15420c766fb79c56fd14d16a3052caeb7184e37f527c4592abbd",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "16db9147"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_08.csv",
+      "bytes": 1328633,
+      "sha256": "fdee8f11715da3dc7c23c55e12e34a4e122b1d4459ab205f8ea41674919cc001",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "6c6344ad"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_09.csv",
+      "bytes": 965183,
+      "sha256": "b63d2fe41f0adf4439d547b161cca72a35d4846038b56711b84ffbc4fb34386c",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "7a1a48b3"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_10.csv",
+      "bytes": 630312,
+      "sha256": "7078fdb0801cb3470c740ff2005f68f2ff2d52de342c49955b5ad09f2b777a7e",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "aa10ef3d"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_11.csv",
+      "bytes": 728550,
+      "sha256": "26c046cdc9235034b8d2bd82c2ae542449245708a9d340ec58971c3d73cf0623",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "8c061a74"
+    },
+    {
+      "name": "members/2023/tblAlarmLog_2023_12.csv",
+      "bytes": 620080,
+      "sha256": "0f3270f6644f16bc77bbc8e8410f046c9e5721affcb4b2dcff8d195f8ea78fa9",
+      "from_zip": "2023.zip",
+      "crc32_from_zip_directory": "d1d196d5"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_01.csv",
+      "bytes": 1307221,
+      "sha256": "56787a9ac0388275f9e0a9e20c630c57995c2dcfaa2df54829d36026e85362b4",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "5642acae"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_02.csv",
+      "bytes": 425528,
+      "sha256": "68c5a5072613e9f37c9982178f1c487cf972b8cfa6a0475f8d7f5fdf462064fd",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "64a7c656"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_03.csv",
+      "bytes": 672364,
+      "sha256": "9aa4fdd0414da99f18af2286e2f0f3b52947706785fa23f19117b5763758398b",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "53b2293e"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_04.csv",
+      "bytes": 692273,
+      "sha256": "e7fe8550bf3a75397b548186f6b566e745cd6c9c5fcffdfdf473eaa336e18df1",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "d4a7d0a1"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_05.csv",
+      "bytes": 1399703,
+      "sha256": "76221ef085db42b327129b25824caa1f37073a9afdc4ee4bdbcd32318f271a1f",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "5f795c77"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_06.csv",
+      "bytes": 1050821,
+      "sha256": "b9f33b73d2d289b87c58168ddec7317d227c90ae248b49798a099f61f2b03fc4",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "4f57ef52"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_07.csv",
+      "bytes": 1474635,
+      "sha256": "f92a1e75767f36dad63aa7827cad8c00bf4c1d64e82c2e030a9766c8a0a3ce17",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "79adcafc"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_08.csv",
+      "bytes": 907848,
+      "sha256": "fb5ae7f1b4944f7ce85dd22350faf98c6a6ac3b89651e8ea1d79d25787d64925",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "5828e391"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_09.csv",
+      "bytes": 1109376,
+      "sha256": "3c5613bf9cf4586223fb204c1f123a40033300d6680587929fb040df4753331a",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "8ee17adf"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_10.csv",
+      "bytes": 1073238,
+      "sha256": "a1fca645aed58cbcb2cc78b38f4f70e5d867db2b81be13148fdc56aa79ec0f99",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "ceffe05b"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_11.csv",
+      "bytes": 755899,
+      "sha256": "aca766163a3e3b017c5f81b5abf9a0251d07c366a4bec45a8f582b86e8873e67",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "7cf55197"
+    },
+    {
+      "name": "members/2024/tblAlarmLog_2024_12.csv",
+      "bytes": 487258,
+      "sha256": "caf20fe4a5e4c4a6e5516d7cea2f0176f9955319f9347979f9e379a3c82786d8",
+      "from_zip": "2024.zip",
+      "crc32_from_zip_directory": "1ef15c1c"
+    },
+    {
+      "name": "docs/fastlog-manifest.csv",
+      "bytes": 553932,
+      "sha256": "700186497266915109a6b52acaf7087dc03d7603faba7fbd7bf4e45a1ed85e97",
+      "note": "lists the fastlog members fetched (path under fastlog/, bytes, sha256, CRC-32 from the zip's directory)"
+    },
+    {
+      "name": "docs/wake-steering-manifest.csv",
+      "bytes": 2059492,
+      "sha256": "dae385f6b9253612ece371309f8772bf2cba33f0533315dca7d58cd5d126335a",
+      "note": "lists the members fetched for the wake-steering case (path, bytes, sha256, the zip each came from): the ten-minute tblSCTurGrid and tblSCTurbine of 2026.zip for January to April 2026, the Dynamic Yaw toggle, commanded wake-steering offset and measured yaw direction of all 21 turbines from turbine_fastlog.zip, and the ten-minute files of the nacelle LiDAR on T07 from lidar_data.zip"
+    },
+    {
+      "name": "docs/companion-manifest.csv",
+      "bytes": 582,
+      "sha256": "8425af8b7604753b7a63c386befc5fffd0b3d6361ee4cc6e549000af608f4613",
+      "note": "lists three files of RES's companion code (github.com/resgroup/hill-of-towie-open-source-analysis, BSD-3-Clause) fetched at commit e176315 into companion/e176315/: the README with RES's results for the Dynamic Yaw campaign and two wind-up configuration files; read by the wake-steering case after its test"
+    },
+    {
+      "name": "docs/retrofits-manifest.csv",
+      "bytes": 11255,
+      "sha256": "f184716e5cbb3f5d1841753dac90de6765901e3b0514546a60e6d45724d10887",
+      "note": "lists the 88 monthly members of tblSCTurGrid and tblSCTurbine fetched from the yearly zips 2021 to 2024 (January 2021 to August 2024) for the retrofits case, by range requests (cases/2026-12-03-hill-of-towie-retrofits/fetch/), with their sha256"
+    },
+    {
+      "name": "docs/power-curves-manifest.csv",
+      "bytes": 15335,
+      "sha256": "d23e96327d8ff42af6836caaec1f19218140dab8b0d8d96c819b6b28123196ce",
+      "note": "lists the 120 monthly members of tblSCTurGrid and tblSCTurbine fetched from the yearly zips 2016 to 2020 (January 2016 to December 2020) for the power-curves case, by range requests (cases/2026-12-03-hill-of-towie-power-curves/fetch/fetch-tables.R, R/zip-ranges.R), each checked against the CRC-32 its zip's directory records; path, bytes, sha256, the zip each came from"
+    }
+  ],
+  "all_files_note": "Of the yearly zips 2016 to 2024 only the monthly alarm-log members (tblAlarmLog_YYYY_MM.csv) were fetched, by HTTP range requests from each zip's central directory, and checked against the CRC-32 the directory records (cases/2026-12-02-hill-of-towie-alarm-floods/fetch/fetch-alarm-logs.R; the directories are saved in docs/zip-directory-YYYY.csv). Of turbine_fastlog.zip (11.9 GB), three tags of the nine turbines with Siemens tags were fetched for the lead-lag case, 3,239 members (wind speed, the Dynamic Yaw consensus wind direction and toggle), by range requests from its ZIP64 directory (cases/2026-12-02-hill-of-towie-lead-lag/fetch/), listed with their sha256 in docs/fastlog-manifest.csv; a day's wind-speed file grows with how gusty it was, so held days' sizes are not read. For the wake-steering case, 10,228 more members by the same range requests (cases/2026-12-03-hill-of-towie-wake-steering/fetch/, R/zip-ranges.R), listed in docs/wake-steering-manifest.csv: two ten-minute tables of 2026.zip for January to April 2026, four Dynamic Yaw tags of all 21 turbines (the yaw target added at the case's checkpoint, when the manifest was written again), and the nacelle LiDAR's ten-minute files. Not fetched: the rest of the yearly zips, 2025.zip, the rest of 2026.zip, of turbine_fastlog.zip and of lidar_data.zip, the two LiDAR reports and the sensor photo. A month's alarm-log size grows with its alarms, so held months' sizes are not read. For the power-curves case, 120 monthly members of tblSCTurGrid and tblSCTurbine of the yearly zips 2016 to 2020, by the same range requests, listed in docs/power-curves-manifest.csv; no case had read them before.",
+  "fetch_note": "Partial: the alarm-log members were read from the yearly zips by HTTP range requests and checked against the CRC-32 each zip's directory records (all_files_note); the other files are plain downloads from the source page.",
+  "listing_holds_outcome": true,
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-09",
+    "note": "CC BY 4.0, read on the source page 2026-12-09"
+  },
+  "shape": [
+    "several-units",
+    "shared-clock",
+    "alarms",
+    "stops-or-states",
+    "fault-times",
+    "slow",
+    "set-states",
+    "seconds",
+    "maintenance-record"
+  ]
+}

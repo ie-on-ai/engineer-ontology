@@ -1,0 +1,19 @@
+{
+  "domain": "rail-utilities",
+  "parts": {
+    "ko": [
+      "전동 압축기",
+      "공기 건조 타워",
+      "저장 탱크·공압 밸브"
+    ],
+    "en": [
+      "motor-driven compressor",
+      "air-drying towers",
+      "reservoirs and pneumatic valves"
+    ]
+  },
+  "mechanism": {
+    "ko": "전동차 공기공급장치(APU)는 압력이 약 8.2 bar까지 내려가면 부하 운전으로 약 10 bar까지 압축한 뒤 무부하 운전을 거쳐 압력이 다시 떨어질 때까지 정지한다. 공기 누설이 발생하면 휴지 구간의 압력 강하가 빨라져 부하 운전 비율이 늘고 부하 사이 휴지 시간이 짧아진다.",
+    "en": "The train's air production unit pumps compressed air from about 8.2 bar up to 10 bar, runs offloaded, and rests until consumption or leakage drops the pressure again. An air leak bleeds pressure faster during rests, lengthening under-load duty and shortening the rest interval between loads."
+  }
+}

@@ -1,0 +1,2 @@
+entities,fails,fail_share,longest_run_of_fails,fails_right_after_a_fail,fail_rate_in_20_before_a_fail,fail_rate_in_20_before_a_pass
+1044,77,0.0738,3,10,0.111,0.0701

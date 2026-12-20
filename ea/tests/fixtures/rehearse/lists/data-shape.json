@@ -1,0 +1,44 @@
+[
+  {
+    "question": "units",
+    "asks": "How many machines are there?",
+    "ticks": [
+      {
+        "id": "one-unit",
+        "title": "one machine"
+      },
+      {
+        "id": "several-units",
+        "title": "several machines"
+      }
+    ]
+  },
+  {
+    "question": "known-state",
+    "asks": "What is known about the machine's state?",
+    "ticks": [
+      {
+        "id": "normal-period",
+        "title": "a period known to be normal"
+      },
+      {
+        "id": "set-states",
+        "title": "states set by the operator"
+      }
+    ]
+  },
+  {
+    "question": "pace",
+    "asks": "How fast does the damage grow?",
+    "ticks": [
+      {
+        "id": "slow",
+        "title": "slowly, over weeks or more"
+      },
+      {
+        "id": "fast",
+        "title": "quickly, within days"
+      }
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+type,stops,hours,median_minutes
+Planned - Included in OEE,174,47.5,13
+Planned - Not included in OEE,23,22.5,41.9
+Unplanned,438,103.1,9

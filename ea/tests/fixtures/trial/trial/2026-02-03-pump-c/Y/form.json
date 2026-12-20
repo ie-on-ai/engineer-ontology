@@ -1,0 +1,16 @@
+{
+  "methods": [
+    "peer-compare",
+    "threshold"
+  ],
+  "hold_back": [
+    "none"
+  ],
+  "goes_wrong": [
+    "wear"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hypotheses": {}
+}

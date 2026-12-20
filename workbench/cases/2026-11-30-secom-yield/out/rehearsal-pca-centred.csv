@@ -1,0 +1,3 @@
+stand_in,auc_pca_centred,passes_flagged,passes,fails_flagged,fails
+A,0.579,23,332,2,16
+B,0.472,173,337,5,11

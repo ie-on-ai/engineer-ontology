@@ -1,0 +1,17 @@
+{
+  "domain": "semiconductor",
+  "parts": {
+    "ko": [
+      "익명 반도체 공정 신호 (590개)",
+      "인하우스 라인 테스트"
+    ],
+    "en": [
+      "anonymized semiconductor process signals (590)",
+      "in-house line test"
+    ]
+  },
+  "mechanism": {
+    "ko": "신호명과 물리·화학적 공정 배경 비공개(signal names and physical background not disclosed): 공개 데이터셋은 생산 개체당 590개 익명 센서·공정 특성과 인하우스 라인 테스트 합격/불합격 판정 및 시각만 제공하며, 개별 설비명·공정 단계·물리 단위는 공개하지 않는다.",
+    "en": "Signal names and physical background not disclosed: the public dataset provides 590 unnamed sensor and process features per production entity with a pass/fail line-test outcome and timestamp, without identifying tools, process steps, or physical units."
+  }
+}

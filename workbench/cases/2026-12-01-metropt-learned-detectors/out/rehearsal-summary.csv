@@ -1,0 +1,39 @@
+split,method,q,fit_hours,failures,warned_24h,warned_2h_ahead,detected,quiet_days,false_alert_days,false_alert_share
+A,autoencoder blind,0.99,1378,4,1,1,4,76,3,0.039
+A,autoencoder blind,0.995,1378,4,1,1,4,76,3,0.039
+A,autoencoder blind,0.999,1378,4,0,0,4,76,2,0.026
+A,autoencoder state,0.99,1378,4,0,0,4,76,2,0.026
+A,autoencoder state,0.995,1378,4,0,0,4,76,2,0.026
+A,autoencoder state,0.999,1378,4,0,0,4,76,2,0.026
+A,autoencoder state_means,0.99,1378,4,0,0,4,76,2,0.026
+A,autoencoder state_means,0.995,1378,4,0,0,4,76,2,0.026
+A,autoencoder state_means,0.999,1378,4,0,0,2,76,2,0.026
+A,iforest blind,0.99,1378,4,0,0,3,76,3,0.039
+A,iforest blind,0.995,1378,4,0,0,2,76,3,0.039
+A,iforest blind,0.999,1378,4,0,0,0,76,0,0
+A,iforest state,0.99,1378,4,0,0,4,76,3,0.039
+A,iforest state,0.995,1378,4,0,0,2,76,2,0.026
+A,iforest state,0.999,1378,4,0,0,0,76,0,0
+A,iforest state_means,0.99,1378,4,0,0,4,76,3,0.039
+A,iforest state_means,0.995,1378,4,0,0,2,76,2,0.026
+A,iforest state_means,0.999,1378,4,0,0,1,76,2,0.026
+A,rule: hourly watch,,,4,1,1,4,73,17,0.233
+B,autoencoder blind,0.99,1807,3,0,0,2,55,2,0.036
+B,autoencoder blind,0.995,1807,3,0,0,2,55,0,0
+B,autoencoder blind,0.999,1807,3,0,0,0,55,0,0
+B,autoencoder state,0.99,1807,3,0,0,2,55,6,0.109
+B,autoencoder state,0.995,1807,3,0,0,2,55,0,0
+B,autoencoder state,0.999,1807,3,0,0,0,55,0,0
+B,autoencoder state_means,0.99,1807,3,0,0,3,55,22,0.4
+B,autoencoder state_means,0.995,1807,3,0,0,2,55,0,0
+B,autoencoder state_means,0.999,1807,3,0,0,0,55,0,0
+B,iforest blind,0.99,1807,3,0,0,3,55,1,0.018
+B,iforest blind,0.995,1807,3,0,0,1,55,1,0.018
+B,iforest blind,0.999,1807,3,0,0,0,55,1,0.018
+B,iforest state,0.99,1807,3,0,0,3,55,1,0.018
+B,iforest state,0.995,1807,3,0,0,2,55,1,0.018
+B,iforest state,0.999,1807,3,0,0,1,55,0,0
+B,iforest state_means,0.99,1807,3,0,0,3,55,1,0.018
+B,iforest state_means,0.995,1807,3,0,0,2,55,0,0
+B,iforest state_means,0.999,1807,3,0,0,0,55,0,0
+B,rule: hourly watch,,,3,1,1,3,54,9,0.167

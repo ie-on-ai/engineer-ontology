@@ -1,0 +1,19 @@
+{
+  "domain": "surface-coating",
+  "parts": {
+    "ko": [
+      "이온 소스",
+      "진공 코팅 챔버",
+      "코일 이송·길이 카운터"
+    ],
+    "en": [
+      "ion source",
+      "vacuum coating chamber",
+      "coil transport and length counter"
+    ]
+  },
+  "mechanism": {
+    "ko": "스테인리스 코일 스트립이 진공 챔버(가이드북 기준 0.13 Pa, 폭 1,200 mm)를 연속 통과하며 물리 기상 증착(PVD) 코팅을 받고, 이온 소스는 설정 전압을 따라 운전된다. 공개 파일에는 이온 소스 전압·전류·전력, 코팅 길이 카운터, 온습도만 공개되어 있으며 주 전원(A·B)과 바이어스 전원은 마스킹되어 있다.",
+    "en": "Rolled stainless-steel strip passes continuously through a vacuum chamber (documented at 0.13 Pa, 1,200 mm width) for physical vapour deposition while the ion source operates under a stepped and plateaued voltage setpoint. In the public file only ion-source electrical readings, coated-length counter, and ambient temperature/humidity are unmasked; main and bias power supplies are masked."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "short": "Made-up press",
+  "data": "made-up data",
+  "questions": [
+    2
+  ],
+  "machine": "press",
+  "part": "a part",
+  "goes_wrong": [
+    "drift"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "change-points"
+  ],
+  "method_notes": {},
+  "hypotheses": {},
+  "review": [
+    "The drift started before the data did."
+  ],
+  "rules_added": []
+}

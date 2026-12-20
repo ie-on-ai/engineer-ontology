@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,rejected,-0.1113,"Held-back MAE (233 origins): chronos3-small_pf_c2048 26.12 kW vs c512 23.51 kW, gain -11.1% (supported >= +3%, rejected <= 0%)"

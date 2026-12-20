@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,cannot_tell,0.7701,"67 of 87 runs fit (77.0%): only upward steps before the plateau and plateau reached before counter 1,000. 61 runs start directly at the plateau; 19 have a downward step before it; 2 reach the plateau at counter 1,000 or later; median 0 upward steps"

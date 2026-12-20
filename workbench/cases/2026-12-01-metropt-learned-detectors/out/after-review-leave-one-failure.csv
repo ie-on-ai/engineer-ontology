@@ -1,0 +1,26 @@
+method,left_out,detected,warned_2h_ahead,oil_leaks_detected
+autoencoder blind,jan-jun 1 Air leak,4,2,2
+autoencoder state,jan-jun 1 Air leak,4,2,2
+iforest blind,jan-jun 1 Air leak,4,2,2
+iforest state,jan-jun 1 Air leak,4,2,2
+rule: hourly watch,jan-jun 1 Air leak,2,0,1
+autoencoder blind,jan-jun 2 Air leak,4,2,2
+autoencoder state,jan-jun 2 Air leak,4,2,2
+iforest blind,jan-jun 2 Air leak,4,2,2
+iforest state,jan-jun 2 Air leak,4,2,2
+rule: hourly watch,jan-jun 2 Air leak,3,0,1
+autoencoder blind,jan-jun 3 Oil leak,4,2,1
+autoencoder state,jan-jun 3 Oil leak,4,2,1
+iforest blind,jan-jun 3 Oil leak,4,2,1
+iforest state,jan-jun 3 Oil leak,4,2,1
+rule: hourly watch,jan-jun 3 Oil leak,3,0,1
+autoencoder blind,apr-jul 1 Air leak,4,3,2
+autoencoder state,apr-jul 1 Air leak,4,3,2
+iforest blind,apr-jul 1 Air leak,4,3,2
+iforest state,apr-jul 1 Air leak,4,3,2
+rule: hourly watch,apr-jul 1 Air leak,2,0,1
+autoencoder blind,apr-jul 2 Oil leak,4,3,1
+autoencoder state,apr-jul 2 Oil leak,4,3,1
+iforest blind,apr-jul 2 Oil leak,4,3,1
+iforest state,apr-jul 2 Oil leak,4,3,1
+rule: hourly watch,apr-jul 2 Oil leak,2,0,0

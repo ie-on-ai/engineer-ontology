@@ -1,0 +1,28 @@
+{
+  "name": "metropt-3",
+  "title": "MetroPT-3 Dataset",
+  "provider": "INESC TEC and University of Porto (Davari, Veloso, Ribeiro, Gama), via the UCI Machine Learning Repository",
+  "source_page": "https://archive.ics.uci.edu/dataset/791/metropt+3+dataset",
+  "rel_path": "files/uci/metropt-3/2023/metropt-3-dataset.zip",
+  "sha256": "aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a",
+  "bytes": 218381995,
+  "retrieved_at": "2026-11-23",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the UCI page (a copy is in docs/ beside the data).",
+  "citation": "Davari, N., Veloso, B., Ribeiro, R., & Gama, J. (2023). MetroPT-3 Dataset. UCI Machine Learning Repository. https://doi.org/10.24432/C5VW3R",
+  "guidebook_rel_path": null,
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-01",
+    "note": "published in ie-on-ai/equipment-cards"
+  },
+  "shape": [
+    "one-unit",
+    "repeated-runs",
+    "unequal-runs",
+    "fault-times",
+    "maintenance-record",
+    "state-in-signal"
+  ]
+}

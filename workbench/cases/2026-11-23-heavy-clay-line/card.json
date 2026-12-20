@@ -1,0 +1,19 @@
+{
+  "domain": "packaging-materials",
+  "parts": {
+    "ko": [
+      "성형·절단 공정",
+      "적재(해킹) 스테이션",
+      "건조·소성 가마·포장 라인"
+    ],
+    "en": [
+      "extrusion and cutting",
+      "hacking station",
+      "drying, kiln and packaging line"
+    ]
+  },
+  "mechanism": {
+    "ko": "원토 준비·압출·절단·적재(해킹)·건조·소성·포장이 버퍼가 거의 없는 직렬 연속 라인으로 연결되어 운전된다. 공정 간 완충 재고가 작기 때문에 병목 설비나 적재 스테이션의 비계획 정지가 곧바로 라인 전체 정지와 가동률(Availability) 손실로 이어진다.",
+    "en": "Clay preparation, extrusion, wire cutting, hacking, drying, firing, and packaging operate as a tightly coupled serial line with minimal intermediate buffers. Because buffers are minimal, an unplanned equipment or handling stop at the constraint or hacking station halts throughput and directly reduces shift availability."
+  }
+}

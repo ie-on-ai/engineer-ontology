@@ -1,0 +1,58 @@
+[
+  {
+    "id": "semiconductor",
+    "title": "semiconductor manufacturing",
+    "ko": "반도체",
+    "en": "Semiconductor",
+    "means": "wafer fabrication, etching, planarization, ion milling, packaging and line testing"
+  },
+  {
+    "id": "surface-coating",
+    "title": "surface treatment and coating",
+    "ko": "표면처리·코팅",
+    "en": "Surface Treatment & Coating",
+    "means": "vacuum or physical vapour deposition and surface coating of strip, coil or parts"
+  },
+  {
+    "id": "chemistry-batch",
+    "title": "chemical and batch process",
+    "ko": "화학·배치공정",
+    "en": "Chemistry & Batch Process",
+    "means": "chemical columns, pharmaceutical compression, polymer moulding and batch vessels"
+  },
+  {
+    "id": "battery",
+    "title": "battery cells and cycling",
+    "ko": "배터리",
+    "en": "Battery",
+    "means": "electrochemical cells and packs under charge-discharge cycling"
+  },
+  {
+    "id": "energy-wind",
+    "title": "energy and wind power",
+    "ko": "에너지·풍력",
+    "en": "Energy & Wind",
+    "means": "wind turbines, farms and power generation equipment"
+  },
+  {
+    "id": "rail-utilities",
+    "title": "rail and compressed-air utilities",
+    "ko": "철도·유틸리티",
+    "en": "Rail & Compressed Air",
+    "means": "rolling-stock air production units, compressors, hydraulic and utility circuits"
+  },
+  {
+    "id": "machining-rotating",
+    "title": "machining and rotating equipment",
+    "ko": "가공·회전체",
+    "en": "Machining & Rotating Equipment",
+    "means": "machine tools, spindles, bearings, gears and drivetrains"
+  },
+  {
+    "id": "packaging-materials",
+    "title": "packaging and building materials",
+    "ko": "포장·건축자재",
+    "en": "Packaging & Building Materials",
+    "means": "continuous brick, clay, converting and packaging production lines"
+  }
+]

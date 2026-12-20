@@ -1,0 +1,52 @@
+{
+  "short": "MetroPT learned detectors",
+  "data": "one metro compressor in 2020 (February to September, four reported air leaks) to fit on, and two 2022 files from two units, 10,773,588 and 7,116,940 rows at 1 Hz, with five reported failures (three air leaks, two oil leaks)",
+  "questions": [
+    5
+  ],
+  "machine": "air-compressor",
+  "part": "air and oil circuits of a metro train's air production unit",
+  "parts": [
+    "air-tanks",
+    "air-lines",
+    "oil-circuit"
+  ],
+  "goes_wrong": [
+    "leak"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "learned-detectors"
+  ],
+  "method_notes": {
+    "learned-detectors": "fitted on 2020 and judged on 2022 they alerted on every quiet day of one unit's file, whose four channels read flat or zero, and on almost none of another's, where they caught both failures with far fewer false alerts than a plain rule; refitted on each unit's recent normal hours, no false alert (described after the tests)"
+  },
+  "hypotheses": {
+    "H1": "carries",
+    "H2": "carries",
+    "H3": "beats",
+    "H4": "beats",
+    "H5": "warns",
+    "H6": "beats",
+    "H7": "carries"
+  },
+  "review": [
+    "The rules pooled two units' files into one false-alert share; all of the detectors' false alerts came from one file (0 and 2 of 58 quiet days in the other, against the rule's 22 of 55)",
+    "Every input was not compared against 2020 before the rules; four channels read flat or zero in the January-to-June file",
+    "H5 counted a detector that alerts in every hour as warning; a rule for warning needs a false-alert line beside it",
+    "H5's tie between the four detectors was not stated; the first listed was named"
+  ],
+  "rules_added": [
+    "a-normal-fit-ages"
+  ],
+  "rules_extended": [
+    "compare-the-measures-before-judging-elsewhere",
+    "detect-is-not-predict",
+    "a-pooled-number-hides-a-member"
+  ]
+}

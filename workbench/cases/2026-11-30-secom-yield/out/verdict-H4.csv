@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,cannot_tell,0.115,"57 of 496 held passing entities flagged by the PCA monitor, 0.115 (supported at 0.20 or more, rejected at 0.05 or less)"

@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H1,supported,0.98411,pooled F1 0.984 over 618545 judged periods; 14 of 14 turbines at 0.85 or more (lowest 0.962)

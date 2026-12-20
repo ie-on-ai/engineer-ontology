@@ -1,0 +1,15 @@
+{
+  "name": "fan-hum",
+  "title": "Fan hum, one value a day",
+  "source_page": "https://example.org/fan-hum",
+  "download_url": "https://example.org/files/fan-hum.csv",
+  "rel_path": "files/example/fan-hum/fan-hum.csv",
+  "bytes": 29,
+  "sha256": "31c7f8eb62619e9df155f9d99959adbb788a8d23eccfaca1bd97ff876075ec83",
+  "retrieved_at": "2026-03-01",
+  "citation": "Someone (2026). Fan hum. Example Archive.",
+  "terms": "CC BY 4.0",
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {"decision": "yes", "date": "2026-03-01", "note": "made up"}
+}

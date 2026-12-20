@@ -1,0 +1,234 @@
+{
+  "id": "2026-11-23-heavy-clay-line",
+  "title": "A brick production line: where is OEE lost, and does the plant's figure agree with its stop list?",
+  "question": 1,
+  "status": "done",
+  "dataset": "heavy-clay-stops",
+  "context": {
+    "equipment": "One continuous brick production line, from clay preparation and extrusion through cutting, the hacking station, drying and kiln to packaging. A serial line with minimal buffers (README).",
+    "process": "The line runs on shift dates of mostly 7 to 8 planned hours. A stop anywhere stops the line. The plant's OEE software records each stop with its reason, type, location and the operator's note, and gives OEE per shift date.",
+    "data_reach": {
+      "collected": "Two periods, before and after a Lean Six Sigma programme. Before (the known part): 635 stops on 62 shift dates from 2025-09-22 to 2025-12-18, and OEE per shift date with its parts (availability, performance, quality), run times, planned time, stop times and quantities. After (held back): 540 stop rows and 43 OEE rows from 2026-01-30 to 2026-04-03, read only for their shape.",
+      "how": "From the plant's OEE tracking software (Evocon), exported by a researcher working with the plant. Line OEE uses the line's constraint for availability and performance and total defects for quality (README). The author states duplicates and missing values were checked and timestamps and categories standardized.",
+      "misses": "Stops under about 3 minutes (the shortest listed is 3.1 minutes); machine signals; which machine is the constraint; the shift plan; what was done in the programme and when between the two periods; why some dates carry 15 to 16 planned hours. Operator notes are in Greek."
+    },
+    "limits": [
+      {
+        "signal": "OEE",
+        "kind": "none",
+        "value": null,
+        "source": "No target is given"
+      }
+    ],
+    "events": [
+      {
+        "when": "between 2025-12-18 and 2026-01-30",
+        "what": "A Lean Six Sigma programme, by the file names; its content and dates are not given",
+        "source": "README.md, out/census-held-back-shape.csv"
+      },
+      {
+        "when": "12 shift dates between 2025-10-14 and 2025-10-30",
+        "what": "Planned time of over 12 hours (14.8 to 16.5), with 7 to 8 hours that are neither running nor a listed stop",
+        "source": "out/census-time-balance-worst-days.csv, out/rehearsal-oee-by-planned-time.csv"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "item": "Availability, performance and quality",
+      "meaning": "Availability = (full-speed + slow run time) / planned time; performance = total quantity / ideal quantity; quality = good / total quantity",
+      "basis": "Each holds to within rounding on all 62 dates (out/census-oee-identities.csv). OEE differs from their product by up to 0.0118"
+    },
+    {
+      "item": "Stops shorter than about 3 minutes",
+      "meaning": "Not listed",
+      "basis": "The shortest of 635 listed stops is 3.1 minutes (out/census-file.csv)"
+    },
+    {
+      "item": "The column called 'Sumof idealProductionQuantity'",
+      "meaning": "A quantity, not a time as the README's table says",
+      "basis": "Performance equals total quantity divided by it (out/census-oee-identities.csv)"
+    },
+    {
+      "item": "The time balance",
+      "meaning": "Planned time = running time + unplanned stops + the planned stops that count in OEE (from the stop list). The OEE file's own planned-stops column is the sum of both kinds of planned stop and does not close the balance",
+      "basis": "With the listed planned stops counted in OEE, 15 of 62 dates before and 42 of 43 after balance within 5 minutes; with the OEE file's column, 5 and 15 (out/after-balance-two-formulas.csv)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The plant's OEE figure agrees with its own stop list.",
+      "prediction_if_true": "After the programme, unplanned stop time summed from the stop list agrees with the OEE file's (within 2% or one minute) on at least 90% of shift dates, and no date is in one file only.",
+      "prediction_if_false": "They agree on under 70% of dates.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "OEE is lost in availability, not in speed or quality.",
+      "prediction_if_true": "After the programme, availability is the largest of the three OEE losses on at least 90% of shift dates.",
+      "prediction_if_false": "On under 70% of dates.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "What stopped the line before the programme still stops it after.",
+      "prediction_if_true": "The three stop reasons with the most unplanned minutes before the programme hold at least 50% of the unplanned minutes after it.",
+      "prediction_if_false": "They hold under 30%.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "OEE is higher after the programme.",
+      "prediction_if_true": "On shift dates with a planned time of 12 hours or less, the median OEE after is at least 0.10 above the median before, with a rank-sum p under 0.05.",
+      "prediction_if_false": "The difference is zero or negative.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/h1-agreement.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/h2-biggest-loss.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/h3-leading-reasons.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-tests.R",
+      "output": "out/h4-oee-before-and-after.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.884,
+      "deciding_text": "after the programme the stop list and the OEE file agree on unplanned stop time on 38 of 43 shift dates that are in both files (88.4%); 2 dates are in one file only",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 1,
+      "deciding_text": "after the programme availability is the largest of the three OEE losses on 43 of 43 shift dates (100.0%); medians: availability 0.711, performance 0.949, quality 0.981",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.488,
+      "deciding_text": "the three reasons with the most unplanned minutes before the programme (AUTOMATION FAILURE; MANUAL BRICK HANDLING; MECHANICAL FAILURE) hold 48.8% of the 4121 unplanned minutes after it",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.0022,
+      "deciding_text": "on shift dates with 12 planned hours or less the median OEE is 0.664 before (50 dates) and 0.666 after (43 dates), a difference of +0.002 (rank-sum p 0.52; needs +0.10 and p under 0.05); on all dates 0.608 and 0.666",
+      "test": "T4"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "OEE on this line is lost in availability. After the programme availability is the largest of the three OEE losses on all 43 shift dates (medians: availability 0.711, performance 0.949, quality 0.981), as it was on 61 of 62 before.",
+      "tests": [
+        "T2"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "On like-for-like dates the OEE shows no movement: on shift dates with 12 planned hours or less the median is 0.664 before the programme (50 dates) and 0.666 after (43 dates), a difference of +0.002 (rank-sum p 0.52); the means are 0.653 and 0.643, and median availability 0.714 and 0.711. Over all dates the median rises from 0.608 to 0.666, which is not distinguishable from chance either (p 0.27), and described after the test, that rise is the twelve long dates of October 2025. Those dates carry 14.8 to 16.5 planned hours, of which 6.7 to 8.1 are neither running nor a listed stop, and have a median OEE of 0.367. On every one of them the stops lie between 07:15 and 15:30, the same single-shift window as on other dates; they ran a median of 6.0 hours against 5.2 and made a median of 26,794 pieces against 29,456. Planned time less the gap is 7.2 to 8.7 hours. So they look like one shift's work recorded against about two shifts' planned time: the low OEE on those dates is a matter of the planned time, not of poor running. Why the planned time was set so is not known. After the programme no such date occurs and the time balances within 5 minutes on 42 of 43 dates, against 15 of 62 before. One more date, 2025-10-31 (10.6 planned hours, a gap of 2.9), stayed inside the like-for-like group. The 12-hour cut was fixed before the test but after the before period had been seen. Unplanned stop time per running hour is 19.0 minutes before and 18.5 after. None of this says what the programme did: there is no comparison line, the season differs and the product mix is not controlled.",
+      "tests": [
+        "T4"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "Undecided (H3 ended as cannot tell, at 48.8% against a line of 50%). The three reasons that led before the programme hold under half of the unplanned minutes after it, because the mix changed. Described after the test, per 100 running hours: automation failure fell from 542 to 192 minutes and manual brick handling from 539 to 343, while rack starvation rose from 28 to 343 and 'other failure' from 6 to 150; six reasons appear that were not used before (wire failure, extrusion defects, wet bricks, cracked bricks, lack of operators, greasing). Whether stops moved or were renamed cannot be told: the categories are the plant's own and their use may have changed with the programme. The location labelled hacking station holds 39.3% of unplanned minutes before and 39.6% after; counting every label that names it (a robot at the hacking station before, a de-hacking station after), 44.0% before and 39.8% after.",
+      "tests": [
+        "T3"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "Undecided (H1 ended as cannot tell). The stop list and the OEE file agree on unplanned stop time on 38 of 43 shift dates after the programme (88.4%, against a line of 90%), and two dates are in the stop list only. Described after the test: four of the five misses are 90 to 132 seconds on dates with 8 to 14 stops, in both directions, which fits the after file giving every duration as a whole number of minutes (15.1% were before). The fifth, 2026-04-03, is not rounding: the stop list holds 24 minutes more unplanned time than the OEE file, whose row for that date has a planned time of 2.5 hours and a performance of 1.08, while stops are listed from 07:19 to 15:00. That one date is the whole net gap between the files: the totals differ by 0.55% with it and by 0.05% without. The two dates in the stop list only each hold a single entry of planned time not counted in OEE (480 and 330 minutes). Before the programme the two files agreed on all 62 dates.",
+      "tests": [
+        "T1"
+      ]
+    },
+    {
+      "id": "F5",
+      "statement": "Described, not tested. A stop list of this kind leaves out the short stops, and the two periods' lists are not like for like. Before the programme no stop of 3 minutes or less is listed (the shortest of 635 is 3.1 minutes); after it 42 of 540 are, down to 2 minutes, and all durations are whole minutes. So counts and lengths of stops cannot be compared across the periods: unplanned stops per running hour go from 1.34 to 1.77, the median stop from 9 to 7 minutes, and the share of unplanned hours in stops over 30 minutes from 35.1% to 18.9%, and part of each change may be the recording. Total unplanned minutes per running hour, 19.0 and 18.5, is the safer figure. Before the programme, on 13 of 62 dates more than an hour of planned time is neither running nor a listed stop.",
+      "tests": [
+        "T1"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "advice": "Work on availability first: it is the largest loss on every date, and speed and quality together take a few points (performance about 0.94, quality about 0.98 to 0.99).",
+      "finding": "F1"
+    },
+    {
+      "id": "A2",
+      "advice": "When comparing OEE across periods, compare dates with the same planned time, and check that planned time is what was really worked. Here the whole apparent rise (0.608 to 0.666) comes from twelve dates that look like one shift's work recorded against two shifts' planned time; on like dates nothing moved.",
+      "finding": "F2"
+    },
+    {
+      "id": "A3",
+      "advice": "Keep the stop categories fixed across an improvement programme, or keep a mapping from old to new. Here the reasons changed so much between the periods that it cannot be told whether automation failures were reduced or renamed.",
+      "finding": "F3"
+    },
+    {
+      "id": "A4",
+      "advice": "Look at the hacking station: under its own label it holds 39% of unplanned stop minutes in both periods, and 44% then 40% when every label naming it is counted, whatever the stop is called.",
+      "finding": "F3"
+    },
+    {
+      "id": "A5",
+      "advice": "Keep the stop list like for like over time: the same shortest stop recorded and the same precision of durations. Here the after list includes stops down to 2 minutes and whole-minute durations while the before list starts at 3.1 minutes, so stop counts and lengths cannot be compared across the programme. And look into dates where the two records disagree by more than rounding, such as 2026-04-03.",
+      "finding": "F4"
+    }
+  ],
+  "open_items": [
+    {
+      "item": "What the programme did, and when",
+      "why_data_cannot_answer": "Known only from the file names; no data is given between 2025-12-18 and 2026-01-30"
+    },
+    {
+      "item": "Why twelve dates in October 2025 carry about two shifts' planned time (14.8 to 16.5 hours) for one shift's work",
+      "why_data_cannot_answer": "The shift plan is not given. The stops and quantities on those dates look like a single shift; a second shift that was planned and not run, or a setting in the software, would both fit"
+    },
+    {
+      "item": "Whether the stop reasons changed or were renamed",
+      "why_data_cannot_answer": "The categories are the plant's own; the operator notes are in Greek and were not read"
+    },
+    {
+      "item": "How much time is lost in stops too short to be listed",
+      "why_data_cannot_answer": "They are not in the list; the difference between planned time and running time holds them together with everything else unexplained"
+    },
+    {
+      "item": "Which machine is the line's constraint",
+      "why_data_cannot_answer": "The README says OEE uses the constraint; it does not name it"
+    },
+    {
+      "item": "Why the OEE file and the stop list differ by 24 minutes on 2026-04-03",
+      "why_data_cannot_answer": "The OEE row has a planned time of 2.5 hours while stops are listed across the whole shift; how the software set that date's window is not in the files"
+    }
+  ]
+}

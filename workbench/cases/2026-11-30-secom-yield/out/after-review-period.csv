@@ -1,0 +1,8 @@
+what,value
+"knowing the period, window 20",0.573
+"knowing the period, window 50",0.621
+"knowing the period, window 100",0.617
+"knowing the period, window 200",0.546
+"time alone (earlier means fail), held",0.521
+"supervised minus knowing the period, 2.5% of 2,000",-0.175
+"supervised minus knowing the period, 97.5% of 2,000",0.141

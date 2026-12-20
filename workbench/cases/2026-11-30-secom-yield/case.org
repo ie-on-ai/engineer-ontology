@@ -1,0 +1,125 @@
+#+title: A semiconductor line (SECOM): do its process signals tell the entities that fail line test from those that pass, later in production?
+#+date: 2026-11-30
+
+# Every number in this document comes from a file under out/. Write the file first.
+# The structured twin of this document is case.json; keep the two in step.
+
+* 1. Context
+** The equipment and the question
+A semiconductor manufacturing line, anonymous (McCann and Johnston 2008; record =uci-secom=): 1,567 production entities between July and October 2008, each with 591 sensor and process measurements (names withheld, many missing) and a pass or fail from in-house line testing, 104 fails, with the test's time stamp. Question 4, does it show in the product: do the process signals tell, ahead of the line test, the entities that will fail, in a later stretch of production than the one learned from? The method follows the metal etch case: a model of passing entities' signals, with Hotelling's T² and the residual Q, here judged against a product outcome.
+
+** Hold-back (2026-11-30, before the first look)
+Drawn by time from the time stamps only (=scripts/01-hold-back.R=; =out/hold-back.csv=, =out/hold-back-summary.csv=, =out/hold-back-checks.csv=):
+| Side | Entities | First test | Last test | Days |
+|---|---|---|---|---|
+| known | 1,044 | 19 July 2008 | 23 September 2008 | 66.4 |
+| held back | 523 | 23 September 2008 | 17 October 2008 | 23.4 |
+- The last third of the entities by test time is held back; no held entity is earlier than the last known one. The rows are in time order; 65 rows share a time stamp with another.
+- The time stamps were cut from the labels file so the label field never left the pipe; no feature value and no label was read. The features and labels of held entities are refused until the test (=sc_features=, =sc_labels= in =scripts/00-load.R=).
+- Read before the split: the UCI page (terms CC BY 4.0) and the description file, which gives 104 fails in all and the published baselines (about 34% balanced error with random ten-fold cross-validation, which mixes times).
+** Background: how it works, in school physics and chemistry
+The equipment and the signals are anonymous, so no physics can be tied to a column. In general terms (general knowledge, not shown by this data): a wafer passes through hundreds of steps (deposition, lithography, etch, implant, polish), each with its tool's own sensors, and electrical tests at the end decide pass or fail. A failure can come from one step going wrong on a few entities, from a slow drift across many, or from the test itself.
+
+What this leads one to expect. Most of the 591 signals have nothing to do with a given fail; a failing entity may stand out on a few signals, or not at all if its cause lies in a step not measured here. Fails may cluster in time (a bad tool, a bad batch), so knowing the recent fail rate may predict as well as the signals; any method has to be set beside that.
+** Terms
+- *Entity*: one production unit, one row; its test time stamp orders the rows.
+- *Kept signals*: those that vary among the fit window's passing entities and are missing in at most half its entities; a missing value is filled with the passing entities' median.
+- *PCA monitor*: a principal component model of the passing entities (=R/pca.R=), components to 70% of the variance, T² (F limit) and Q (limit from ten folds) at 1% each; *score*: the larger of T² and Q over their limits; *flagged*: score above 1.
+- *Supervised score*: the 40 kept signals with the largest Welch t between fails and passes in the fit window; the sum of t times the entity's standardised value.
+- *Per-signal limit*: the largest standardised distance over a limit calibrated from ten folds.
+- *Knowing the period*: the fail share among the 50 entities tested just before.
+- *AUC*: the chance a fail scores above a pass (0.5: no better than chance).
+- Limits: none from the plant; all from the known passing entities.
+
+** How the data was collected
+By the line's monitoring of its signals, one row per entity, with the in-house line test's pass or fail and time stamp, donated to UCI in 2008 (McCann and Johnston). The signals are anonymous.
+
+** What the file really holds (census, known entities)
+| Counted | Known (first 1,044) | File |
+|---|---|---|
+| Signals | 590 (the description says 591); 122 never vary; 24 missing in more than half | =out/census-signals-summary.csv= |
+| Missing per entity | 4 to 100 signals, median 28 | =out/census-entities.csv= |
+| Fails | 77 (7.4%); 4% to 23% a week in July and August, 1.5% to 4% in September | =out/census-fails.csv=, =out/census-fails-by-week.csv= |
+| Before a fail | fail share among the 20 before a fail 0.111, before a pass 0.070; this mixes the falling trend with any clustering | =out/census-fails.csv= |
+| Entities per day | 62 days, median 12, at most 62 | =out/census-per-day.csv= |
+
+#+caption: The known entities by week: the share that failed line test.
+[[file:figures/a-fails-by-week.png]]
+
+** Reach: what the file misses
+- What each signal measures, and at which step.
+- Why an entity failed.
+- Any tool, lot or maintenance record.
+
+** Event census
+The line-test fails are the only events. No other event is recorded.
+
+** Inferred meanings (not documented)
+- *The fail share fell over these months,* from about a fifth of a week's entities to a few per cent (=out/census-fails-by-week.csv=). Whether the signals drifted with it is not settled: a model of earlier passing entities flagged 0.570 of later passes in stand-in B, but 0.115 on the held, against 0.070 with no drift (=out/rehearsal-summary.csv=, =out/after-review-h4-baseline.csv=, found in review).
+
+** Unit of analysis: an entity's signals
+One row of kept signals per entity. What it is not: no signal is placed at a step or a tool, and nothing ties an entity to the ones before it beyond time.
+
+** Checks of that definition
+- *The tools*: the PCA monitor and the calibrated per-signal limit are tested on made-up numbers (=tests/test-pca.R=).
+- *The share of variance kept* (50% to 90%) moved the PCA monitor's AUC between 0.488 and 0.564 on the stand-ins (=out/rehearsal-components.csv=).
+
+** What the known entities show (rehearsal)
+#+caption: The rehearsal: how well each score tells a later fail from a pass.
+[[file:figures/b-rehearsal.png]]
+
+| Score | Stand-in A | Stand-in B | File |
+|---|---|---|---|
+| PCA monitor | 0.520 | 0.488 | =out/rehearsal-summary.csv= |
+| Supervised score | 0.431 | 0.441 | |
+| Per-signal limit | 0.542 | 0.421 | |
+| Knowing the period | 0.479 | 0.496 | |
+The supervised score under random ten-fold cross-validation over the known: 0.642 (20 seeds: 0.603 to 0.655); forward through time in blocks: 0.574 (=out/rehearsal-validation.csv=, =out/rehearsal-random-cv-seeds.csv=).
+
+* 2. Hypotheses, tests and verdicts
+Proposed at the checkpoint (2026-11-30); verdicts after the test.
+
+*Judging set.* The 523 entities tested after the known ones (23 September to 17 October 2008), about 27 of them fails. Every score is fitted on the 1,044 known.
+
+| # | Statement | Deciding number | Supported | Rejected | Rehearsal | Verdict |
+|---|---|---|---|---|---|---|
+| H1 (E1) | The PCA monitor tells later fails from passes | its AUC on the held | 0.62 or more | 0.55 or less | 0.520; 0.488 | rejected, 0.546 |
+| H2 (E2) | The supervised score of the published kind carries to later production | its AUC on the held | 0.62 or more | 0.55 or less | 0.431; 0.441 | cannot tell, 0.600 |
+| H3 (E3) | Random cross-validation overstates the supervised score | 0.642 minus H2's AUC | 0.07 or more | 0 or less | 0.211; 0.201 | cannot tell, 0.042 |
+| H4 (E4) | The line drifts: a model of the known passing entities flags many later passes | share of held passes flagged | 0.20 or more | 0.05 or less | 0.078; 0.570 | cannot tell, 0.115 |
+
+The test (=scripts/20-tests.R=; =out/test-numbers.csv=, =out/test-auc.csv=, =out/test-summary.csv=) first scored stand-in B again and matched it (=out/test-matches-rehearsal.csv=). The held entities: 523, 27 fails.
+
+Against what was expected: H1 was rejected as expected, by 0.004. The supervised score did better on the held (0.600) than on either stand-in, short of its line. Found in review, H4's lower line (0.05) sat below the monitor's own rate with no drift at all (0.070), so it could not be rejected (=out/after-review-h4-baseline.csv=).
+
+* 3. Findings
+/F1 to F3 rest on the tests; "described after the tests" marks what was looked at after the verdicts (=scripts/30-descriptions.R=), "found in review" what the independent review asked for (=scripts/32-review-descriptions.R=)./
+
+** F1. Neither the monitor of passing entities nor the published kind of supervised score told the later fails from passes clearly (H1, H2)
+- *What the test found:* AUC 0.546 for the PCA monitor (redraws 0.437 to 0.656) and 0.600 for the supervised score (0.480 to 0.711), on 27 fails among 523 (=out/test-auc.csv=). The per-signal limit 0.537.
+- *Within noise* (found in review): a score with no signal gives 0.391 to 0.612 with these fails; the monitor's AUC moves between 0.505 and 0.546 with the share of variance kept (=out/after-review-h1.csv=). "Rejected" means below the line set in advance, not shown to carry nothing.
+- *Described after the tests:* within the held weeks the supervised score's AUC averages 0.558, and it ranks the entities almost independently of the recent fail rate (rank correlation 0.05) (=out/after-sup-and-period.csv=). Only 11 to 16 of its 40 signals are shared between fit windows (=out/after-sup-signal-overlap.csv=).
+- *Knowing the period* reached 0.621 on the held, the same size as the supervised score (their difference redraws to −0.175 to 0.141), and depends on its window (0.546 to 0.621); unlike the frozen scores it took each held entity's predecessors' labels as they came (found in review, =out/after-review-period.csv=). The held fails clustered: 15 of 27 in one week (=out/after-held-by-week.csv=, described after the tests).
+
+** F2. The published kind of number mostly measures time (H3, found in review)
+- *What the test found:* the supervised score's random ten-fold AUC over the known (0.642) exceeded its held AUC (0.600) by 0.042, between H3's lines (=out/test-numbers.csv=).
+- *Found in review, on the known:* the random ten-fold score follows test time (rank correlation −0.677); time alone, "earlier means fail", scores 0.694 there; within weeks the random ten-fold score falls to 0.487 (=out/after-review-random-cv.csv=). The fails fell over the months and the signals changed with them, so a random split learns the period. The rehearsal's forward validation (0.574) and stand-ins (0.431, 0.441) agree (=out/rehearsal-validation.csv=).
+- *What it does not say:* that the published baselines were wrong to report what they did; they measured something else than a forecast of later production.
+
+** F3. The monitor flagged a few more later passes than with no drift, not many (H4)
+- *What the test found:* 57 of 496 held passes flagged (0.115) (=out/test-summary.csv=).
+- *Found in review:* with no drift at all (random folds of the known) it flags 0.070, and its own training passes 0.080 (=out/after-review-h4-baseline.csv=). H4's lower line (0.05) was below that and could not be reached; the drift between the known and the held is modest.
+
+* 4. Actions and advice
+- *A1 (F2).* Validate a yield model forward in time: fit on earlier production, judge later. Set any number beside time alone (the fail trend); a random split over months reports the period, not the signals.
+- *A2 (F1).* Do not build a fail alarm on these signals as they stand: neither a monitor of passing entities nor 40 signals chosen by their t-statistic told later fails from passes beyond the recent fail rate; the chosen signals change from window to window.
+- *A3 (F3).* Before fixing a line on a share of alarms, measure that share with no change; a line below it cannot be reached.
+
+* 5. Open items
+- *Would a model refitted as production goes on, judged forward each week, do better than knowing the period?* New hypothesis, untested here: the rules fitted once; the held entities are spent.
+- *What changed when the fail share fell?* The signals are anonymous and no tool, lot or maintenance record comes with them.
+
+* 6. About the data itself
+- 590 signals (not 591), 122 constant over the known months, missing values in most; anonymous.
+- The rows are in time order; the fail share falls through the record, so any random split mixes periods.
+- 104 fails in all, 27 in the last third by time.

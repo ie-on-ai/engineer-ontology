@@ -1,0 +1,267 @@
+{
+  "id": "2026-11-28-tongji-cells-early-warning",
+  "title": "Nickel-rich battery cells from a third lab: does the early warning learned on LFP cells hold when the fade has another shape?",
+  "question": 5,
+  "status": "done",
+  "dataset": "tongji-ncm-nca-cells",
+  "context": {
+    "equipment": "Commercial 18650 lithium-ion cells (LG INR18650-35E NCA 3.5 Ah, Samsung INR18650-MJ1 NCM 3.5 Ah, Samsung INR18650-25R NCM+NCA blend 2.5 Ah) cycled in climate chambers at Tongji University and KIT (Zhu et al., Nature Communications 2022).",
+    "process": "Constant-current charge at 0.25 to 1 C to 4.2 V, constant voltage to 0.05 C, rest, constant-current discharge at 1 to 4 C to 2.65 V (NCA) or 2.5 V, rest; at 25, 35 and 45 deg C; impedance tests every 25 (NCA) or 50 (NCM, NCM+NCA) cycles; until about 71% of nominal capacity. 130 cells in 11 conditions.",
+    "data_reach": {
+      "collected": "Per cell, the full record of time, voltage, current and cumulative charge and discharge per cycle; 29 to 1,277 cycles per known cell, over up to 213.4 days (out/census-known-cells.csv).",
+      "how": "A BioLogic BCS-815 potentiostat; published by the authors on Zenodo (doi:10.5281/zenodo.6405084) under CC BY 4.0, one CSV per cell in three zips.",
+      "misses": "Cells in a lab under a fixed plan, not in service. No record of why a test stopped above its end; the impedance tests are not marked in the cycling files. The NCA and NCM tests stopped at 2.50 Ah, so the source's 71% is never recorded for them."
+    },
+    "limits": [
+      {
+        "signal": "discharge capacity",
+        "kind": "specification",
+        "note": "End of life read here: 80% of nominal (2.8 Ah NCA and NCM, 2.0 Ah NCM+NCA), as for MATR and HUST. The source states 71%; its NCA and NCM tests stopped at 2.50 Ah (out/census-known-ends-summary.csv)."
+      },
+      {
+        "signal": "valid cycle",
+        "kind": "baseline",
+        "note": "A cycle below half of nominal, or more than 0.05 of nominal from the median of the 5 valid cycles before it, is not a capacity reading; fixed on the known cells (scripts/00-helpers.R)."
+      }
+    ],
+    "events": [
+      {
+        "source": "impedance tests (the paper's protocol)",
+        "status": "not marked in the files; found as near-empty cycles every 25 or 50 cycles (out/census-known-odd-cycles.csv)"
+      },
+      {
+        "source": "the end of each test",
+        "status": "covered: 46 of 61 known cells reached 0.80 of nominal; 15 stopped above it (out/census-known-ends.csv)"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "The near-empty cycles every 25 (NCA) or 50 (NCM) cycles are the impedance tests",
+      "basis": "the paper's protocol, and their capacity of about 0.01 of nominal (out/census-known-odd-cycles.csv)"
+    },
+    {
+      "meaning": "The NCA and NCM tests stopped at 2.50 Ah, not at 71%",
+      "basis": "in every NCA and NCM condition but one, the lowest last capacity is 0.714 to 0.717 of nominal, none below 0.71 (out/census-known-ends-summary.csv)"
+    },
+    {
+      "meaning": "The 15-hour cycles of the NCM+NCA cells hold more than one discharge",
+      "basis": "21 of the 30 hold more than the cell's nominal capacity, which one discharge cannot (out/census-known-odd-cycles.csv); all 30 hold 1.10 to 1.49 times the 5 valid cycles before them (out/after-review-blend-long-cycles.csv, found in review); not checked in the raw record"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A straight line through the recent past warns too early on many of these cells, whose fall slows down (expectation E2).",
+      "prediction_if_true": "The line warns early on 25% or more of the held-back cells with a life.",
+      "prediction_if_false": "On 10% or fewer.",
+      "decision_rule": "Share of cells the straight line (last 100 cycles) warned early (notice more than 100 cycles). Supported at 0.25 or more; rejected at 0.10 or less; otherwise cannot tell. Judged on the held-back cells that reach 0.80 of nominal on a valid cycle (life recorded); fewer than 30 such cells: cannot tell. Series, valid cycles, end of life and the warning rule as fixed on the known cells (scripts/00-helpers.R, scripts/10-rehearsal.R, R/warning.R); cells reaching end of life before two evaluation points count as missed for every method.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The open forecasting models warn in time on more cells than the straight line.",
+      "prediction_if_true": "The median of the four models' share in time exceeds the line's by 0.15 or more.",
+      "prediction_if_false": "By 0 or less.",
+      "decision_rule": "Median over Chronos-2, TimesFM 2.5, TiRex-2 and Toto 2.0 of the share in time, minus the line's share in time. Supported at +0.15 or more; rejected at 0 or less; otherwise cannot tell. Judged on the held-back cells that reach 0.80 of nominal on a valid cycle (life recorded); fewer than 30 such cells: cannot tell. Series, valid cycles, end of life and the warning rule as fixed on the known cells (scripts/00-helpers.R, scripts/10-rehearsal.R, R/warning.R); cells reaching end of life before two evaluation points count as missed for every method.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The open forecasting models rarely warn too early.",
+      "prediction_if_true": "The median of the four models' share warned early is 0.10 or less.",
+      "prediction_if_false": "0.20 or more.",
+      "decision_rule": "Median over the four models of the share of cells warned early. Supported at 0.10 or less; rejected at 0.20 or more; otherwise cannot tell. Judged on the held-back cells that reach 0.80 of nominal on a valid cycle (life recorded); fewer than 30 such cells: cannot tell. Series, valid cycles, end of life and the warning rule as fixed on the known cells (scripts/00-helpers.R, scripts/10-rehearsal.R, R/warning.R); cells reaching end of life before two evaluation points count as missed for every method.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "The open forecasting models give more notice than the straight line (the MATR case's H2, asked of nickel-rich cells).",
+      "prediction_if_true": "The median of the four models' median extra notice is +20 cycles or more.",
+      "prediction_if_false": "0 or less.",
+      "decision_rule": "For each model, the median over cells where both it and the line warned and neither early of its notice minus the line's; the median of the four. Supported at +20 or more; rejected at 0 or less; otherwise cannot tell. Judged on the held-back cells that reach 0.80 of nominal on a valid cycle (life recorded); fewer than 30 such cells: cannot tell. Series, valid cycles, end of life and the warning rule as fixed on the known cells (scripts/00-helpers.R, scripts/10-rehearsal.R, R/warning.R); cells reaching end of life before two evaluation points count as missed for every method.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "A plain quadratic through the last 100 cycles warns in time as often as the models (rule plain-rival-with-the-same-shape).",
+      "prediction_if_true": "The quadratic's share in time is no more than 0.05 below the median of the models'.",
+      "prediction_if_false": "0.15 or more below.",
+      "decision_rule": "The quadratic's share in time minus the median of the four models' shares in time. Supported at -0.05 or more; rejected at -0.15 or less; otherwise cannot tell. Judged on the held-back cells that reach 0.80 of nominal on a valid cycle (life recorded); fewer than 30 such cells: cannot tell. Series, valid cycles, end of life and the warning rule as fixed on the known cells (scripts/00-helpers.R, scripts/10-rehearsal.R, R/warning.R); cells reaching end of life before two evaluation points count as missed for every method.",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "TiRex-2's notice falls as a cell's life rises (the pattern found on the HUST cells).",
+      "prediction_if_true": "Spearman's rho between TiRex-2's notice and life is -0.4 or less.",
+      "prediction_if_false": "-0.1 or more.",
+      "decision_rule": "Spearman's rho between TiRex-2's notice and life over the held-back cells it warned whose life is at least 210 valid cycles (long enough that an early warning was possible, so notice is not capped by life). Supported at -0.4 or less; rejected at -0.1 or more; otherwise cannot tell. Fewer than 20 such cells: cannot tell. Judged on the held-back cells that reach 0.80 of nominal on a valid cycle (life recorded); fewer than 30 such cells: cannot tell. Series, valid cycles, end of life and the warning rule as fixed on the known cells (scripts/00-helpers.R, scripts/10-rehearsal.R, R/warning.R); cells reaching end of life before two evaluation points count as missed for every method.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/20-tests.R",
+      "output": "out/test-deciding.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 0.352,
+      "deciding_text": "the straight line warned 19 of 54 held-back cells with a life early (0.352; supported >= 0.25, rejected <= 0.10)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 0.333,
+      "deciding_text": "share in time: models chronos2 0.870, timesfm25 0.852, tirex2 0.852, toto2-22m 0.852; line 0.519; median of the models minus the line +0.333 over 54 cells (supported >= +0.15, rejected <= 0)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "supported",
+      "deciding_number": 0.028,
+      "deciding_text": "share warned early: models chronos2 0.019, timesfm25 0.000, tirex2 0.037, toto2-22m 0.037; median 0.028 over 54 cells (supported <= 0.10, rejected >= 0.20)",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "rejected",
+      "deciding_number": 0,
+      "deciding_text": "median extra notice over the line, cells where both warned and neither early: chronos2 +0.0 (30 cells), timesfm25 -10.0 (30 cells), tirex2 +0.0 (29 cells), toto2-22m +0.0 (30 cells); median of the models +0.0 cycles (supported >= +20, rejected <= 0)",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "cannot_tell",
+      "deciding_number": -0.148,
+      "deciding_text": "share in time: quadratic 0.704, models' median 0.852; difference -0.148 over 54 cells (supported >= -0.05, rejected <= -0.15)",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "rejected",
+      "deciding_number": 0.329,
+      "deciding_text": "Spearman's rho of TiRex-2's notice and life, 36 held-back cells it warned that lived 210 valid cycles or more: 0.329 (supported <= -0.4, rejected >= -0.1; fewer than 20 cells: cannot tell)",
+      "test": "T6"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "A straight line through the last 100 cycles warned 19 of 54 held-back cells early (0.352). Described after the tests: 14 of the 19 were 101 to 109 cycles ahead, one evaluation point past the 100-cycle edge; 5, all NCA, were 155 to 259 cycles ahead, four of them issued at cycle 110, the first point possible. 15 of the 19 were cells cycled at 45 deg C (10 of 12 NCM, 5 of 9 NCA); none of the 23 NCA and NCM cells at 25 deg C. The cells it warned early fell near the end at 0.70 times their mid-life rate (median), those in time at 0.91; the 45 deg C cells at 0.70, the 25 deg C cells at 0.94. That is the shape E2 names, but it comes with the temperature, and these cells cannot separate the two.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": "out/test-summary.csv, out/after-line-early-cells.csv, out/after-early-leads.csv, out/after-line-early-by-temperature.csv, out/after-line-class-by-shape.csv, out/after-shape-by-temperature.csv"
+    },
+    {
+      "id": "F2",
+      "statement": "The four models were in time on 46 or 47 of 54 held-back cells (0.852 to 0.870), the line on 28 (0.519), and warned early on 0 to 2. Described after the tests: with the in-time window's far edge at 110 cycles, the line would be in time on 42 (0.778) and the models on 46 to 48 (0.852 to 0.889), a gap of +0.111. That suggests most of the models' lead comes from warning later than the line, by about one point (median notice 65 to 82 against 90). The clear part is the five NCA cells the line warned 155 to 259 cycles ahead: every model was in time on all five.",
+      "tests": [
+        "T2",
+        "T3"
+      ],
+      "evidence": "out/test-summary.csv, out/after-in-time-to-110.csv, out/after-line-far-early-cells-by-method.csv"
+    },
+    {
+      "id": "F3",
+      "statement": "Where both warned and neither early, the models gave no more notice than the line: median extra notice 0 for Chronos-2, TiRex-2 and Toto 2.0, -10 for TimesFM 2.5. The median hides that Chronos-2 gave more notice on 4 of 30 cells and less on 14, TimesFM 2.5 more on 4 and less on 16, TiRex-2 more on 11 of 29 and less on 7, Toto 2.0 more on 11 of 30 and less on 9. Described after the tests: across three labs the models gave extra notice in one (MATR, three of four models +20 to +40), not on the HUST LFP cells (-20 to 0) nor on these nickel-rich cells (-10 to 0). So the extra notice is not a property of LFP cells in general; three sets cannot say what it comes from.",
+      "tests": [
+        "T4"
+      ],
+      "evidence": "out/test-notice-against-line.csv, out/after-three-labs.csv"
+    },
+    {
+      "id": "F4",
+      "statement": "A plain quadratic through the last 100 cycles was in time on 38 of 54 cells (0.704), 0.148 below the models' median: cannot tell. By type it did as well as the models on NCM cells (0), 0.214 below on NCA and 0.416 below on 6 blend cells; it warned late on 6 of 9 NCA cells at 25 deg C, 0.5 C charge. Found in review: on the 49 cells that could be warned (the 5 too short left out) the difference is -0.163, past the rejection line; the rule counts the 5 as missed for every method, which shrinks every difference.",
+      "tests": [
+        "T5"
+      ],
+      "evidence": "out/test-summary.csv, out/test-deciding-by-type.csv, out/test-summary-by-condition.csv, out/after-review-deciding-warnable.csv"
+    },
+    {
+      "id": "F5",
+      "statement": "TiRex-2's notice did not fall with life over these cells pooled, and the cell types disagree: Spearman's rho +0.329 over 36 held-back cells it warned that lived 210 valid cycles or more. By type it fell on NCA (-0.633, 11 cells) and the blend (-0.771, 6) and rose on NCM (+0.768, 19). Described after the tests: on NCM every method's rho is positive, on NCA four of six are negative, on the blend only TiRex-2's. The HUST pattern (-0.824) did not repeat on these cells; within a type the counts are too small to say more.",
+      "tests": [
+        "T6"
+      ],
+      "evidence": "out/test-lead-life-long.csv, out/test-deciding-by-type.csv, out/after-lead-life-by-type.csv"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "On cells whose fall slows down, read a straight line's early warnings by how far ahead they come, not by class alone: here 14 of its 19 early warnings were one evaluation point early. Before choosing a model over the line for that reason, try the line with a shorter horizon or a longer fit window on your own cells; neither was tested here."
+    },
+    {
+      "id": "A2",
+      "finding": "F3",
+      "action": "Do not expect a forecasting model to give more notice than a straight line: the models did so in one lab of three, and here two of four more often gave less. The three labs differ in cells and test plans as well, so this is no rule about models. Judge any model on your own parts against the line and a quadratic, with the rule fixed before the test."
+    },
+    {
+      "id": "A3",
+      "finding": "F2",
+      "action": "Where the line warns far too early, a method that can bend helps: on five NCA cells the line warned 155 to 259 cycles ahead, mostly at the first point possible; every model was in time on all five, and the quadratic on four. Five cells of one lab are few."
+    },
+    {
+      "id": "A4",
+      "finding": "F5",
+      "action": "Do not take TiRex-2's notice-against-life pattern on the HUST cells for a property of the model: over these cells pooled it did not hold, and the cell types disagreed; within a type the cells are too few."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Were the forecasting models trained on these cells?",
+      "why_data_cannot_answer": "The data has been public on Zenodo since 2022; the models' training sets are not listed in full."
+    },
+    {
+      "item": "What gave the models their extra notice on the MATR cells?",
+      "why_data_cannot_answer": "MATR, HUST and these cells differ in lab, test plan and cell, not only in the shape of the fade; three sets cannot separate them."
+    },
+    {
+      "item": "Do the line's early warnings at 45 deg C come from the slower late fall or from something else that comes with the temperature?",
+      "why_data_cannot_answer": "Here the two go together: the 45 deg C cells' late fall was 0.60 to 0.73 times their mid-life fall (10th to 90th percentile), the 25 deg C cells' 0.85 to 1.59 (out/after-shape-by-temperature.csv)."
+    },
+    {
+      "item": "How often would each method warn on cells that do not fail?",
+      "why_data_cannot_answer": "The 15 held-back cells that stopped above 0.80 ended within 100 valid cycles of every warning issued on them (out/after-review-censored-summary.csv); the false-alarm figures come from cells that failed."
+    }
+  ]
+}

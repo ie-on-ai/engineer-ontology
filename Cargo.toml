@@ -1,0 +1,4 @@
+# Equipment-first file ontology CLI workspace (`ea`, `onto`) and shared libraries (`frame`, `books`).
+[workspace]
+resolver = "3"
+members = ["ea", "frame", "books", "onto"]

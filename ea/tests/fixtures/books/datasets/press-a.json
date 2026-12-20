@@ -1,0 +1,7 @@
+{
+  "name": "press-a",
+  "access": "by-hand",
+  "fetch_note": "ask the plant",
+  "publish": {"decision": "undecided"},
+  "shape": ["one-unit", "slow"]
+}

@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,rejected,0,"median extra notice over the line, cells where both warned and neither early: chronos2 +0.0 (30 cells), timesfm25 -10.0 (30 cells), tirex2 +0.0 (29 cells), toto2-22m +0.0 (30 cells); median of the models +0.0 cycles (supported >= +20, rejected <= 0)"

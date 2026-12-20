@@ -1,0 +1,4 @@
+/target
+.onto/
+.DS_Store
+*.swp

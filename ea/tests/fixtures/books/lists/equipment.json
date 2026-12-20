@@ -1,0 +1,17 @@
+[
+  {
+    "id": "fluid-machines",
+    "title": "Fluid machines",
+    "does": "move a liquid or a gas",
+    "machines": [
+      {"id": "pump", "title": "pump"},
+      {"id": "compressor", "title": "compressor"}
+    ]
+  },
+  {
+    "id": "forming-machines",
+    "title": "Forming machines",
+    "does": "press a part into shape",
+    "machines": [{"id": "press", "title": "press"}]
+  }
+]

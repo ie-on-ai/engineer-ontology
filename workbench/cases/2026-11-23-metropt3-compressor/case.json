@@ -1,0 +1,239 @@
+{
+  "id": "2026-11-23-metropt3-compressor",
+  "title": "Metro train compressor: do the reported air leaks show beforehand, and what should the operator watch?",
+  "question": 5,
+  "status": "done",
+  "dataset": "metropt-3",
+  "context": {
+    "equipment": "The air production unit (compressor) of a metro train in service: a motor-driven compressor, air-drying towers, reservoirs and a pneumatic panel, with 7 analogue sensors (pressures, oil temperature, motor current) and 8 on/off signals (valves, pressure switches, oil level, flow pulses).",
+    "process": "The compressor keeps the train's air system at pressure. When pressure in the unit falls to about 8.2 bar it goes under load and pumps up to about 10 bar, then runs offloaded and stops until pressure has fallen again (data description). The motor current shows the state: about 0 A off, 4 A offloaded, 7 A under load.",
+    "data_reach": {
+      "collected": "1,516,948 rows of 15 signals from 2020-02-01 to 2020-09-01, mostly 10 seconds apart; 4,206 hours of record in a span of 5,116 hours.",
+      "how": "Logged by an embedded device on the train (data description). The description says 1 Hz and 15,169,480 points; the file holds one tenth of that, with an index that steps by 10, so it appears to be every tenth reading.",
+      "misses": "160 gaps of more than an hour, the longest 48 hours. No record of where the train was or whether it was in service. The operator's failure reports are a table of four air leaks with windows and maintenance notes; no other maintenance, part or inspection record. No time zone is given."
+    },
+    "limits": [
+      {
+        "signal": "unit pressure",
+        "kind": "control",
+        "value": "load starts below about 8.2 bar; a low-pressure switch (LPS) acts below 7 bar",
+        "source": "data description"
+      },
+      {
+        "signal": "motor current, oil temperature",
+        "kind": "none",
+        "value": null,
+        "source": "no limits given"
+      }
+    ],
+    "events": [
+      {
+        "when": "2020-04-18 00:00 to 23:59",
+        "what": "Air leak, high stress; no maintenance note",
+        "source": "events.csv, transcribed from the UCI page"
+      },
+      {
+        "when": "2020-05-29 23:30 to 2020-05-30 06:00",
+        "what": "Air leak, high stress; note 'Maintenance on 30Apr at 12:00', read as 30 May (inferred)",
+        "source": "events.csv"
+      },
+      {
+        "when": "2020-06-05 10:00 to 2020-06-07 14:30",
+        "what": "Air leak, high stress; maintenance on 8 Jun at 16:00",
+        "source": "events.csv"
+      },
+      {
+        "when": "2020-07-15 14:30 to 19:00",
+        "what": "Air leak, high stress; maintenance on 16 Jul at 00:00",
+        "source": "events.csv"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "item": "Under load",
+      "meaning": "Motor current of 5 A or more",
+      "basis": "The description's bands (0, 4, 7 A); in rows at 5 A or more the outlet-valve signal is active in 98.1% and the compressor pressure TP2 has a median of 9.05 bar (out/census-state.csv)"
+    },
+    {
+      "item": "The file is every tenth reading",
+      "meaning": "Rows are 10 s apart, not 1 s as documented",
+      "basis": "out/census-file.csv: index step 10, 88.2% of intervals at 10 s, and the row count is one tenth of the documented count"
+    },
+    {
+      "item": "Maintenance date of the second failure",
+      "meaning": "30 May 12:00, not '30Apr' as written",
+      "basis": "The failure is on 29-30 May; a maintenance a month earlier cannot belong to it. Inferred, not confirmed"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "During each reported air leak the compressor works more: the share of recorded time under load is higher than in the two weeks before.",
+      "prediction_if_true": "In at least 3 of the 4 failures, the under-load share on the window's days is at least 1.5 times the median of the baseline days.",
+      "prediction_if_false": "In at most 1 of 4.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "During each reported air leak the rest between loads is shorter: pressure falls back to the start level faster.",
+      "prediction_if_true": "In at least 3 of the 4 failures, the median rest time on the window's days is at most two thirds of the baseline median.",
+      "prediction_if_false": "In at most 1 of 4.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "A simple daily watch on the under-load share would have warned before the reported start, without many false alerts.",
+      "prediction_if_true": "The alert (a day's under-load share above the median plus 3 MAD of the previous 14 usable days) fires on at least one of the 3 days before the window's first day in at least 3 of 4 failures, and on at most 5% of quiet days.",
+      "prediction_if_false": "It warns for at most 1 of 4 failures, or fires on more than 20% of quiet days.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "An hourly watch on the under-load share would have warned in the 24 hours before the reported start, without many false alerts.",
+      "prediction_if_true": "A sustained alert (two usable hours in a row above the median plus 3 MAD of the previous 168 hours) begins in the 24 hours before the reported start for at least 3 of the 4 failures, and a sustained alert begins on at most 5% of quiet days.",
+      "prediction_if_false": "It warns for at most 1 of 4, or a sustained alert begins on more than 20% of quiet days.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/10-tests.R",
+      "output": "out/h1-h2-by-failure.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/10-tests.R",
+      "output": "out/h1-h2-by-failure.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/10-tests.R",
+      "output": "out/h3-summary.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/85-hourly.R",
+      "output": "out/h4-by-failure.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 3,
+      "deciding_text": "3 of 4 judged failures have an under-load share of at least 1.5 times baseline. failure 1: 0.987 against 0.088 (11.24 times); failure 2: 0.242 against 0.174 (1.39 times); failure 3: 0.988 against 0.166 (5.96 times); failure 4: 0.467 against 0.126 (3.70 times)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 3,
+      "deciding_text": "3 of 4 judged failures have a rest time of at most two thirds of baseline. failure 1: 10 s against 1376 s (0.01 times); failure 2: 1085 s against 753 s (1.44 times); failure 3: 10 s against 753 s (0.01 times); failure 4: 327 s against 957 s (0.34 times)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "rejected",
+      "deciding_number": 0,
+      "deciding_text": "the watch fires in the 3 days before 0 of 4 failures; on quiet days it fires on 21 of 127 (16.5%). failure 1: not warned; failure 2: not warned; failure 3: not warned; failure 4: not warned",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "rejected",
+      "deciding_number": 1,
+      "deciding_text": "the hourly watch gives a sustained alert in the 24 hours before 1 of 4 failures; a sustained alert begins on 35 of 132 quiet days (26.5%). failure 1: not warned, earliest sustained alert begins 0.0 h relative to the reported start; failure 2: not warned, earliest sustained alert begins -0.5 h relative to the reported start; failure 3: not warned, earliest sustained alert begins -1.0 h relative to the reported start; failure 4: warned, earliest sustained alert begins -14.5 h relative to the reported start",
+      "test": "T4"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "Three of the four reported air leaks pass the daily-grain test: the share of recorded time under load on the window days against the two weeks before is 0.987 against 0.088 (failure 1), 0.988 against 0.166 (failure 3) and 0.467 against 0.126 (failure 4); the second is 0.242 against 0.174. Read after the tests, inside the reported windows themselves the share is 0.986, 0.991, 0.991 and 0.967: all four leaks show, and the daily grain dilutes the two short windows (6.5 and 4.5 hours). The rest between loads tells mostly the same story and is not an independent result: on the heavy days it sits at the sampling floor of one reading (10 s), where 12.8% of all rests lie. Only failure 4 gives a resolved rest: 327 s against 957 s.",
+      "tests": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "This daily watch (the under-load share against the median plus 3 MAD of the previous 14 usable days) did not fire in the 3 days before any of the four reported leaks; on those days the share is between 0.00 and 0.16. It fires on the first reported day for 3 of the 4. It also fires on 21 of 127 quiet days (16.5%), clustered in March, May and June. This is one rule, one measure, a daily grain, one compressor and four events; whether anything moves within the day before a leak was not tested.",
+      "tests": [
+        "T3"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "Described, read after the tests; the 0.4 line was drawn after seeing the data. Eight usable days outside every reported window have an under-load share of 0.44 or more, and four of them (2020-03-29, 05-20, 06-23, 06-24) have 0.96 or more, the same picture as the reported leaks. The watch fired on all eight, and seven of them were counted as quiet days, so they are a third of its 21 false alerts. Whether these are leaks that were not reported or something else that keeps the compressor loaded cannot be told from the file.",
+      "tests": [
+        "T3"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "An hourly watch does not give a day's notice either, and it is noisier. By the rule, a sustained alert (two hours in a row above the hourly baseline, both ending before the reported start) begins in the 24 hours before the start for 1 of the 4 failures: 14.5 hours before failure 4. For failure 3 it begins an hour before the start but is not confirmed until after it; for failure 2 half an hour before; for failure 1 in the hour of the start, which is a date-only time in the report. Counting any sustained alert that begins before the start would give 3 of 4, and the verdict would be the same, because a sustained alert begins on 35 of 132 quiet days (26.5%; without the high days that have no report, 32 of 126, 25.4%). The one warning rests on a thin baseline: only 15 of the 24 hours before failure 4 could be judged, and 14 of them alert. One compressor, four events, one rule.",
+      "tests": [
+        "T4"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "advice": "On this compressor, the under-load share marks heavy loading that coincided with all four reported leaks, when it is measured over the reported hours. Use it as a sign that something is wrong now. Measure it over hours, not whole days: a day's average hid two of the four.",
+      "finding": "F1"
+    },
+    {
+      "id": "A3",
+      "advice": "Ask the operator about the eight high days that have no report, starting with 2020-03-29, 05-20, 06-23 and 06-24. They were picked after seeing the data, with a line drawn at 0.4. If they were leaks, the failure record is incomplete and the watch's false-alert share is overstated; if not, they show what else produces the same picture.",
+      "finding": "F3"
+    },
+    {
+      "id": "A4",
+      "advice": "A threshold built on the previous 14 days is pulled up by a run of elevated days: after the high days of 2020-05-13 to 05-20 it reached 0.56, against about 0.10 before. A single high day did little. If such a watch is used, its baseline should leave out days already flagged.",
+      "finding": "F3"
+    },
+    {
+      "id": "A2",
+      "advice": "Neither the daily nor the hourly watch on the under-load share gave usable notice of these four leaks: the hourly one marks the start within about an hour for three of them, and 14.5 hours before the reported start for one. Plan for a fast response to a leak, not for a planned repair from a trend in this measure.",
+      "finding": "F4"
+    },
+    {
+      "id": "A5",
+      "advice": "A watch that compares each hour with the recent past fires on about one quiet day in four on this machine, so it cannot be used as it is. The leaks themselves are far outside the ordinary range (0.97 to 0.99 under load against a median hour of 0.10), so a watch on a fixed high level held for some hours is the next thing to test, as a new hypothesis with its level fixed before looking at more data.",
+      "finding": "F4"
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Whether the train was in service on a given day, and why the record has gaps",
+      "why_data_cannot_answer": "No operating or location record is in the file"
+    },
+    {
+      "item": "What the maintenance did, and whether other maintenance took place",
+      "why_data_cannot_answer": "The reports name only a date"
+    },
+    {
+      "item": "Whether the eight high days outside the reported windows were leaks",
+      "why_data_cannot_answer": "The file holds only the four reports; no other maintenance or service record"
+    },
+    {
+      "item": "Why the second reported leak does not show at the daily grain",
+      "why_data_cannot_answer": "Its window is 6.5 hours overnight; a day's share dilutes it. A shorter grain could answer it, as a new hypothesis"
+    },
+    {
+      "item": "Whether the 14.5 hours before failure 4 are an early sign or a late report",
+      "why_data_cannot_answer": "The reported start is the operator's; the file cannot say when the leak began"
+    },
+    {
+      "item": "Whether a watch on a fixed high level would detect without the false alerts",
+      "why_data_cannot_answer": "Not tested; any level picked now would be chosen after seeing this data, so it needs other data or a held-out period"
+    }
+  ]
+}

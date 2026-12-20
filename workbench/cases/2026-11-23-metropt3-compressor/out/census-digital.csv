@@ -1,0 +1,9 @@
+signal,share_active,distinct
+COMP,0.837,2
+DV_eletric,0.1606,2
+Towers,0.9198,2
+MPG,0.8327,2
+LPS,0.0034,2
+Pressure_switch,0.9914,2
+Oil_level,0.9042,2
+Caudal_impulses,0.9371,2

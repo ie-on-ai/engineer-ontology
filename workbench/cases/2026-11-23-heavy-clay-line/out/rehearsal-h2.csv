@@ -1,0 +1,3 @@
+part,days,availability_is_biggest_loss,share,median_availability,median_performance,median_quality
+earlier half,31,30,0.968,0.602,0.931,0.992
+later half,31,31,1,0.709,0.938,0.985

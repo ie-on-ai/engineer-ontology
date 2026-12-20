@@ -1,0 +1,166 @@
+[
+  {
+    "question": "runs",
+    "asks": "Are there repeated runs of the same program, batch or cycle? Of equal length?",
+    "ticks": [
+      {
+        "id": "repeated-runs",
+        "title": "repeated runs"
+      },
+      {
+        "id": "unequal-runs",
+        "title": "runs of unequal length"
+      }
+    ]
+  },
+  {
+    "question": "units",
+    "asks": "How many units, and are they on one clock?",
+    "ticks": [
+      {
+        "id": "one-unit",
+        "title": "one unit"
+      },
+      {
+        "id": "several-units",
+        "title": "several units"
+      },
+      {
+        "id": "fleet",
+        "title": "a fleet"
+      },
+      {
+        "id": "shared-clock",
+        "title": "a shared clock"
+      }
+    ]
+  },
+  {
+    "question": "labels-and-events",
+    "asks": "What does the record say happened?",
+    "ticks": [
+      {
+        "id": "fault-kinds",
+        "title": "fault kinds"
+      },
+      {
+        "id": "fault-times",
+        "title": "fault times"
+      },
+      {
+        "id": "run-to-failure",
+        "title": "run to failure"
+      },
+      {
+        "id": "condition-readings",
+        "title": "readings of the condition itself"
+      },
+      {
+        "id": "still-running",
+        "title": "units still running"
+      },
+      {
+        "id": "good-bad-runs",
+        "title": "good or bad runs"
+      },
+      {
+        "id": "set-states",
+        "title": "states set on purpose"
+      },
+      {
+        "id": "normal-period",
+        "title": "a normal period"
+      },
+      {
+        "id": "maintenance-record",
+        "title": "maintenance or part changes"
+      },
+      {
+        "id": "stops-or-states",
+        "title": "stops or states"
+      },
+      {
+        "id": "alarms",
+        "title": "alarms"
+      },
+      {
+        "id": "no-labels",
+        "title": "no labels"
+      }
+    ]
+  },
+  {
+    "question": "product",
+    "asks": "Is there an outcome on the product, tied to the run that made it?",
+    "ticks": [
+      {
+        "id": "product-measure",
+        "title": "a measurement per run"
+      },
+      {
+        "id": "pass-fail",
+        "title": "pass or fail"
+      }
+    ]
+  },
+  {
+    "question": "sampling",
+    "asks": "How fast is the sampling (kHz, seconds, minutes), does anything rotate, and is it signals or only events?",
+    "ticks": [
+      {
+        "id": "fast",
+        "title": "fast (kHz)"
+      },
+      {
+        "id": "seconds",
+        "title": "seconds (about 1 to 25 Hz)"
+      },
+      {
+        "id": "rotating",
+        "title": "rotating"
+      },
+      {
+        "id": "changing-speed",
+        "title": "changing speed"
+      },
+      {
+        "id": "slow",
+        "title": "slow (minutes or more)"
+      },
+      {
+        "id": "events-only",
+        "title": "events only"
+      },
+      {
+        "id": "counters",
+        "title": "counters"
+      },
+      {
+        "id": "row-per-run",
+        "title": "one row per run"
+      },
+      {
+        "id": "map-per-run",
+        "title": "a map per run (values laid out in space, such as each die's result on a wafer)"
+      }
+    ]
+  },
+  {
+    "question": "context",
+    "asks": "What context does the record carry beside the readings?",
+    "ticks": [
+      {
+        "id": "recipe-steps",
+        "title": "recipe steps"
+      },
+      {
+        "id": "set-values",
+        "title": "set values"
+      },
+      {
+        "id": "state-in-signal",
+        "title": "a state readable from a signal"
+      }
+    ]
+  }
+]

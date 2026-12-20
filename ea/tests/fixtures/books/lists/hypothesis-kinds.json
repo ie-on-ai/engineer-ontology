@@ -1,0 +1,5 @@
+[
+  {"id": "shows", "title": "it shows", "means": "a thing can be seen in the data"},
+  {"id": "beats", "title": "A beats B", "means": "one way does better than another"},
+  {"id": "changed", "title": "it changed", "means": "a level or a rate is not what it was"}
+]

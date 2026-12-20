@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,rejected,1e-04,"F1 0.9841 with memory, 0.9840 without; higher on 3 of 14 turbines"

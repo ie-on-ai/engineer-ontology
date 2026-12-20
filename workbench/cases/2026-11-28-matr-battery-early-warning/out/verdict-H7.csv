@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H7,rejected,0.42,"TiRex-2 warned in time on 21 of 50 cells (0.420; early 21, late 6, missed 2; supported >= 0.90, rejected <= 0.75)"

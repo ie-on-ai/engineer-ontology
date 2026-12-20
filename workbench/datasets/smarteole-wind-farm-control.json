@@ -1,0 +1,26 @@
+{
+  "name": "smarteole-wind-farm-control",
+  "title": "SMARTEOLE Wind Farm Control open dataset (Zenodo 7342466): seven Senvion MM82 turbines (2.05 MW, 82 m rotor) at Sole du Moulin Vieux, France; 1-minute SCADA, wake-steering control log on SMV6, and nacelle WindCube lidar, 2020-02-17 to 2020-05-24",
+  "provider": "SMARTEOLE project (ENGIE Green / IFPEN / CNRS / Lille Univ.), via Zenodo",
+  "source_page": "https://zenodo.org/records/7342466",
+  "rel_path": "files/zenodo/smarteole-wfc/7342466/SMARTEOLE-WFC-open-dataset.zip",
+  "sha256": "c3c309b198c815b14f160b502a5f1d0d6b74a5414852ff737f6f7e13834eed9a",
+  "bytes": 150226596,
+  "retrieved_at": "2026-12-07",
+  "terms": "Licence Ouverte / Open Licence 2.0 (Etalab-2.0), as stated on the Zenodo record (https://zenodo.org/records/7342466). Free to reuse, copy, and publish with attribution. Nothing is redistributed from this repo.",
+  "citation": "Simley, E., Fleming, P., Girard, N., Alloin, L., Godefroy, E., & Duc, T. (2022). SMARTEOLE Wind Farm Control open dataset [Data set]. Zenodo. https://doi.org/10.5281/zenodo.7342466.",
+  "guidebook_rel_path": null,
+  "access": "open",
+  "licence": "Etalab-2.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-08",
+    "note": "open data under Etalab-2.0; cards and figures cite the source"
+  },
+  "shape": [
+    "several-units",
+    "shared-clock",
+    "set-states",
+    "slow"
+  ]
+}

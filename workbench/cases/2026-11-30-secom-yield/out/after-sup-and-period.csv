@@ -1,0 +1,3 @@
+what,value
+"rank correlation, supervised score and knowing the period (held)",0.05
+"supervised AUC within weeks, fails-weighted mean",0.558

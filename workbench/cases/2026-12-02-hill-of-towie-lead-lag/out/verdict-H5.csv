@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H5,rejected,0.9974,"error ratio over 36799 held pair-windows on 61 days, beta 0.0567; held-day bootstrap 0.997 to 0.9979"

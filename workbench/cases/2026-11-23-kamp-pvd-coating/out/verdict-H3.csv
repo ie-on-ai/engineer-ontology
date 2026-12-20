@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,cannot_tell,0.5287,"3 plateau values hold 90% of runs (5 distinct in all); 21 episodes, median 3 runs per episode; 46 of 87 runs (52.9%) sit in episodes of 7 days or more. The dates each level changed are in out/h3-episodes.csv"

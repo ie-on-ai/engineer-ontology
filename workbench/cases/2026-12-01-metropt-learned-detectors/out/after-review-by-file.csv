@@ -1,0 +1,11 @@
+file,failures,detected,warned_2h_ahead,oil_leaks_detected,quiet_days,false_alert_days,method,false_alert_share
+apr-jul,2,2,0,1,58,0,autoencoder blind,0
+apr-jul,2,2,0,1,58,2,autoencoder state,0.034
+apr-jul,2,2,0,1,58,0,iforest blind,0
+apr-jul,2,2,0,1,58,0,iforest state,0
+apr-jul,2,2,0,1,55,22,rule: hourly watch,0.4
+jan-jun,3,3,3,1,110,110,autoencoder blind,1
+jan-jun,3,3,3,1,110,110,autoencoder state,1
+jan-jun,3,3,3,1,110,110,iforest blind,1
+jan-jun,3,3,3,1,110,110,iforest state,1
+jan-jun,3,1,0,0,106,10,rule: hourly watch,0.094

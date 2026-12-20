@@ -1,0 +1,4 @@
+period,hours,pressure_switch_on,oil_level_on,caudal_impulses_on,reservoirs_median,reservoirs_sd_across_hours,reservoirs_tp3_correlation
+2020,4215,1,1,1,9.034,0.257,1
+apr-jul,1955,1,1,1,8.973,0.249,1
+jan-jun,2995,0,0,0,1.591,0.09,-0.078

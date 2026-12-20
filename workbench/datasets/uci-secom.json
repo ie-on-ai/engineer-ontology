@@ -1,0 +1,33 @@
+{
+  "name": "uci-secom",
+  "title": "SECOM (UCI): 1,567 production entities from a semiconductor manufacturing process, 591 anonymous sensor and measurement features each with missing values, a pass/fail yield label from in-house line testing (104 fails) and its time stamp",
+  "provider": "McCann and Johnston, via the UCI Machine Learning Repository",
+  "source_page": "https://archive.ics.uci.edu/dataset/179/secom",
+  "rel_path": "files/uci/secom/2008-11-18/secom.zip",
+  "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+  "bytes": 1964989,
+  "retrieved_at": "2026-11-30",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the UCI page (saved in docs/). No account. Nothing is redistributed from this repo.",
+  "citation": "McCann, M., & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C54305",
+  "guidebook_rel_path": null,
+  "all_files": [
+    {
+      "name": "secom.zip",
+      "bytes": 1964989,
+      "sha256": "eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+      "source_url": "https://archive.ics.uci.edu/static/public/179/secom.zip"
+    }
+  ],
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-01",
+    "note": "published in ie-on-ai/equipment-cards"
+  },
+  "shape": [
+    "one-unit",
+    "pass-fail",
+    "row-per-run"
+  ]
+}

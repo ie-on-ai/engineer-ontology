@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H6,supported,0.633,"380 of 600 injected 5% falls found by PELT within 60 days, 0.633 (supported >= 0.60, rejected <= 0.40)"

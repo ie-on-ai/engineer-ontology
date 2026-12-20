@@ -1,0 +1,8 @@
+{
+  "items": [
+    {"id": "c1", "text": "The plan reads the repair log before choosing a baseline week.", "from": {"review": 1}},
+    {"id": "c2", "text": "The plan sets its threshold on months it does not judge.", "from": {"review": 2}},
+    {"id": "c3", "text": "The plan keeps its baseline week clear of repairs.", "from": {"rule": "baseline-clean-week"}}
+  ],
+  "dropped": []
+}

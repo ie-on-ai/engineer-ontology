@@ -1,0 +1,333 @@
+{
+  "id": "2026-12-02-penmanshiel-repairable",
+  "title": "Fourteen wind turbines at Penmanshiel (Cubico): are their stops becoming more or less frequent with age, and does the farm's history forecast each turbine's later years better than a constant rate?",
+  "question": 5,
+  "status": "done",
+  "dataset": "penmanshiel-wind-farm",
+  "context": {
+    "equipment": "Penmanshiel wind farm, Scottish Borders, UK: fourteen Senvion MM82 turbines (2,050 kW rated, 82 m rotor, 59 m hub; no turbine 03), in commercial operation since 1 September 2016 (Cubico Sustainable Investments).",
+    "process": "Each turbine turns wind into electrical power and stops when its controller sees a reading out of bounds, when the wind is out of range, for the grid, for service, or on request; after a stop it is reset or repaired and runs again (a repairable system).",
+    "data_reach": {
+      "collected": "Each turbine's status and event log (one row per state or event, with start, end, code, message and IEC category) and ten-minute SCADA aggregates, 2016 to 2023 (turbines 01 to 10) or 2024 (11 to 15); known to the end of 2021, held back from 1 January 2022.",
+      "how": "Exported from Cubico's secondary SCADA system (Greenbyte) and published on Zenodo (Plumley and Takeuchi 2025, CC BY 4.0).",
+      "misses": "Repairs: no work orders or part changes, so how long a fault took to mend and what was done are not known. Blind spells of the log (data communication unavailable, with no stop or warning inside): 116 turbine-days in 2020, under 1% of watched time in other known years; the ten-minute data is missing across them too. No comments in the known years' logs."
+    },
+    "limits": [
+      {
+        "signal": "status log",
+        "kind": "none",
+        "note": "The plant's limits behind each stop are inside the turbine controller and not in the data; every line in the rules is a baseline from the known years."
+      }
+    ],
+    "events": [
+      {
+        "source": "fault stops (Stop, Forced outage, not a command)",
+        "status": "covered: 1,923 in the known years; 97.4% to 99.7% of ten-minute rows with wind 5 to 20 m/s and no output overlap a logged stop (out/unit-excluded.csv, out/check-idle-rows.csv)"
+      },
+      {
+        "source": "commissioning",
+        "status": "covered: 180 forced outages before commercial operation on 1 September 2016, left out (out/unit-excluded.csv)"
+      },
+      {
+        "source": "weather stops",
+        "status": "covered: Out of Environmental Specification, 96 to 1,251 a year (out/census-stops-length.csv)"
+      },
+      {
+        "source": "maintenance",
+        "status": "covered as stops only: Scheduled Maintenance, 226 to 342 a year; no work orders or part changes (out/census-stops-length.csv)"
+      },
+      {
+        "source": "data outages",
+        "status": "covered: Communication rows from 2018; blind only where no stop or warning starts inside (out/unit-outages.csv)"
+      },
+      {
+        "source": "rows of the known logs dated in the held years",
+        "status": "none; 3 rows run from late 2021 into 2022 (out/census-status-checks.csv)"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "Code 9210 'Externally stopped' is a command from outside the turbine, not a fault",
+      "basis": "its name; 575 in 2016, 68 to 334 a year after (out/census-forced-outage-codes-by-year.csv)"
+    },
+    {
+      "meaning": "Code 4215 'Smoke warning nacelle stop' did not stop the turbine in 2021",
+      "basis": "89% of ten-minute rows inside its 4 fault stops show output (out/check-stops-output-by-code.csv)"
+    },
+    {
+      "meaning": "Tower-oscillation stops (4510 to 4540) are protective stops in high wind",
+      "basis": "the chosen episode is five of them at rated power; most frequent in 2020, the year with most high-wind stops (out/unit-tower-split.csv, out/census-stops-length.csv)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "After teething, the farm's fault episodes keep becoming more frequent (E2).",
+      "prediction_if_true": "The held years' rate is 1.15 times the known rate after age 1 or more.",
+      "prediction_if_false": "The ratio is 1.00 or less.",
+      "decision_rule": "Judging set: each turbine's held years, opened by the test only (option pm.open_held): 2022 and February to December 2023 for turbines 01 to 10, 2022 to 2024 for turbines 11 to 15 (33 turbine-years). Fault stops (pm_fault_stops: status Stop, IEC Forced outage, from 1 September 2016, codes 9210, 21, 110, 117, 3585 left out, repeats of turbine, start and code once) and fault episodes (pm_episodes: stops strung together while under 24 hours from one's end to the next's start) are counted on the known and held logs together; an episode belongs to the year it starts; one starting outside every watched window is dropped and counted. Watched time: the status files' windows from commercial operation, less blind spells (Communication rows inside which no stop or warning of the turbine starts; pm_watched, pm_windows). Number: the farm's held episodes per watched turbine-year, over 9.232 (the known rate from age 1 to 31 December 2021, out/rehearsal-h1-base.csv). Supported: 1.15 or more. Rejected: 1.00 or less. Cannot tell: between. Rehearsal: the two years after the folds ending 2018 and 2019, over the rate from age 1 to the fold's end: 1.235, 1.347 (out/rehearsal-h1-ratio.csv). Fitted on all known years, the power law after the first year says 1.22, the constant rate 1.00, the power law from commercial operation 0.88 (out/rehearsal-held-forecast-overall.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The power law fitted after the first year forecasts each turbine's held years better than its own constant rate (method against the plain rival).",
+      "prediction_if_true": "MAE(powerlaw_own) minus MAE(own_constant) is -0.3 or less, with the bootstrap's upper end below 0.",
+      "prediction_if_false": "The difference is +0.3 or more, with the bootstrap's lower end above 0.",
+      "decision_rule": "Judging set: each turbine's held years, opened by the test only (option pm.open_held): 2022 and February to December 2023 for turbines 01 to 10, 2022 to 2024 for turbines 11 to 15 (33 turbine-years). Fault stops (pm_fault_stops: status Stop, IEC Forced outage, from 1 September 2016, codes 9210, 21, 110, 117, 3585 left out, repeats of turbine, start and code once) and fault episodes (pm_episodes: stops strung together while under 24 hours from one's end to the next's start) are counted on the known and held logs together; an episode belongs to the year it starts; one starting outside every watched window is dropped and counted. Watched time: the status files' windows from commercial operation, less blind spells (Communication rows inside which no stop or warning of the turbine starts; pm_watched, pm_windows). Forecasters (pm_forecast in scripts/05-data.R), fitted on the known years from age 1 (1 September 2017) to 31 December 2021: the power law with one beta for the farm and each turbine's own scale (powerlaw_own); each turbine's own constant rate (own_constant); the farm's constant rate (farm_constant); each turbine's 2021 rate (own_last_year); each scaled to the turbine's watched time in each held year. MAE: mean absolute error in episodes per turbine-year over the held turbine-years. Bootstrap: whole turbines resampled, 2,000 draws, seed 20261202, the MAE difference recomputed over the drawn turbines' held years. Number: MAE(powerlaw_own) minus MAE(own_constant). Supported: -0.3 or less and the bootstrap 95% upper end below 0. Rejected: +0.3 or more and the lower end above 0. Cannot tell: otherwise. Rehearsal (fit from age 1): -0.23 (-0.58 to +0.13) fitted to the end of 2019, +1.80 (-0.38 to +4.40) to the end of 2018 (out/rehearsal-differences.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The power law fitted after the first year also forecasts each turbine better than its own last year, 2021 (the plainest rival that follows a change of level).",
+      "prediction_if_true": "MAE(powerlaw_own) minus MAE(own_last_year) is -0.3 or less, with the bootstrap's upper end below 0.",
+      "prediction_if_false": "The difference is +0.3 or more, with the lower end above 0.",
+      "decision_rule": "Judging set: each turbine's held years, opened by the test only (option pm.open_held): 2022 and February to December 2023 for turbines 01 to 10, 2022 to 2024 for turbines 11 to 15 (33 turbine-years). Fault stops (pm_fault_stops: status Stop, IEC Forced outage, from 1 September 2016, codes 9210, 21, 110, 117, 3585 left out, repeats of turbine, start and code once) and fault episodes (pm_episodes: stops strung together while under 24 hours from one's end to the next's start) are counted on the known and held logs together; an episode belongs to the year it starts; one starting outside every watched window is dropped and counted. Watched time: the status files' windows from commercial operation, less blind spells (Communication rows inside which no stop or warning of the turbine starts; pm_watched, pm_windows). Forecasters (pm_forecast in scripts/05-data.R), fitted on the known years from age 1 (1 September 2017) to 31 December 2021: the power law with one beta for the farm and each turbine's own scale (powerlaw_own); each turbine's own constant rate (own_constant); the farm's constant rate (farm_constant); each turbine's 2021 rate (own_last_year); each scaled to the turbine's watched time in each held year. MAE: mean absolute error in episodes per turbine-year over the held turbine-years. Bootstrap: whole turbines resampled, 2,000 draws, seed 20261202, the MAE difference recomputed over the drawn turbines' held years. Number: MAE(powerlaw_own) minus MAE(own_last_year). Supported: -0.3 or less and the bootstrap upper end below 0. Rejected: +0.3 or more and the lower end above 0. Cannot tell: otherwise. Rehearsal: -0.75 (-1.61 to -0.03) to the end of 2019, +1.54 (-0.79 to +4.13) to the end of 2018 (out/rehearsal-differences.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "The farm's constant rate forecasts each turbine's held years better than the turbine's own constant rate (E5).",
+      "prediction_if_true": "MAE(farm_constant) minus MAE(own_constant) is -0.3 or less, with the bootstrap's upper end below 0.",
+      "prediction_if_false": "The difference is +0.3 or more, with the lower end above 0.",
+      "decision_rule": "Judging set: each turbine's held years, opened by the test only (option pm.open_held): 2022 and February to December 2023 for turbines 01 to 10, 2022 to 2024 for turbines 11 to 15 (33 turbine-years). Fault stops (pm_fault_stops: status Stop, IEC Forced outage, from 1 September 2016, codes 9210, 21, 110, 117, 3585 left out, repeats of turbine, start and code once) and fault episodes (pm_episodes: stops strung together while under 24 hours from one's end to the next's start) are counted on the known and held logs together; an episode belongs to the year it starts; one starting outside every watched window is dropped and counted. Watched time: the status files' windows from commercial operation, less blind spells (Communication rows inside which no stop or warning of the turbine starts; pm_watched, pm_windows). Forecasters (pm_forecast in scripts/05-data.R), fitted on the known years from age 1 (1 September 2017) to 31 December 2021: the power law with one beta for the farm and each turbine's own scale (powerlaw_own); each turbine's own constant rate (own_constant); the farm's constant rate (farm_constant); each turbine's 2021 rate (own_last_year); each scaled to the turbine's watched time in each held year. MAE: mean absolute error in episodes per turbine-year over the held turbine-years. Bootstrap: whole turbines resampled, 2,000 draws, seed 20261202, the MAE difference recomputed over the drawn turbines' held years. Number: MAE(farm_constant) minus MAE(own_constant), both from age 1. Supported: -0.3 or less and the bootstrap upper end below 0. Rejected: +0.3 or more and the lower end above 0. Cannot tell: otherwise. Rehearsal: -0.11 (-1.23 to +1.14) to the end of 2019, +0.17 (-0.74 to +1.50) to the end of 2018 (out/rehearsal-differences.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "The turbines that stopped most before stop most again (E4, bad actors).",
+      "prediction_if_true": "Spearman correlation of the turbines' rates 0.50 or more.",
+      "prediction_if_false": "0.20 or less.",
+      "decision_rule": "Judging set: each turbine's held years, opened by the test only (option pm.open_held): 2022 and February to December 2023 for turbines 01 to 10, 2022 to 2024 for turbines 11 to 15 (33 turbine-years). Fault stops (pm_fault_stops: status Stop, IEC Forced outage, from 1 September 2016, codes 9210, 21, 110, 117, 3585 left out, repeats of turbine, start and code once) and fault episodes (pm_episodes: stops strung together while under 24 hours from one's end to the next's start) are counted on the known and held logs together; an episode belongs to the year it starts; one starting outside every watched window is dropped and counted. Watched time: the status files' windows from commercial operation, less blind spells (Communication rows inside which no stop or warning of the turbine starts; pm_watched, pm_windows). Number: Spearman correlation over the fourteen turbines of episodes per watched year, from age 1 to 31 December 2021 against the held years. Supported: 0.50 or more. Rejected: 0.20 or less. Cannot tell: between. Rehearsal: 0.33 (2017 to 2019 against 2020 to 2021), 0.34 (2017 to 2018 against 2019 to 2020) (out/rehearsal-bad-actors.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H6",
+      "statement": "Fault episodes come more often in winter (E3).",
+      "prediction_if_true": "The held winter rate is 1.20 times the summer rate or more.",
+      "prediction_if_false": "1.00 or less.",
+      "decision_rule": "Judging set: each turbine's held years, opened by the test only (option pm.open_held): 2022 and February to December 2023 for turbines 01 to 10, 2022 to 2024 for turbines 11 to 15 (33 turbine-years). Fault stops (pm_fault_stops: status Stop, IEC Forced outage, from 1 September 2016, codes 9210, 21, 110, 117, 3585 left out, repeats of turbine, start and code once) and fault episodes (pm_episodes: stops strung together while under 24 hours from one's end to the next's start) are counted on the known and held logs together; an episode belongs to the year it starts; one starting outside every watched window is dropped and counted. Watched time: the status files' windows from commercial operation, less blind spells (Communication rows inside which no stop or warning of the turbine starts; pm_watched, pm_windows). Number: held episodes per watched turbine-year from October to March, over the same from April to September, pooled over the held years and turbines. Supported: 1.20 or more. Rejected: 1.00 or less. Cannot tell: between. Rehearsal: pooled 1.424; by season-year 1.251, 1.327, 2.458, 0.908 (out/rehearsal-season-pooled.csv, out/rehearsal-season.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H7",
+      "statement": "A few codes make most fault episodes, and they stay the same ones (E4).",
+      "prediction_if_true": "Half or more of the held episodes start with one of the known years' five commonest first codes.",
+      "prediction_if_false": "0.30 or less.",
+      "decision_rule": "Judging set: each turbine's held years, opened by the test only (option pm.open_held): 2022 and February to December 2023 for turbines 01 to 10, 2022 to 2024 for turbines 11 to 15 (33 turbine-years). Fault stops (pm_fault_stops: status Stop, IEC Forced outage, from 1 September 2016, codes 9210, 21, 110, 117, 3585 left out, repeats of turbine, start and code once) and fault episodes (pm_episodes: stops strung together while under 24 hours from one's end to the next's start) are counted on the known and held logs together; an episode belongs to the year it starts; one starting outside every watched window is dropped and counted. Watched time: the status files' windows from commercial operation, less blind spells (Communication rows inside which no stop or warning of the turbine starts; pm_watched, pm_windows). Number: the share of held episodes whose first code is among 4510, 3000, 4530, 1550, 3110 (the five commonest first codes of the known episodes, out/rehearsal-top5-codes.csv). Supported: 0.50 or more. Rejected: 0.30 or less. Cannot tell: between. Rehearsal: 0.556 within the known years; a year against the years before it 0.266 to 0.548 (out/rehearsal-codes.csv).",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/test-counts.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/test-differences.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-test.R",
+      "output": "out/test-differences.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-test.R",
+      "output": "out/test-differences.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-test.R",
+      "output": "out/test-turbine-rates.csv"
+    },
+    {
+      "id": "T6",
+      "hypothesis": "H6",
+      "script": "scripts/20-test.R",
+      "output": "out/test-season.csv"
+    },
+    {
+      "id": "T7",
+      "hypothesis": "H7",
+      "script": "scripts/20-test.R",
+      "output": "out/test-codes.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 1.399,
+      "deciding_text": "415 held episodes over 32.12 watched turbine-years: 12.92 a turbine-year, against 9.23 from age 1 to 2021",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "cannot_tell",
+      "deciding_number": -0.463,
+      "deciding_text": "MAE powerlaw_own 4.58, own_constant 5.04; difference -0.46, bootstrap over turbines -1.30 to 0.34 (33 turbine-years)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "cannot_tell",
+      "deciding_number": -0.675,
+      "deciding_text": "MAE powerlaw_own 4.58, own_last_year 5.26; difference -0.68, bootstrap over turbines -1.75 to 0.30 (33 turbine-years)",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.601,
+      "deciding_text": "MAE farm_constant 5.64, own_constant 5.04; difference 0.60, bootstrap over turbines -0.29 to 1.83 (33 turbine-years)",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "supported",
+      "deciding_number": 0.666,
+      "deciding_text": "Spearman over 14 turbines; the three highest before (02, 11, 12) rank 3, 2, 6 in the held years",
+      "test": "T5"
+    },
+    {
+      "hypothesis": "H6",
+      "verdict": "supported",
+      "deciding_number": 1.711,
+      "deciding_text": "winter 257 episodes over 15.66 turbine-years, summer 158 over 16.47",
+      "test": "T6"
+    },
+    {
+      "hypothesis": "H7",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.458,
+      "deciding_text": "190 of 415 held episodes start with 4510, 3000, 4530, 1550, 3110",
+      "test": "T7"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "The farm's fault episodes came 40% more often after 2021 (H1 supported, 1.40, as a level): 12.9 a turbine-year in 2022 to 2024 against 9.2 from September 2017 to 2021, in both groups of turbines (1.42, 1.32) and under every count and exposure tried (1.22 to 1.58). Teething (24 a year in the first four months) gave way to a rate that rose with age on the known years (power law beta 1.25; 1.26, 1.04 to 1.47, by a quasi-Poisson regression). The held years themselves show a step in 2022, not a continuing rise (Lewis-Robinson z -1.39 within them; found in review).",
+      "tests": [
+        "T1"
+      ],
+      "evidence": [
+        "out/test-counts.csv",
+        "out/test-h1-variants.csv",
+        "out/test-h1-by-group.csv",
+        "out/test-trend.csv",
+        "figures/e-mcf-held.png",
+        "out/review-beta-quasipoisson.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "Much of that rise is one sensor on nine of the fourteen turbines (described after the tests): anemometer defects (code 6530, first seen in 2021) started 81 of the held years' 415 episodes; without them the ratio is 1.17, barely over H1's line of 1.15, and 1.11 without tower oscillation as well. Turbine 04's own rise is led by its gearbox oil pressure (11 held episodes against 3).",
+      "tests": [
+        "T1"
+      ],
+      "evidence": [
+        "out/after-h1-without-codes.csv",
+        "out/after-anemometer-by-turbine.csv",
+        "out/after-doubled-turbines.csv",
+        "figures/f-held-by-year.png"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "The turbines that stopped most kept stopping most (H5 supported, Spearman 0.67): turbines 02 and 11, the two highest before, ranked 3 and 2 in the held years. Found in review: a shuffle reaches 0.67 in 0.5% of draws, and the rank holds within each group of turbines (0.70, 0.80).",
+      "tests": [
+        "T5"
+      ],
+      "evidence": [
+        "out/test-turbine-rates.csv",
+        "out/after-turbines.csv",
+        "out/review-h5.csv"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "Winter brings 1.7 times summer's rate of fault episodes (H6 supported): 16.4 a turbine-year from October to March against 9.6 from April to September; 1.9 without the anemometer code (found in review).",
+      "tests": [
+        "T6"
+      ],
+      "evidence": [
+        "out/test-season.csv",
+        "out/review-h6.csv"
+      ]
+    },
+    {
+      "id": "F5",
+      "statement": "For forecasting each turbine, nothing beat anything beyond noise (H2, H3, H4 cannot tell): the power law after the first year erred least (4.58 episodes a turbine-year, against 5.04 for the turbine's own constant rate and 5.26 for its last year) and the farm's constant rate and last year most (5.64, 5.65), with bootstrap intervals that include 0. Its edge was a level, not its shape: each turbine's own constant rate raised by a fifth did as well (4.585), and fitted from commercial operation or with one scale for the farm the power law erred more than the own constant rate (found in review). For the farm's total, the power law was nearest (-11%) and the constant rates 27% to 29% short.",
+      "tests": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "evidence": [
+        "out/test-differences.csv",
+        "out/test-scores.csv",
+        "out/test-scores-all.csv",
+        "out/review-level-rival.csv",
+        "out/review-noise-floor.csv"
+      ]
+    },
+    {
+      "id": "F6",
+      "statement": "The codes behind the faults stay the same apart from one new wave (H7 cannot tell, 0.46): the known years' five commonest first codes started 190 of 415 held episodes; without the anemometer code, 0.569 of them, as 0.571 of the known ones (found in review).",
+      "tests": [
+        "T7"
+      ],
+      "evidence": [
+        "out/test-codes.csv",
+        "out/after-codes-by-year.csv",
+        "out/review-h7.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "Do not plan the next years' fault workload on last year's count or on the average since teething: on this farm those fell 25% to 29% short of the held years' total, and a power law fitted after the first year 11% short, because the rate stepped up. Refit each year, and split any rise by code before reading it as wear."
+    },
+    {
+      "id": "A2",
+      "finding": "F2",
+      "action": "Treat a sudden wave of one code across many turbines as a fleet issue to chase at the source (here the anemometers, on nine turbines); look at turbine 04's gearbox lubrication, which led its rise."
+    },
+    {
+      "id": "A3",
+      "finding": "F3",
+      "action": "Rank turbines for attention by their own past fault rate: it carried over to the next years, where the farm's average did not help (F5)."
+    },
+    {
+      "id": "A4",
+      "finding": "F4",
+      "action": "Put work that can wait into summer, when fault episodes come at 9.6 a turbine-year against 16.4 in winter."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Whether the rise is wear of the turbines' parts.",
+      "why_data_cannot_answer": "The log has no work orders or part changes, so what was repaired cannot be told; the anemometer wave's cause is not in the data."
+    },
+    {
+      "item": "Whether the power law forecasts each turbine better than a constant rate or last year's count (H2, H3 cannot tell).",
+      "why_data_cannot_answer": "Fourteen turbines and two or three held years leave the comparison inside Poisson noise. New hypothesis: the same forecasters on Kelmarsh's six turbines (same owner, same export) judged together with Penmanshiel's tell the power law from the constant rate."
+    },
+    {
+      "item": "Whether the held years' rise is a step in 2022 rather than a smooth rise with age (no clear trend within the held years, Lewis-Robinson z -1.39).",
+      "why_data_cannot_answer": "Two or three held years cannot separate the two shapes. New hypothesis: a change-point model of the farm's rate beats the power law on a later stretch of years."
+    }
+  ]
+}

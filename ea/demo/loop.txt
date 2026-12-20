@@ -1,0 +1,31 @@
+# A made-up workbench: one pump case, tested but not closed. What has the workbench learned?
+
+$ ea lessons --machine centrifugal-pump
+no lesson
+
+# The case closes: its verdicts go in, and the engineer approves the rule it found.
+
+$ ea write
+wrote cases/index.json
+
+$ ea check
+books ok (1 done, 0 in progress)
+
+# The next analysis, on another pump, asks first:
+
+$ ea lessons --machine centrifugal-pump
+pump-seal  Pump seal
+    centrifugal pump; own-baseline
+    review  The first count took in the day of the seal change itself.
+    rule    count-first: Count the units and the events before any statistics.
+
+2 lessons in 1 closed case
+
+$ ea like --record pump-b
+Like data: pump-b has one-unit, normal-period, slow
+  no closed case has: slow
+
+  2 shared  pump-seal  Pump seal
+      one-unit, normal-period
+  (ea show CASE gives a case's verdicts, what review caught and the rules it added)
+

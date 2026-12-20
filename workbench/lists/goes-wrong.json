@@ -1,0 +1,77 @@
+[
+  {
+    "id": "wear",
+    "title": "wear of a working surface",
+    "means": "material is lost from a surface that does the work: a cutting edge, a pad, a blade"
+  },
+  {
+    "id": "rolling-contact-damage",
+    "title": "rolling-contact damage",
+    "means": "damage where rolling parts meet: races, balls, rollers"
+  },
+  {
+    "id": "gear-tooth-damage",
+    "title": "gear-tooth damage",
+    "means": "a gear's teeth are damaged: a tooth breaks, or its flanks pit or wear"
+  },
+  {
+    "id": "leak",
+    "title": "leak",
+    "means": "a gas or a liquid escapes or goes past"
+  },
+  {
+    "id": "fade",
+    "title": "fade of the unit's own capacity or output",
+    "means": "what the unit can hold or deliver falls over its life"
+  },
+  {
+    "id": "overstress",
+    "title": "overstress",
+    "means": "a part is driven beyond what it stands, by heat or by load"
+  },
+  {
+    "id": "lag-or-sticking",
+    "title": "lag or sticking",
+    "means": "a moving part answers late or sticks"
+  },
+  {
+    "id": "loss-of-cooling",
+    "title": "loss of cooling",
+    "means": "heat is no longer carried away"
+  },
+  {
+    "id": "process-upset",
+    "title": "process upset",
+    "means": "the process leaves its normal course: feed, heating, pressure, a step of the recipe"
+  },
+  {
+    "id": "stop-or-alarm",
+    "title": "stop or alarm",
+    "means": "the machine stops or raises alarms; the fault behind it is not the subject"
+  },
+  {
+    "id": "failure-unstated",
+    "title": "failure of mixed or unstated kind",
+    "means": "units fail, and the record does not say how"
+  },
+  {
+    "id": "product-miss",
+    "title": "product miss",
+    "means": "the product misses its measure or fails its test"
+  },
+  {
+    "id": "drift",
+    "title": "drift with no failure",
+    "means": "the behaviour moves and nothing in the record fails"
+  },
+  {
+    "id": "none",
+    "title": "nothing goes wrong",
+    "means": "the case reads normal running: no fault, wear or upset is studied"
+  },
+  {
+    "id": "other",
+    "title": "other (name it in the case)",
+    "means": "what goes wrong is not one of the named kinds; the case must say in its own words what it is"
+  }
+]

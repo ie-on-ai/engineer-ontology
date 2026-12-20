@@ -1,0 +1,243 @@
+{
+  "id": "2026-12-02-hill-of-towie-lead-lag",
+  "title": "Nine wind turbines at Hill of Towie: does a change in the wind reach each turbine from its upwind neighbour when distance and wind speed say it should, and does the neighbour tell it in advance?",
+  "question": 3,
+  "status": "done",
+  "dataset": "hill-of-towie-wind-farm",
+  "context": {
+    "equipment": "Hill of Towie wind farm, Scotland: nine of its 21 Siemens SWT-2.3-VS-82 turbines (82 m rotor, 59 m hub) with wind speed logged about once a second, January to April 2026.",
+    "process": "Each turbine faces into the wind and reads it with an anemometer on its nacelle behind the rotor; gusts drift with the wind from one turbine to the next.",
+    "data_reach": {
+      "collected": "Wind speed from the active sensor (logged on change, about 1 Hz), the Dynamic Yaw controller's consensus wind direction and its on/off toggle, for nine turbines, January to April 2026; known to February, held back from March.",
+      "how": "Logged by the turbine controllers and the Dynamic Yaw controller, published by RES on Zenodo (CC BY 4.0); three tags fetched alone from the 11.9 GB archive by byte ranges.",
+      "misses": "Whether each turbine was running (active power not fetched); the free wind ahead of the rotors (every reading is behind a rotor, often in a wake); twelve of the 21 turbines (no second-level wind speed); logger gaps of up to 4.4 hours (out/census-days.csv)."
+    },
+    "limits": [
+      {
+        "signal": "wind speed and direction",
+        "kind": "none",
+        "note": "No limit applies; the lines of the rules are set on the known days (out/rehearsal-numbers.csv)."
+      }
+    ],
+    "events": [
+      {
+        "source": "Dynamic Yaw toggle",
+        "status": "covered: on and off every 50 minutes on all nine, on half the time (the toggle tag); not used in the rules, described after the tests"
+      },
+      {
+        "source": "turbine stops",
+        "status": "not covered: no power or state tag fetched"
+      },
+      {
+        "source": "logger gaps",
+        "status": "covered: from the timestamps (out/census-days.csv, out/census-grid.csv)"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "T03 and T13 may read the wind with another sensor than the other seven",
+      "basis": "their wind speed steps are 0.01 m/s against 0.07 m/s (out/census-summary.csv); each turbine has a primary and a secondary wind channel and the controller picks one (data dictionary, Wind sensing); the source tag was not read"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Along the wind, the upwind turbine's wind changes first and the downwind one follows (E1).",
+      "prediction_if_true": "Share 0.55 or more.",
+      "prediction_if_false": "Share 0.52 or less (the null gives 0.503).",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option ll.open_held); pair-windows of the nine turbines as in scripts/03-unit.R (20 minutes, both turbines 90% filled, pair mean wind 4 m/s or more, along the wind within 30 degrees, across 75 to 105), filter none (chosen on the known days by a criterion that does not use the predicted lag: out/unit-filter.csv). Each pair's number given beside the pooled one; a bootstrap over held days (2,000 draws, seed 20261202) beside the verdict. Number: of aligned pair-windows with a predicted lag of 10 to 300 s, the share whose correlation at plus the predicted lag exceeds that at minus it (ll_h1, scripts/06-measures.R). Supported: 0.55 or more. Rejected: 0.52 or less. Cannot tell: between, or fewer than 1,000 pair-windows. Rehearsal: 0.574 known; 0.573 January, 0.576 February; null 0.503; day bootstrap 0.564 to 0.583 (out/rehearsal-numbers.csv, out/rehearsal-bootstrap.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The lead is the distance along the wind over the wind speed (E2).",
+      "prediction_if_true": "The stacked curve peaks at 0.8 to 1.25 of the predicted lag.",
+      "prediction_if_false": "It peaks at half the predicted lag or less, or twice or more.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option ll.open_held); pair-windows of the nine turbines as in scripts/03-unit.R (20 minutes, both turbines 90% filled, pair mean wind 4 m/s or more, along the wind within 30 degrees, across 75 to 105), filter none (chosen on the known days by a criterion that does not use the predicted lag: out/unit-filter.csv). Each pair's number given beside the pooled one; a bootstrap over held days (2,000 draws, seed 20261202) beside the verdict. Number: the stacked curve of aligned pair-windows with a predicted lag of 10 to 150 s, each in units of its own predicted lag (shift over predicted lag, -2 to 2 by 0.1); the shift of its highest point (ll_h2). Guard: the curve there less the curve at minus that shift. Supported: 0.8 to 1.25 with the guard 0.01 or more. Rejected: 0.5 or less, or 2 or more. Cannot tell: otherwise, or the guard under 0.01 (a flat curve). Rehearsal: 0.9 known; 0.9 January, 1.0 February; guard 0.048, 0.046, 0.053; null 1.2 with guard 0.0012; day bootstrap 0.9 to 1.0; 0.9 under each of the other three filters (out/rehearsal-numbers.csv, out/rehearsal-filters.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The match fades with distance (E3).",
+      "prediction_if_true": "Spearman's rho -0.5 or less.",
+      "prediction_if_false": "Rho 0 or more.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option ll.open_held); pair-windows of the nine turbines as in scripts/03-unit.R (20 minutes, both turbines 90% filled, pair mean wind 4 m/s or more, along the wind within 30 degrees, across 75 to 105), filter none (chosen on the known days by a criterion that does not use the predicted lag: out/unit-filter.csv). Each pair's number given beside the pooled one; a bootstrap over held days (2,000 draws, seed 20261202) beside the verdict. Number: per pair with 100 or more aligned pair-windows in H1's set, the mean correlation at plus the predicted lag; Spearman's rho between that and the pair's distance, over the pairs (ll_h3). Supported: -0.5 or less. Rejected: 0 or more. Cannot tell: between, or fewer than 10 pairs. Rehearsal: -0.907 known; -0.748 January, -0.906 February; null +0.215; day bootstrap -0.915 to -0.792 (out/rehearsal-pairs.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "Across the wind the two turbines' winds match less than along it (E4, restated before any rule: out/rehearsal-peaks.csv).",
+      "prediction_if_true": "Share of pairs 0.75 or more.",
+      "prediction_if_false": "Share 0.5 or less.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option ll.open_held); pair-windows of the nine turbines as in scripts/03-unit.R (20 minutes, both turbines 90% filled, pair mean wind 4 m/s or more, along the wind within 30 degrees, across 75 to 105), filter none (chosen on the known days by a criterion that does not use the predicted lag: out/unit-filter.csv). Each pair's number given beside the pooled one; a bootstrap over held days (2,000 draws, seed 20261202) beside the verdict. Number: per pair with 50 or more pair-windows each way (predicted lag up to 300 s), the mean correlation at the predicted lag (at shift 0 when the predicted lag rounds to 0) across the wind and along it; the share of those pairs whose mean across the wind is the lower (ll_h4). Supported: 0.75 or more. Rejected: 0.5 or less. Cannot tell: between, or fewer than 10 pairs. Rehearsal: 0.917 known; 0.889 January, 0.944 February; null 0.472 (out/rehearsal-pairs.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "The upwind turbine's wind tells the downwind one's wind a little ahead better than the downwind turbine's own current reading (E5).",
+      "prediction_if_true": "Error ratio 0.97 or less.",
+      "prediction_if_false": "Error ratio 0.99 or more.",
+      "decision_rule": "Judging set: held days, 1 March to 30 April 2026, opened by the test only (option ll.open_held); pair-windows of the nine turbines as in scripts/03-unit.R (20 minutes, both turbines 90% filled, pair mean wind 4 m/s or more, along the wind within 30 degrees, across 75 to 105), filter none (chosen on the known days by a criterion that does not use the predicted lag: out/unit-filter.csv). Each pair's number given beside the pooled one; a bootstrap over held days (2,000 draws, seed 20261202) beside the verdict. A real forecast (scripts/05-forecast.R): pair, up, down and delay from the twenty minutes before the window (the previous window aligned), origins every 10 s in the window, 10-second trailing means. Persistence: the downwind turbine's mean at the origin. Upwind: persistence plus beta times the upwind turbine's change over the last delay; beta 0.0567, fitted on the known days by least squares (out/rehearsal-beta.csv) and not refitted. Number: the upwind forecast's mean absolute error over persistence's, pooled over origins (ll_h5). Supported: 0.97 or less. Rejected: 0.99 or more. Cannot tell: between, or fewer than 1,000 pair-windows. Rehearsal: 0.9985 in sample; 0.9984 for February with beta from January, 0.9986 for January with beta from February; 1.3745 with beta 1; day bootstrap 0.9982 to 0.9988. The rehearsal expects a rejection.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-test.R",
+      "output": "out/test-pairs.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "supported",
+      "deciding_number": 0.59,
+      "deciding_text": "23225 of 39365 aligned pair-windows on 61 held days with r(+tau) above r(-tau); held-day bootstrap 0.5821 to 0.598",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 1,
+      "deciding_text": "stacked curve of 26789 held pair-windows peaks at 1.0 of the predicted lag, guard 0.0705; held-day bootstrap 1 to 1",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "supported",
+      "deciding_number": -0.9017,
+      "deciding_text": "rho over 36 pairs; held-day bootstrap -0.9093 to -0.8158",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 1,
+      "deciding_text": "36 of 36 pairs weaker across the wind; held-day bootstrap 0.8889 to 1",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "rejected",
+      "deciding_number": 0.9974,
+      "deciding_text": "error ratio over 36799 held pair-windows on 61 days, beta 0.0567; held-day bootstrap 0.997 to 0.9979",
+      "test": "T5"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "A change in the wind reaches the downwind turbine first, after about the time the wind takes to cover the distance between them: along the wind the upwind turbine led in 59% of held windows, every pair above half (H1, 0.590), and the stack of those windows peaks at 1.0 of the predicted lag (H2; 24 of 36 pairs within 0.8 to 1.25, found in review). The lead lives in changes lasting minutes: under a 61-second high-pass it falls to 0.510 (found in review).",
+      "tests": [
+        "T1",
+        "T2"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/test-pairs.csv",
+        "out/review-h2-pairs.csv",
+        "out/review-filters.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "The match fades fast with distance (H3, rho -0.902): a mean correlation at the lag of 0.10 to 0.17 between turbines 344 to 418 m apart, 0.02 to 0.06 at 1.7 to 2.3 km. The correlation at shift 0 fades as much (-0.922, found in review): in part the winds growing unlike with distance, not only the gust's travel.",
+      "tests": [
+        "T3"
+      ],
+      "evidence": [
+        "out/test-pairs.csv",
+        "out/review-h3.csv",
+        "out/review-leave-one-out.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "The upwind turbine's wind does not forecast the downwind one's usefully (H5 rejected, 0.9974 of persistence's error); the downwind turbine's own 60-second mean does 9% better than persistence, and the upwind change adds 0.3% on top of it (found in review).",
+      "tests": [
+        "T5"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-h5-rivals.csv"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "Across the wind the match was weaker than along it at the lead lag in 36 of 36 pairs (H4 as ruled), but at shift 0 in 24 of 36 (found in review): the rule mostly restated H1, and whether winds match less across the wind as such could not be told.",
+      "tests": [
+        "T4"
+      ],
+      "evidence": [
+        "out/test-pairs.csv",
+        "out/review-h4.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "To compare a turbine with its peers, check its nacelle wind against its upwind neighbour's by month, in windows lined up within 10 degrees: a close pair whose lead fades or whose stacked peak moves away from 1 against the farm's other pairs points at a sensor or yaw-direction fault (not tested here: no such fault is in the record)."
+    },
+    {
+      "id": "A2",
+      "finding": "F3",
+      "action": "Do not build a second-ahead wind forecast for a turbine on its neighbours' nacelle anemometers; its own one-minute mean does better. A measurement further ahead of the rotor (the farm's LiDAR) is the place to look."
+    },
+    {
+      "id": "A3",
+      "finding": "F1",
+      "action": "Read lead-lag between turbines from the stack of many windows, not from each window's peak: a third of single-window peaks were chance."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Whether the wind matches less across the wind than along it, as such.",
+      "why_data_cannot_answer": "H4's rule read the along-wind side at the lead lag and could not tell E4 from E1. New hypothesis: across against along, both at shift 0, within one wind sector, on data at seconds not yet read; this record has none (its high-resolution archive holds January to April 2026 only, both halves read here)."
+    },
+    {
+      "item": "Whether the upwind turbine adds anything to a fair rival.",
+      "why_data_cannot_answer": "H5's rival, persistence of a 10-second mean, was weak (found in review). New hypothesis: the upwind change added to the downwind turbine's trailing one-minute mean, beta fitted on known days, beats that mean alone by 1% or more on held days."
+    },
+    {
+      "item": "Why eight pairs, five of them over 1.6 km with fewer than 400 windows, peak at 1.5 to 2 times the predicted lag.",
+      "why_data_cannot_answer": "Too few windows, the wakes of turbines between them, or the wind's speed at those distances cannot be separated here, and the scaled grid stops at 2."
+    },
+    {
+      "item": "Whether each turbine was running.",
+      "why_data_cannot_answer": "Active power was not fetched (3.6 GB); a stopped turbine's wind counts like a running one's."
+    },
+    {
+      "item": "Which wind sensor was active.",
+      "why_data_cannot_answer": "T03 and T13 read at 0.01 m/s steps, the others at 0.07; the active sensor's source tag was not read."
+    }
+  ]
+}

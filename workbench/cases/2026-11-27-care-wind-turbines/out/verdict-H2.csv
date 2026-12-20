@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,cannot_tell,0.0147,"AUC peer 0.648 minus AUC own 0.633 = +0.015 (supported >= +0.15, rejected <= -0.15)"

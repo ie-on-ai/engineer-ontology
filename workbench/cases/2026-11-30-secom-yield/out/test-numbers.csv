@@ -1,0 +1,5 @@
+hypothesis,number,verdict
+H1,0.546,rejected
+H2,0.6,cannot_tell
+H3,0.042,cannot_tell
+H4,0.115,cannot_tell

@@ -1,0 +1,9 @@
+[project]
+name = "metropt-learned-detectors"
+version = "0.1.0"
+description = "Python step of the MetroPT learned-detector case: the autoencoder (PyTorch, CPU). Called from the case's R scripts; everything before and after it stays in R."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "numpy==2.5.5",
+  "torch==2.15.0",
+]

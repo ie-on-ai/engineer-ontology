@@ -1,0 +1,35 @@
+{
+  "short": "Heavy clay line",
+  "data": "one brick line: OEE per shift date and a stop list, before and after an improvement programme",
+  "questions": [
+    1
+  ],
+  "machine": "production-line",
+  "part": "the whole brick line, by stop location",
+  "goes_wrong": [
+    "stop-or-alarm"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "time-balance"
+  ],
+  "method_notes": {},
+  "hypotheses": {
+    "H1": "record",
+    "H2": "relates",
+    "H3": "carries",
+    "H4": "changed"
+  },
+  "review": [
+    "The long dates turned out to be one shift's work against two shifts' planned time, which the first write-up had left as unexplained"
+  ],
+  "rules_added": [
+    "compare-like-periods",
+    "close-the-time-balance"
+  ]
+}

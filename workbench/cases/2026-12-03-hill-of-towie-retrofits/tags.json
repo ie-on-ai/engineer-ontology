@@ -1,0 +1,49 @@
+{
+  "short": "Hill of Towie retrofits",
+  "data": "21 turbines' ten-minute power, wind and setpoints over four years, with the dates of two upgrades",
+  "questions": [
+    4
+  ],
+  "machine": "wind-turbine",
+  "part": "each upgraded turbine against turbines not upgraded",
+  "parts": [
+    "pitch-system"
+  ],
+  "goes_wrong": [
+    "none"
+  ],
+  "faults_from": [
+    "none"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "synthetic-control"
+  ],
+  "method_notes": {
+    "synthetic-control": "each upgraded turbine against a weighted set of turbines not changed in the window (weights 0 or more, summing to one, fitted before the change), the effect divided by the pre-days ratio; placebos in space and in groups; check the fit converged (it had stopped on one donor for 6 of 9 test turbines) and check the estimator on a known change (T13's published +4.3% read +0.7% adjusted, +5.2% band by band)"
+  },
+  "hypotheses": {
+    "H1": "changed",
+    "H2": "changed",
+    "H3": "changed",
+    "H4": "quiet",
+    "H5": "beats"
+  },
+  "review": [
+    "The fit did not do what the rule's text says: a softmax by BFGS stopped on a single donor for 6 of 9 test turbines and 6 of 12 placebos; with an exact fit H5 reads 0.95, cannot tell instead of rejected; the other verdicts stand",
+    "H2 could hardly give anything but rejected (1 of 9 in the rehearsal with nothing changed): per-turbine gains under about 4% cannot be shown",
+    "H4's median hides single placebos from -7.3% to +7.6%",
+    "Group placebos of 4 are wider than the 9 pooled (95th percentile +2.7% against +2.2% for sets of 6)",
+    "The test's +0.84% is below the same turbines' +1.26% with nothing changed: no evidence of a gain, though not in disagreement with RES's +1.1%",
+    "'1% to 2%, the size pitch tuning usually gives' had no source; the made-up check had no file; T13's season explanation is untested"
+  ],
+  "rules_added": [
+    "check-an-estimator-on-a-known-change"
+  ],
+  "rules_extended": [
+    "census-the-data",
+    "judge-a-switched-change-by-its-mirror"
+  ]
+}

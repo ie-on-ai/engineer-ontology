@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H6,cannot_tell,2,2 of 3 stretches are run-like. 2023-12-11 05:36:00: run-like; 2023-12-11 08:45:00: fails step-up; 2023-12-12 04:10:00: run-like. Powered minute stamps of the two 2023-12-11 stretches together: 465; runs' median: 456

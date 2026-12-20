@@ -1,0 +1,29 @@
+{
+  "name": "care-to-compare",
+  "title": "Wind Turbine SCADA Data For Early Fault Detection (CARE to Compare), version 6",
+  "provider": "Gück and Roelofs, Fraunhofer IEE, via Zenodo; wind farm A derived from the EDP open data platform",
+  "source_page": "https://zenodo.org/records/15846963",
+  "rel_path": "files/zenodo/care-to-compare/2025-07-09/CARE_To_Compare.zip",
+  "sha256": "ca61379e98956d891041ad45c885109bd8a14199fde0688d0184a11c2d4194f1",
+  "bytes": 5503439673,
+  "retrieved_at": "2026-11-27",
+  "terms": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), as stated on the Zenodo page. The page asks that the companion paper be cited. Nothing is redistributed from this repo.",
+  "citation": "Gück, C., Roelofs, C. M. A., & Faulstich, S. (2024). CARE to Compare: A Real-World Benchmark Dataset for Early Fault Detection in Wind Turbine Data. Data, 9(12), 138. https://doi.org/10.3390/data9120138. Dataset: https://doi.org/10.5281/zenodo.15846963",
+  "guidebook_rel_path": null,
+  "access": "open",
+  "licence": "CC-BY-SA-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-10",
+    "note": "open data under CC-BY-SA-4.0; a case's text, tags and verdicts carry no data and are not adaptations of it; figures or tables built from its data go out under CC BY-SA 4.0, and cite the companion paper"
+  },
+  "shape": [
+    "several-units",
+    "shared-clock",
+    "fault-times",
+    "fault-kinds",
+    "normal-period",
+    "stops-or-states",
+    "slow"
+  ]
+}

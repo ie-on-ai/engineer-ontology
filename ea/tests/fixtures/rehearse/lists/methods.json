@@ -1,0 +1,64 @@
+[
+  {
+    "id": "own-baseline",
+    "title": "the machine against its own baseline",
+    "when": "there is a period known to be normal, or states that are set",
+    "questions": [
+      2,
+      5
+    ],
+    "needs": [
+      [
+        "normal-period",
+        "set-states"
+      ]
+    ]
+  },
+  {
+    "id": "change-points",
+    "title": "change points in a level",
+    "when": "the level moves slowly",
+    "questions": [
+      5
+    ],
+    "needs": [
+      "slow"
+    ]
+  },
+  {
+    "id": "peer-compare",
+    "title": "the machine against its peers",
+    "when": "several machines do the same work",
+    "questions": [
+      3
+    ],
+    "needs": [
+      "several-units"
+    ]
+  },
+  {
+    "id": "spectrum-band",
+    "title": "the energy in a band of the spectrum",
+    "when": "the damage grows fast",
+    "questions": [
+      5
+    ],
+    "needs": [
+      "fast"
+    ]
+  },
+  {
+    "id": "threshold",
+    "title": "a fixed limit on a level",
+    "when": "one or several machines are watched",
+    "questions": [
+      2
+    ],
+    "needs": [
+      [
+        "one-unit",
+        "several-units"
+      ]
+    ]
+  }
+]

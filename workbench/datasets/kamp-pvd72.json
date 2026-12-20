@@ -1,0 +1,29 @@
+{
+  "name": "kamp-pvd72",
+  "title": "PVD 코팅 공정 제조AI데이터셋",
+  "provider": "KAMP (Korea AI Manufacturing Platform), 실증 dataset #72; 수행기업 (주)디에스피-(주)엔스마트솔루션",
+  "source_page": "https://www.kamp-ai.kr/proveDataDetail?DATASET_SEQ=72",
+  "rel_path": "files/kamp/pvd72/2025-03-27/제조AI데이터셋_(주)디에스피.csv",
+  "sha256": "1c92ae01c73bcea2f61b4ab67862170a761f9cb576fba0cc4008482b3bc5cb64",
+  "bytes": 187288896,
+  "terms": "No licence is named by KAMP. The public data portal (data.go.kr, file data 15167552, the list of KAMP's 31 실증 manufacturing AI datasets, registered 2026-09-22) gives its permitted use as 이용허락범위 제한 없음 (no restriction); KAMP's page gives this dataset's condition as 콘텐츠 변경불가 (contents must not be changed). Derived numbers and figures may be published, cited in KAMP's format (citation below); the data files and the watermarked guidebook are never redistributed or changed. KAMP asks that documents citing it be sent to kamp@kaist.ac.kr. Files are kept unmodified, outside git. Full agreement text: provenance.json beside the data file.",
+  "citation": "중소벤처기업부, Korea AI Manufacturing Platform(KAMP), PVD 코팅 공정 제조AI데이터셋, (주)디에스피-(주)엔스마트솔루션, 2025.03.27., https://kamp-ai.kr",
+  "guidebook_rel_path": "files/kamp/pvd72/2025-03-27/가이드북_(주)디에스피.pdf",
+  "guidebook_sha256": "20d7979f7ccfae08ad177015cbba1683ee5ce840caf7a4dc6b120660e201f1a5",
+  "access": "sign-in",
+  "fetch_note": "Sign in to KAMP (kamp-ai.kr), open dataset 72's page, accept the download agreement and download the dataset and its guidebook.",
+  "licence": "custom",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-06",
+    "note": "derived cards, figures and posts only under KAMP citation (data.go.kr 이용허락범위 제한 없음; 콘텐츠 변경불가); raw files and guidebook never redistributed"
+  },
+  "shape": [
+    "one-unit",
+    "repeated-runs",
+    "unequal-runs",
+    "no-labels",
+    "counters",
+    "set-values"
+  ]
+}

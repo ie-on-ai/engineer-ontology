@@ -1,0 +1,16 @@
+{
+  "methods": [
+    "peer-compare",
+    "made-up-method"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "goes_wrong": [
+    "leak"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hypotheses": {}
+}

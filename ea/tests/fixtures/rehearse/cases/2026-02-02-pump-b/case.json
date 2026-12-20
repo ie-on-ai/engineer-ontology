@@ -1,0 +1,17 @@
+{
+  "id": "2026-02-02-pump-b",
+  "title": "Made-up case pump-b",
+  "question": 2,
+  "status": "done",
+  "dataset": "pump-two",
+  "context": {
+    "equipment": "A made-up pump."
+  },
+  "inferred": [],
+  "hypotheses": [],
+  "tests": [],
+  "verdicts": [],
+  "findings": [],
+  "actions": [],
+  "open_items": []
+}

@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,rejected,0.025,"median over the four watches of the share of held-back settled cycles at the best setting outside limits from the known ones: 0.025 (cooler 0 of 219, valve 7 of 188, pump_leakage 15 of 204, accumulator 2 of 167; the limits imply 0.02; supported >= 0.10, rejected <= 0.04)"

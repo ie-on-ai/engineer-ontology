@@ -1,0 +1,156 @@
+[
+  {
+    "id": "blades",
+    "title": "Blades",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "pitch-system",
+    "title": "Pitch system",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "main-bearing",
+    "title": "Main shaft and bearing",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "gearbox",
+    "title": "Gearbox",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "generator",
+    "title": "Generator",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "converter",
+    "title": "Converter",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "transformer",
+    "title": "Transformer",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "controller",
+    "title": "Controller and its log",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "yaw-system",
+    "title": "Yaw system",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "wind-sensors",
+    "title": "Anemometer and wind vane",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "tower",
+    "title": "Tower",
+    "machines": [
+      "wind-turbine"
+    ]
+  },
+  {
+    "id": "motor",
+    "title": "Electric motor",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "compressor-element",
+    "title": "Compressor element (the screws)",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "oil-circuit",
+    "title": "Oil circuit",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "intake-valve",
+    "title": "Air intake valve and filter",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "separator-filter",
+    "title": "Separator filter",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "air-dryer",
+    "title": "Air-drying towers",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "outlet-valve",
+    "title": "Outlet valve",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "pneumatic-panel",
+    "title": "Pneumatic panel and its gauge",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "air-tanks",
+    "title": "Air tanks",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "air-lines",
+    "title": "Air lines",
+    "machines": [
+      "air-compressor"
+    ]
+  },
+  {
+    "id": "flow-meter",
+    "title": "Flow meter",
+    "machines": [
+      "air-compressor"
+    ]
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "short": "Hill of Towie wind reading",
+  "data": "21 turbines' ten-minute power and wind over six and a half years, each turbine read against its three nearest neighbours",
+  "questions": [
+    3
+  ],
+  "machine": "wind-turbine",
+  "part": "each turbine's wind reading and power against its neighbours",
+  "parts": [
+    "wind-sensors"
+  ],
+  "goes_wrong": [
+    "drift"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "sensor-cross-check"
+  ],
+  "method_notes": {
+    "sensor-cross-check": "each turbine's wind reading and power read against the median of its three nearest unchanged turbines, month by month, with 15 placebo turbines; a made-up 5% over-read and a made-up 5% loss were told apart on known data; turbines 11 and 19's readings rose about 6% while their power held, explaining the power-curves case's shortfall; review: a member whose band is wider than the loss in question can only pass (turbine 15), and a net of signed months is not a mean absolute"
+  },
+  "hypotheses": {
+    "H1": "shows",
+    "H2": "alike",
+    "H3": "relates",
+    "H4": "quiet"
+  },
+  "review": [
+    "Turbine 15 is not shown: its share above band 0.481 and its median inside its wide band; H1 passes on 11 and 19, which hold under every reference set and wind band tried",
+    "H2's 2 of 3 was met by turbine 15, whose power band could not see a 10% loss (0.148 of months below); for 11 and 19 no loss beyond about 2%",
+    "H3's 20.1 kW was the absolute of signed turbine means; month by month the ratio is 0.37, still under the line",
+    "The reading change is shown from July 2019 for 19 and September 2019 for 11, not for the power-curves case's August fall of 11 and 15",
+    "'Sensor' and 'a loss on paper' go beyond the tests: against neighbours the reading rose and the power did not",
+    "H4's 9% is about what a 5th-to-95th band gives with no change; the 5 to 11 m/s band and 300-period minimum were set with the rehearsal"
+  ],
+  "rules_added": [
+    "can-each-member-see-it"
+  ],
+  "rules_extended": [
+    "check-a-signal-the-part-cannot-move"
+  ]
+}

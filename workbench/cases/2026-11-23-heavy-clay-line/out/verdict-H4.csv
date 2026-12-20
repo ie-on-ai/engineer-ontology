@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,cannot_tell,0.0022,"on shift dates with 12 planned hours or less the median OEE is 0.664 before (50 dates) and 0.666 after (43 dates), a difference of +0.002 (rank-sum p 0.52; needs +0.10 and p under 0.05); on all dates 0.608 and 0.666"

@@ -1,0 +1,5 @@
+failure,window_hours,pairs_in_window,window_rate,baseline_days,baseline_median_rate,current_under_load_in_window,current_under_load_everywhere,window_over_baseline
+1,24,8558,0.00000776,12,0.0154,5.71,5.86,0.0005
+2,6.5,2332,0.0000723,12,0.0135,5.61,5.86,0.0054
+3,52.5,16869,0.000046,9,0.0146,5.53,5.86,0.0032
+4,4.5,1561,0.000134,12,0.0159,5.53,5.86,0.0084

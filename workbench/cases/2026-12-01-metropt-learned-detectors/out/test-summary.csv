@@ -1,0 +1,6 @@
+method,line,failures,detected,warned_24h,warned_2h_ahead,oil_leaks_detected,quiet_days,false_alert_days,false_alert_share
+autoencoder blind,14.78,5,5,5,3,2,168,110,0.6548
+autoencoder state,7.705,5,5,5,3,2,168,112,0.6667
+iforest blind,0.5454,5,5,4,3,2,168,110,0.6548
+iforest state,0.5289,5,5,5,3,2,168,110,0.6548
+rule: hourly watch,,5,3,0,0,1,161,32,0.1988

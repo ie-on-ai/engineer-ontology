@@ -1,0 +1,29 @@
+{
+  "name": "metropt-2022-jan-jun",
+  "title": "MetroPT (Zenodo records 6854240 and 7766691, file dataset_train.csv, identical in both versions): the air production unit (compressor) of an operating metro train in Porto, January to June 2022 (data paper), logged at 1 Hz: 15 pressure, temperature, current and switch signals as in MetroPT-3, plus a flowmeter and GPS; the data paper lists three failures: air leaks on 2022-02-28 and 2022-03-23 and an oil leak from 2022-05-30 to 2022-06-02",
+  "provider": "Veloso, Ribeiro, Gama and Pereira (INESC TEC, University of Porto, Metro do Porto), via Zenodo",
+  "source_page": "https://zenodo.org/records/7766691",
+  "rel_path": "files/zenodo/metropt-2022-6854239/v2/dataset_train.csv",
+  "sha256": "3fd0788c1b8fb7753ac0a2047f487c87f59b8b36af2f5553e4990354ed86d168",
+  "bytes": 1646201046,
+  "retrieved_at": "2026-12-01",
+  "terms": "Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the Zenodo record (docs/zenodo-record-7766691.json beside the data). No account. Nothing is redistributed from this repo.",
+  "citation": "Veloso, B., Ribeiro, R. P., Gama, J., & Pereira, P. M. (2022). The MetroPT dataset for predictive maintenance. Scientific Data, 9, 764. https://doi.org/10.1038/s41597-022-01877-3. Data: MetroPT: A Benchmark dataset for predictive maintenance, Zenodo, https://doi.org/10.5281/zenodo.6854240",
+  "guidebook_rel_path": "files/zenodo/metropt-2022-6854239/v2/docs/veloso-2022-scientific-data.xml",
+  "checksums": "md5 83c713c0f8a6c2f24418cca999b2a8eb as given by Zenodo for both record versions; matches",
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-12-01",
+    "note": "published in ie-on-ai/equipment-cards"
+  },
+  "shape": [
+    "one-unit",
+    "repeated-runs",
+    "unequal-runs",
+    "fault-times",
+    "fault-kinds",
+    "state-in-signal"
+  ]
+}

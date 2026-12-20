@@ -1,0 +1,34 @@
+{
+  "short": "Pump seal",
+  "data": "one pump, 30 days",
+  "questions": [
+    2
+  ],
+  "machine": "centrifugal-pump",
+  "part": "shaft seal",
+  "goes_wrong": [
+    "leak"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "own-baseline"
+  ],
+  "method_notes": {
+    "own-baseline": "against the first week"
+  },
+  "hypotheses": {
+    "H1": "shows",
+    "H2": "beats"
+  },
+  "review": [
+    "The first count took in the day of the seal change itself."
+  ],
+  "rules_added": [
+    "count-first"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "2026-02-06-mill",
+  "title": "Made-up case mill",
+  "question": 2,
+  "status": "done",
+  "dataset": "mill-one",
+  "context": {
+    "equipment": "A made-up mill."
+  },
+  "inferred": [],
+  "hypotheses": [],
+  "tests": [],
+  "verdicts": [],
+  "findings": [],
+  "actions": [],
+  "open_items": []
+}

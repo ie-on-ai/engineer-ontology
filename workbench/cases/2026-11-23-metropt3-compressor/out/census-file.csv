@@ -1,0 +1,2 @@
+rows,columns,first,last,backward_steps,index_step,share_10s,share_under_10s,share_over_11s,gaps_over_1h,longest_gap_hours,hours_covered,hours_in_span
+1516948,17,2020-02-01,2020-09-01 03:59:50,0,10,0.8817,0.0846,0.0308,160,48,4206,5116

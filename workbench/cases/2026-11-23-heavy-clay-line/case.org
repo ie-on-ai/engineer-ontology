@@ -1,0 +1,197 @@
+#+title: A brick production line: where is OEE lost, and does the plant's figure agree with its stop list?
+#+date: 2026-11-23
+
+# Every number in this document comes from a file under out/, except facts quoted from the dataset's README.
+# The structured twin is case.json. Status: done.
+
+Data: Ntoas, P. (2025). Overall Equipment Effectiveness and Downtime datasets in Heavy Clay production line (1.0). Zenodo. https://doi.org/10.5281/zenodo.17855209. CC BY 4.0.
+
+* 1. Context
+** The equipment and the question
+One continuous brick line: clay preparation, extruder press, cutter, hacking station, dryer, kiln, packaging. A serial line with minimal buffers, so a stop anywhere stops the line (README). Question 1 of the five: is it running? Here: where does the planned time go, does the plant's own OEE figure agree with its own stop list, and what stops the line.
+
+** Background: how a brick line works, in school physics and chemistry
+Added after the case was finished. This is general knowledge about how such a line works, not something this dataset showed, and no source was read for it here.
+
+- *Wet clay can be shaped.* Clay is made of very small flat grains. With some water between them the grains slide over each other, so the clay keeps whatever shape it is pressed into. Clay preparation mixes clay and water to that state.
+- *The press makes one endless bar.* The extruder pushes the clay through a shaped opening, as toothpaste leaves a tube. A cutter with wires slices the bar into bricks. In the record: the stop reasons extrusion defects and wire failure.
+- *A fresh brick is soft.* It holds its shape but dents and bends easily, and it has to be set on racks for the dryer. That handling is the hacking station. In the record: the location hacking station and the reason manual brick handling.
+- *Drying takes the water out, and the brick shrinks.* As water leaves, the grains move closer together. If the outside dries faster than the inside, the outside shrinks first and the brick cracks. So drying is slow and even, and it takes much longer than pressing. In the record: the reasons wet bricks and cracked bricks.
+- *Firing changes the material.* In the kiln the grains join for good, and the brick no longer softens in water. A kiln takes long to heat and to cool, so it is kept going.
+- *One line, little room to wait.* The stations stand one after another with little storage between them (README). If racks do not come back from the dryer, the press has nowhere to put bricks. In the record: the reason rack starvation, read here from its name.
+- *An unfired brick is still clay.* A reject before the kiln can go back to clay preparation, so it costs time more than material.
+
+*What this background leads one to expect, and what the case found:*
+| Expectation | In the case |
+|---+---|
+| With little storage between stations, lost output shows as stopped time, not as slow running | Borne out: availability is the largest loss on every date after the programme (F1) |
+| Handling soft bricks is where much goes wrong | Borne out: the hacking station holds about 39% of unplanned stop minutes in both periods (F3) |
+| Few bricks are lost for good | In line with it: quality is the smallest of the three losses (F1). What the plant counts as a good brick, and at which station, is not known |
+| Drying faults and missing racks stop the press | Seen only after the programme, when those reasons appear in the list (F3). Whether they are new stops or new names cannot be told |
+
+** Terms
+- *Shift date.* One row of the OEE file: a date with its planned time. The unit of this case.
+- *OEE.* The plant's figure: availability x performance x quality, computed by its OEE software.
+- *Stop.* One row of the stop list: reason, type, location, operator's note, start, end.
+- *Stop type.* Unplanned; planned and included in OEE; planned and not included in OEE.
+- *Before and after.* Two periods, before and after a Lean Six Sigma programme. Split before the first look: "before" is known; "after" is held back and only its shape has been read.
+- *Limits.* No target is given.
+
+** How the data was collected
+From the plant's OEE tracking software, exported by a researcher working with the plant. Stops are recorded as events, OEE per shift date.
+
+** What the files really hold (census, before the programme)
+| Item | Value | File |
+|---+---+---|
+| Stops | 635 on 62 shift dates, 2025-09-22 to 2025-12-18 | =out/census-file.csv= |
+| OEE rows | 65, of which 3 are empty; 62 dates, the same 62 as the stop list | =out/census-file.csv= |
+| Stop types | unplanned 438 (103.1 h); planned, in OEE 174 (47.5 h); planned, not in OEE 23 (22.5 h) | =out/census-stop-types.csv= |
+| Shortest and longest stop | 3.1 and 276.8 minutes | =out/census-file.csv= |
+| Stops with an operator's note | 433 of 635 | =out/census-file.csv= |
+| OEE, median per shift date | 0.608: availability 0.672, performance 0.936, quality 0.989 | =out/census-oee.csv= |
+| Held back | 540 stop rows and 43 OEE rows, 2026-01-30 to 2026-04-03 | =out/census-held-back-shape.csv= |
+
+*The plant's figures follow from its own columns.* Availability is run time over planned time, performance is total over ideal quantity, quality is good over total quantity, each to within rounding on all 62 dates (=out/census-oee-identities.csv=). The README calls the ideal-quantity column a time; it is a quantity.
+
+*What stops the line.* Of the unplanned hours, failures hold 52.3% and materials 38.3% (=out/census-unplanned-by-group.csv=). Three reasons hold 80.5%: automation failure 28.6%, manual brick handling 28.4%, mechanical failure 23.5% (=out/census-unplanned-by-reason.csv=). The hacking station holds 39.2% (=out/census-unplanned-by-location.csv=). Stops over 30 minutes are 8.0% of unplanned stops and hold 35.1% of the hours (=out/census-stop-lengths.csv=).
+
+*The time does not add up on every date.* Planned time should be running time plus stops. Taking running time and unplanned stops from the OEE file and the planned stops that count in OEE from the stop list, 15 of 62 dates balance within 5 minutes; 13 have over an hour of planned time that is neither running nor a listed stop, up to 8.1 hours (=out/census-time-balance-days.csv=, =out/census-time-balance-worst-days.csv=). Twelve dates between 2025-10-14 and 2025-10-30 carry more than 12 planned hours (14.8 to 16.5); their median OEE is 0.367 against 0.664 for the other 50 (=out/rehearsal-oee-by-planned-time.csv=).
+
+** Reach: what the files miss
+Stops under about 3 minutes, machine signals, the shift plan, which machine is the constraint, what the programme did, and why twelve dates carry 15 to 16.5 planned hours.
+
+** Event census
+| Source | Covered? |
+|---+---|
+| Stops of 3 minutes or more | covered: 635, with reason, type, location and note |
+| Shorter stops | not listed |
+| The Lean Six Sigma programme | known only from the file names; between 2025-12-18 and 2026-01-30 no data is given |
+| Planned maintenance | "time-based, during planned shutdown periods" (README); not listed as events |
+
+** Inferred meanings (not documented)
+In =case.json= under =inferred=: how availability, performance and quality are computed; that stops under about 3 minutes are not listed; that the ideal-quantity column is a quantity.
+
+** Unit of analysis (proposal, for the author to confirm)
+One shift date: the plant's OEE row for a date, beside that date's stops from the stop list.
+
+[[file:figures/a-what-a-shift-date-is.png]]
+
+One real shift date (=out/checkpoint-example-day.csv=). What it is not: it is not a shift (a date may hold more than one), and it is not a machine; OEE is for the line.
+
+** A first look (untested)
+[[file:figures/b-where-the-planned-time-goes.png]]
+
+** Checks of that definition
+- Every date in the OEE file is in the stop list and the other way round (=out/census-file.csv=).
+- Every stop's duration equals its end minus its start to within a minute (=out/census-file.csv=).
+
+* 2. Hypotheses, tests and verdicts
+The unit, the split and the rules were agreed with the author (=checkpoint.md=) and committed before the after period was opened; until then only its shape had been read (=out/test-after.csv=).
+
+| # | Statement | Deciding number | Verdict | Evidence |
+|---+---+---+---+---|
+| H1 | The plant's OEE figure agrees with its own stop list | they agree on 38 of 43 dates, 88.4% (needs 90%), and 2 dates are in one file only | cannot tell | =out/h1-agreement.csv= |
+| H2 | OEE is lost in availability, not in speed or quality | availability is the largest loss on 43 of 43 dates | supported | =out/h2-biggest-loss.csv= |
+| H3 | What stopped the line before still stops it after | the three leading reasons hold 48.8% of unplanned minutes after (needs 50%) | cannot tell | =out/h3-leading-reasons.csv= |
+| H4 | OEE is higher after the programme | median 0.664 before, 0.666 after on like dates: +0.002, p 0.52 (needs +0.10) | cannot tell | =out/h4-oee-before-and-after.csv= |
+
+Against what was expected: H2 held as expected. H1 was expected to hold and missed its line by a date or two. H3 was open and landed just under its line. H4 had no expectation; it shows no movement. Its rule leaves anything between zero and +0.10 undecided, so +0.002 is "cannot tell" where -0.001 would have been "rejected"; read it as no movement, not as a small gain.
+
+* 3. Findings
+Patterns in one line's own records. None of these names a cause, and none says what the programme did.
+
+** F1. OEE is lost in availability
+After the programme availability is the largest of the three losses on all 43 dates: medians 0.711 for availability, 0.949 for performance, 0.981 for quality (=out/h2-biggest-loss.csv=). Before, on 61 of 62 (=out/rehearsal-h2.csv=).
+
+** F2. On like dates the OEE shows no movement; the rise over all dates is twelve dates with doubled planned time
+| Dates | Before: dates, median OEE | After: dates, median OEE |
+|---+---+---|
+| 12 planned hours or less | 50, 0.664 | 43, 0.666 |
+| Over 12 planned hours | 12, 0.367 | none |
+| All | 62, 0.608 | 43, 0.666 |
+
+Source: =out/h4-oee-before-and-after.csv=, =out/after-oee-parts.csv=. On like dates the means are 0.653 and 0.643 and median availability 0.714 and 0.711 (=out/after-h4-other-readings.csv=). The rise over all dates is not distinguishable from chance either (p 0.27).
+
+Described after the test, the twelve long dates (=out/after-long-dates.csv=):
+- They carry 14.8 to 16.5 planned hours, of which 6.7 to 8.1 are neither running nor a listed stop.
+- Every stop on them lies between 07:15 and 15:30, the same single-shift window as on other dates.
+- They ran a median of 6.0 hours against 5.2, and made a median of 26,794 pieces against 29,456.
+- Planned time less the gap is 7.2 to 8.7 hours.
+- So they look like one shift's work recorded against about two shifts' planned time. The low OEE on those dates is a matter of the planned time, not of poor running. Why it was set so is not known.
+
+Also:
+- After the programme no such date occurs, and the time balances within 5 minutes on 42 of 43 dates, against 15 of 62 before (=out/after-time-balance.csv=). The balance uses the planned stops that count in OEE; with the OEE file's own planned-stops column it closes on 5 and 15 dates (=out/after-balance-two-formulas.csv=).
+- One more date, 2025-10-31, has 10.6 planned hours and a gap of 2.9; it stayed inside the like group (=out/after-other-dates-with-a-gap.csv=).
+- The 12-hour cut was fixed before the test, but after the before period had been seen.
+- Unplanned stop time per running hour is 19.0 minutes before and 18.5 after (=out/after-stops-per-running-hour.csv=).
+- No comparison line, a different season, an uncontrolled product mix: this says nothing about what the programme did.
+
+[[file:figures/h4-oee-by-date.png]]
+
+** F3. The mix of stop reasons changed (undecided)
+Minutes of unplanned stops per 100 running hours (=out/after-reasons-before-and-after.csv=):
+
+| Reason | Before | After |
+|---+---+---|
+| Automation failure | 542 | 192 |
+| Manual brick handling | 539 | 343 |
+| Mechanical failure | 445 | 366 |
+| Rack starvation | 28 | 343 |
+| Other failure | 6 | 150 |
+
+- The three reasons that led before hold 48.8% of unplanned minutes after, under the 50% line.
+- Six reasons appear that were not used before: wire failure, extrusion defects, wet bricks, cracked bricks, lack of operators, greasing (=out/after-new-reasons.csv=).
+- Whether stops moved or were renamed cannot be told.
+- The location labelled hacking station holds 39.3% of unplanned minutes before and 39.6% after. Counting every label that names it (a robot at the hacking station before, a de-hacking station after): 44.0% and 39.8% (=out/after-hacking-station.csv=).
+
+** F4. The stop list and the OEE file nearly agree after the programme; four misses are rounding, one is not (undecided)
+They agree on 38 of 43 dates; two more dates are in the stop list only (=out/h1-agreement.csv=). Described after the test (=out/after-h1-the-five-dates.csv=, =out/after-h1-totals.csv=, =out/after-duration-rounding.csv=):
+- *Four misses fit rounding.* They are 90 to 132 seconds on dates with 8 to 14 stops, in both directions. In the after file every duration is a whole number of minutes (15.1% before).
+- *The fifth does not.* On 2026-04-03 the stop list holds 24 minutes more unplanned time than the OEE file. The OEE row has a planned time of 2.5 hours and a performance of 1.08, while stops are listed from 07:19 to 15:00.
+- *That date is the whole net gap.* The two files' totals differ by 0.55% with it and by 0.05% without.
+- The two dates in the stop list only each hold one entry of planned time not counted in OEE (=out/after-dates-in-stop-list-only.csv=).
+- Before the programme the files agreed on all 62 dates.
+
+** F5. The stop lists leave out short stops, and the two periods' lists are not like for like (described)
+| | Before | After |
+|---+---+---|
+| Stops of 3 minutes or less | 0 of 635 | 42 of 540 |
+| Shortest stop, minutes | 3.1 | 2 |
+| Durations in whole minutes | 15.1% | 100% |
+| Unplanned stops per running hour | 1.34 | 1.77 |
+| Median unplanned stop, minutes | 9 | 7 |
+| Share of unplanned hours in stops over 30 minutes | 35.1% | 18.9% |
+| Unplanned minutes per running hour | 19.0 | 18.5 |
+
+Source: =out/after-short-stops.csv=, =out/after-duration-rounding.csv=, =out/after-stops-per-running-hour.csv=. Counts and lengths of stops cannot be compared across the periods, because part of each change may be the recording. Total minutes per running hour is the safer figure. Before the programme, on 13 of 62 dates more than an hour of planned time is neither running nor a listed stop.
+
+* 4. Actions and advice
+** A1. Work on availability first
+It is the largest loss on every date (F1).
+
+** A2. Compare OEE across periods on dates with the same planned time, and check the planned time
+The whole apparent rise, 0.608 to 0.666, comes from twelve dates that look like one shift's work recorded against two shifts' planned time (F2).
+
+** A3. Keep stop categories fixed across an improvement programme, or keep a mapping
+Here it cannot be told whether automation failures were reduced or renamed (F3).
+
+** A4. Look at the hacking station
+Under its own label it holds 39% of unplanned stop minutes in both periods; with every label naming it, 44% then 40% (F3).
+
+** A5. Keep the stop list like for like over time
+The same shortest stop and the same precision of durations. Otherwise stop counts and lengths cannot be compared across a programme (F5). And look into dates where the two records disagree by more than rounding, such as 2026-04-03 (F4).
+
+* 5. Open items
+In =case.json= under =open_items=:
+- What the programme did, and when.
+- Why twelve dates in October 2025 carry about two shifts' planned time for one shift's work.
+- Why the two records differ by 24 minutes on 2026-04-03.
+- Whether the stop reasons changed or were renamed.
+- How much time is lost in stops too short to be listed.
+- Which machine is the line's constraint.
+
+* 6. About the data itself
+- Two periods of one line, three and two months, CC BY 4.0. OEE per shift date and a stop list from the plant's own software.
+- The README's table mislabels some columns; the ideal-quantity column is a quantity.
+- The after stop file has about a thousand empty columns and whole-minute durations.
+- Operator notes are in Greek and were not used.

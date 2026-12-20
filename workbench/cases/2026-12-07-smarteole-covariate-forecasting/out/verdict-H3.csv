@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,supported,0.0654,"Held-back MAE (233 origins): chronos3-base_pf_c2048 22.29 kW vs timestral_pf_c2048 23.85 kW, gain +6.5% (Chronos-3 base wins 6/7 turbines; supported >= +5%, rejected <= 0%)"

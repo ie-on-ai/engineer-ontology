@@ -1,0 +1,243 @@
+{
+  "id": "2026-12-03-hill-of-towie-retrofits",
+  "title": "Hill of Towie's turbine upgrades: does each upgrade show in the turbine's energy, against turbines not yet upgraded? Synthetic control",
+  "question": 4,
+  "status": "done",
+  "dataset": "hill-of-towie-wind-farm",
+  "context": {
+    "equipment": "Hill of Towie wind farm, Scotland: 21 Siemens SWT-2.3-VS-82 turbines (2.3 MW, 82 m rotor), upgraded with RES's AeroUp blade retrofit (T13 in 2021, the rest in 2022 and 2023) and TuneUp pitch tuning (9 test turbines, March to August 2024).",
+    "process": "Each turbine turns wind into power along its power curve; an aerodynamic or pitch upgrade raises the power below rated wind for the same wind.",
+    "data_reach": {
+      "collected": "Ten-minute power, wind speed and setpoint of all 21 turbines, January 2021 to August 2024; downtime per ten minutes; the AeroUp install dates; known to December 2023, held from January 2024.",
+      "how": "The turbines' Siemens SCADA and RES's operator logs, published by RES on behalf of TRIG on Zenodo (CC BY 4.0); monthly members fetched alone from the yearly zips by byte ranges.",
+      "misses": "What the upgrades changed in detail; the free wind; why turbines were curtailed or down; a record of TuneUp beyond the description."
+    },
+    "limits": [
+      {
+        "signal": "power",
+        "kind": "none",
+        "note": "Rated power 2,300 kW marks a period as not curtailed; no other limit applies."
+      }
+    ],
+    "events": [
+      {
+        "source": "AeroUp works",
+        "status": "covered: first and last day per turbine (out/aeroup-dates.csv)"
+      },
+      {
+        "source": "TuneUp",
+        "status": "from the record's description only (out/tuneup-turbines.csv)"
+      },
+      {
+        "source": "curtailment and downtime",
+        "status": "covered per period (out/census-power.csv)"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "The source's published AeroUp result (+4.3%) is for T13",
+      "basis": "its companion code's AeroUp configuration is named after T13 (HoT_AeroUp_T13.yaml)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "TuneUp raises the test turbines' energy against the turbines not in the campaign (E3).",
+      "prediction_if_true": "Both estimators +2% or more and above their placebos.",
+      "prediction_if_false": "Both +0.5% or less.",
+      "decision_rule": "Judging set: TuneUp, held months; pre days from 2023-06-01 to the day before each test turbine's start (2024-03-14; T21 2024-05-02), post days to 2024-08-31; donors: the 12 turbines not in the campaign, each counting in 80% or more of the window's periods; a period counts with power present, setpoint 2,300 kW and no downtime; opened by the test only (option rf.open_held). The functions of scripts/05-measures.R (rf_judge) and 03-unit.R; 300 group placebos (sets of 4 donors against the other 8, seed 20261203) and the in-space placebos (each donor against the other donors), all in the same window. Numbers: the pooled effect of the test turbines under the adjusted synthetic control (their energy over their synthetic energy after the start, over the same before it, less 1), and the same binned (the synthetic power scaled by its pre-days ratio in 200 kW bands), each with the 95th percentile of its group placebos. Supported: both +2% or more and each above its placebos' 95th percentile. Rejected: both +0.5% or less. Cannot tell: otherwise, or under 6 test turbines judged. Rehearsal (2023, a fake start on 14 September, nothing changed): +1.26% (95th percentile +3.52%) and binned +2.08% (+4.96%) (out/rehearsal-judged.csv). Known check: T13's AeroUp, +0.7% adjusted, +5.2% binned, the source +4.3% (out/rehearsal-summary.csv).",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "Most test turbines gain (E4).",
+      "prediction_if_true": "5 of 9 or more above the in-space 90th percentile.",
+      "prediction_if_false": "2 of 9 or fewer.",
+      "decision_rule": "Judging set: TuneUp, held months; pre days from 2023-06-01 to the day before each test turbine's start (2024-03-14; T21 2024-05-02), post days to 2024-08-31; donors: the 12 turbines not in the campaign, each counting in 80% or more of the window's periods; a period counts with power present, setpoint 2,300 kW and no downtime; opened by the test only (option rf.open_held). The functions of scripts/05-measures.R (rf_judge) and 03-unit.R; 300 group placebos (sets of 4 donors against the other 8, seed 20261203) and the in-space placebos (each donor against the other donors), all in the same window. Number: the share of the test turbines whose adjusted effect is above the 90th percentile of the in-space placebos' effects. Supported 5 of 9 or more; rejected 2 of 9 or fewer; cannot tell between or under 6 judged. Rehearsal 1 of 9.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "TuneUp's gain sits below rated wind (E2).",
+      "prediction_if_true": "Below-rated less at-rated +3% or more.",
+      "prediction_if_false": "0 or less.",
+      "decision_rule": "Judging set: TuneUp, held months; pre days from 2023-06-01 to the day before each test turbine's start (2024-03-14; T21 2024-05-02), post days to 2024-08-31; donors: the 12 turbines not in the campaign, each counting in 80% or more of the window's periods; a period counts with power present, setpoint 2,300 kW and no downtime; opened by the test only (option rf.open_held). The functions of scripts/05-measures.R (rf_judge) and 03-unit.R; 300 group placebos (sets of 4 donors against the other 8, seed 20261203) and the in-space placebos (each donor against the other donors), all in the same window. Number: the pooled adjusted effect in periods with the synthetic power under 1,800 kW, less that in periods with it at 2,200 kW or more, each against its own pre-days ratio. Supported +3% or more; rejected 0 or less; cannot tell between. Rehearsal +1.39%.",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "Turbines not changed, set against the others the same way, show no gain (E5).",
+      "prediction_if_true": "Median within 1% either way.",
+      "prediction_if_false": "Median 2% or more either way.",
+      "decision_rule": "Judging set: TuneUp, held months; pre days from 2023-06-01 to the day before each test turbine's start (2024-03-14; T21 2024-05-02), post days to 2024-08-31; donors: the 12 turbines not in the campaign, each counting in 80% or more of the window's periods; a period counts with power present, setpoint 2,300 kW and no downtime; opened by the test only (option rf.open_held). The functions of scripts/05-measures.R (rf_judge) and 03-unit.R; 300 group placebos (sets of 4 donors against the other 8, seed 20261203) and the in-space placebos (each donor against the other donors), all in the same window. Number: the median of the in-space placebos' adjusted effects. Supported within 1% either way; rejected 2% or more either way; cannot tell between or under 8 donors. Rehearsal +0.30%.",
+      "status": "tested"
+    },
+    {
+      "id": "H5",
+      "statement": "Synthetic control is steadier than the plain rival (the turbine over the donors' plain mean, after over before).",
+      "prediction_if_true": "Ratio 0.7 or less.",
+      "prediction_if_false": "Ratio 1.0 or more.",
+      "decision_rule": "Judging set: TuneUp, held months; pre days from 2023-06-01 to the day before each test turbine's start (2024-03-14; T21 2024-05-02), post days to 2024-08-31; donors: the 12 turbines not in the campaign, each counting in 80% or more of the window's periods; a period counts with power present, setpoint 2,300 kW and no downtime; opened by the test only (option rf.open_held). The functions of scripts/05-measures.R (rf_judge) and 03-unit.R; 300 group placebos (sets of 4 donors against the other 8, seed 20261203) and the in-space placebos (each donor against the other donors), all in the same window. Number: the in-space placebos' median absolute effect under the adjusted synthetic control over that under the rival. Supported 0.7 or less; rejected 1.0 or more; cannot tell between or under 8 donors. Rehearsal 0.21 (1.71% against 8.10%).",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/test-turbines.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-test.R",
+      "output": "out/test-in-space.csv"
+    },
+    {
+      "id": "T5",
+      "hypothesis": "H5",
+      "script": "scripts/20-test.R",
+      "output": "out/test-in-space.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.00843,
+      "deciding_text": "pooled effect of 9 test turbines +0.84% (group placebos' 95th percentile +3.12%); binned +0.16% (+1.65%)",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "rejected",
+      "deciding_number": 0.1111,
+      "deciding_text": "1 of 9 test turbines above the in-space placebos' 90th percentile (+4.01%)",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.0126,
+      "deciding_text": "pooled below rated +0.83%, at rated -0.43%",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 0.00012,
+      "deciding_text": "median of 12 in-space placebos",
+      "test": "T4"
+    },
+    {
+      "hypothesis": "H5",
+      "verdict": "rejected",
+      "deciding_number": 1.2265,
+      "deciding_text": "median absolute placebo effect +1.95% under synthetic control against +1.59% under the rival",
+      "test": "T5"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "TuneUp's gain, if any, was too small for this design to show (H1 cannot tell): +0.84% pooled over nine test turbines (+0.98% with an exact fit), inside its placebos and below what the same turbines read in 2023 with nothing changed (+1.26%). RES's own analysis, read after the test, finds +1.1% (0.2% to 2.0%); the two do not disagree.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/rehearsal-judged.csv",
+        "out/after-res-tuneup.csv",
+        "out/review-exact.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "On average the design is not biased; for one turbine it is too noisy to judge (H4): the unchanged turbines' placebos centre on +0.01% but run from -7.3% to +7.6% (-5.3% to +6.6% with an exact fit); per-turbine gains under about 4% cannot be shown (H2).",
+      "tests": [
+        "T2",
+        "T4"
+      ],
+      "evidence": [
+        "out/test-in-space.csv",
+        "out/review-exact-in-space.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "Whether synthetic control is steadier than the plain rival could not be told on these months once the fits were right (0.95; found in review); the rule's 'rejected' rested on fits that had stopped on a single donor.",
+      "tests": [
+        "T5"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-fit.csv",
+        "out/review-exact.csv"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "On the known part, T13's AeroUp: the estimator chosen for its quiet placebos gives +0.7% over all winds and +6.2% below rated; band by band +5.2%; the source +4.3%. It seems the winds before and after differed.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": [
+        "out/rehearsal-summary.csv",
+        "out/rehearsal-t13-binned.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "To show a pitch-tuning gain of about 1%, use a design whose placebos stay within about ±0.5%: more months after the change, many more test turbines, or a reference outside the farm."
+    },
+    {
+      "id": "A2",
+      "finding": "F4",
+      "action": "Check an effect estimator on a known change as well as on placebos, and read the gain below rated wind beside the gain over all winds."
+    },
+    {
+      "id": "A3",
+      "finding": "F3",
+      "action": "Check that a synthetic control's fit converged and that its weights do not rest on one donor before reading its effect."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "Whether TuneUp raised the turbines' energy by about 1%.",
+      "why_data_cannot_answer": "The design could not show it. New hypothesis: the binned estimator with seasons matched, judged on a later change, with its smallest detectable effect worked out first."
+    },
+    {
+      "item": "Whether synthetic control is steadier than the plain rival.",
+      "why_data_cannot_answer": "H5 as ruled rested on failed fits. New hypothesis: with exact fits, synthetic control's in-space placebos are steadier than the rival's by 30% or more, on a window not yet read."
+    },
+    {
+      "item": "Why the chosen estimator missed T13's known gain over all winds.",
+      "why_data_cannot_answer": "It seems the mix of winds differed before and after; not tested."
+    },
+    {
+      "item": "AeroUp's rollout in 2022 and 2023.",
+      "why_data_cannot_answer": "Too few clean windows: 8 to 14 turbines under works at a time."
+    },
+    {
+      "item": "What T06's and T16's gains (+3.0% and +3.6% with the exact fit) mean.",
+      "why_data_cannot_answer": "TuneUp, or each turbine's own changes (T06 down a third of 2021 and 2022, T16 curtailed half the time); not separable here."
+    }
+  ]
+}

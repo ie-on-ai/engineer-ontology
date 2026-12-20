@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H2,supported,98.48,"valve at 73% against 100%: separation 8.630 in the step-2 switch (SE) against 0.088 in the steady part of step 3 (VS1) and 0.059 in the whole-cycle mean (SE), ratio 98.48, on 206 and 188 held-back settled cycles (supported >= 5, rejected <= 2)"

@@ -1,0 +1,12 @@
+item,value
+readings in the file,1516948
+left out: not under load (off or running offloaded),1286356
+left out: first reading of each load stretch,12500
+kept readings under load after the first of each stretch,218092
+under-load neighbour pairs after the first reading,205841
+"of those, left out: more than 15 s apart",4
+pairs kept for the rise rate,205837
+load stretches,12500
+load stretches long enough for a line (8 readings after the cut),10808
+load stretches too short for a line,1692
+load stretches longer than 10 minutes,170

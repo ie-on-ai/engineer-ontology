@@ -1,0 +1,54 @@
+{
+  "id": "2026-01-05-pump-seal",
+  "title": "Pump 7: does a seal leak show in the motor current?",
+  "question": 2,
+  "status": "done",
+  "dataset": "pump-a",
+  "context": {
+    "equipment": "A made-up centrifugal pump with a mechanical shaft seal.",
+    "process": "It moves water around a loop. One cycle is a day of steady running.",
+    "data_reach": {
+      "collected": "Motor current and flow, one value a minute, for 30 days.",
+      "how": "Made up for the tests of the ea tool.",
+      "misses": "Nothing is measured at the seal itself."
+    },
+    "limits": [
+      {"signal": "current", "kind": "control", "low": 2, "high": 9}
+    ],
+    "events": [
+      {"when": "day 12", "what": "seal changed"}
+    ]
+  },
+  "inferred": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The current rises before a seal change.",
+      "prediction_if_true": "A rise in the week before the change.",
+      "prediction_if_false": "No rise.",
+      "decision_rule": "Supported if the rise is at least 0.5 A.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "The rise gives more notice than the fixed alarm limit.",
+      "prediction_if_true": "More days of notice than the limit gives.",
+      "prediction_if_false": "No more notice.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {"id": "T1", "hypothesis": "H1", "script": "scripts/20-test.R", "output": "out/verdict-H1.csv"},
+    {"id": "T2", "hypothesis": "H2", "script": "scripts/20-test.R", "output": "out/verdict-H2.csv"}
+  ],
+  "verdicts": [
+    {"hypothesis": "H1", "verdict": "supported", "deciding_number": 0.9, "deciding_text": "a rise of 0.9 A", "test": "T1"},
+    {"hypothesis": "H2", "verdict": "cannot_tell", "deciding_number": 3, "deciding_text": "3 seal changes, too few to compare", "test": "T2"}
+  ],
+  "findings": [
+    {"id": "F1", "statement": "The current rose by 0.9 A in the week before the seal change.", "evidence": "out/verdict-H1.csv", "tests": ["T1"]},
+    {"id": "F2", "statement": "Three seal changes are too few to compare two warnings.", "tests": ["T2"]}
+  ],
+  "actions": [],
+  "open_items": []
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "prefix": "or",
+  "documents": {"include": ["catalog.md"], "exclude": []},
+  "texts": {"include": ["notes/", "catalog.md"], "exclude": ["notes/drafts/"]},
+  "records": [
+    {"kind": "card", "files": "cards/*.json", "id": "file"}
+  ],
+  "lists": [
+    {"name": "families", "file": "lists/families.json", "ids": "[].id"},
+    {"name": "tools", "file": "lists/tools.json", "ids": "[].id"},
+    {"name": "concepts", "file": "lists/concepts.json", "ids": "[].id"},
+    {"name": "steps", "file": "lists/steps.json", "ids": "[].steps[].id"},
+    {"name": "cards", "records": "card"}
+  ],
+  "uses": [
+    {"files": "cards/*.json", "field": "family", "list": "families"},
+    {"files": "cards/*.json", "field": "tools[]", "list": "tools"},
+    {"files": "cards/*.json", "field": "follows[]", "list": "cards"},
+    {"files": "cards/*.json", "field": "teaches[]", "list": "concepts"},
+    {"files": "cards/*.json", "field": "checks[id].step", "list": "steps", "when": {"field": "status", "equals": "released"}},
+    {"files": "lists/concepts.json", "field": "[].family", "list": "families"}
+  ],
+  "counts": [
+    {"name": "cards", "files": "cards/*.json"},
+    {"name": "released", "files": "cards/*.json", "when": {"field": "status", "equals": "released"}},
+    {"name": "cards.{}", "files": "cards/*.json", "split": "family", "zeros": "families"},
+    {"name": "checks", "files": "cards/*.json", "of": "checks[]"},
+    {"name": "checks.{}", "files": "cards/*.json", "of": "checks[]", "split": "step"}
+  ],
+  "tables": [
+    {"name": "lp", "records": "card", "where": {"field": "family", "equals": "lp"}, "order": "number",
+     "columns": [
+       {"title": "#", "field": "number"},
+       {"title": "Card", "field": "title"},
+       {"title": "Tools", "field": "tools[]", "list": "tools", "show": "title"},
+       {"title": "Folder", "field": "folder", "code": true}
+     ]}
+  ]
+}

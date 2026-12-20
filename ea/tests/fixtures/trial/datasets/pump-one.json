@@ -1,0 +1,16 @@
+{
+  "name": "pump-one",
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-01-06",
+    "note": "made up"
+  },
+  "shape": [
+    "one-unit",
+    "normal-period",
+    "fast"
+  ],
+  "listing_holds_outcome": false
+}

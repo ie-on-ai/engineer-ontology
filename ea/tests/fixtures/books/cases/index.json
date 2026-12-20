@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "id": "2026-01-05-pump-seal",
+      "title": "Pump 7: does a seal leak show in the motor current?",
+      "question": 2,
+      "dataset": "pump-a",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "The current rose by 0.9 A in the week before the seal change."
+        },
+        {
+          "id": "F2",
+          "statement": "Three seal changes are too few to compare two warnings."
+        }
+      ]
+    },
+    {
+      "id": "2026-01-12-press-drift",
+      "title": "Press 3: drift at 40 °C – \"slow\" strokes",
+      "question": 5,
+      "dataset": "press-a",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "Stroke time rose by 12 ms over two years, at 40 °C oil."
+        }
+      ]
+    }
+  ]
+}

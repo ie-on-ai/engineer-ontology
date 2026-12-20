@@ -1,0 +1,6 @@
+fact,value
+largest counter value among stretches that are not runs,540
+smallest counter value among runs,1318
+counter resets,277
+rows outside block 1,502323
+rows with a temperature of 1000 or more,2

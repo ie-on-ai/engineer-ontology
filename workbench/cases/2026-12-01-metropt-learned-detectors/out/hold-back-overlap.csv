@@ -1,0 +1,2 @@
+overlap_from,overlap_to,seconds_jan_jun,seconds_apr_jul,seconds_in_both,day,rows_jan_jun,rows_apr_jul,seconds_matched,identical_TP2,identical_TP3,identical_Oil_temperature,identical_Motor_current,best_shift_s,tp3_correlation_at_best,load_agreement_at_best,tp3_correlation_at_0,load_agreement_by_chance
+2022-04-28T12:33:29Z,2022-06-02T15:49:53Z,2531820,2778846,2384541,2022-05-10,72001,86400,72000,0.059,0.001,0,0.002,7300,0.142,0.793,-0.046,0.782

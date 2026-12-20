@@ -1,0 +1,132 @@
+[
+  {
+    "id": "vibration",
+    "title": "vibration",
+    "means": "acceleration or velocity of a structure or a bearing housing"
+  },
+  {
+    "id": "acoustic",
+    "title": "sound or acoustic emission",
+    "means": "pressure waves in air or in a part, picked up by a microphone or a sensor on the part"
+  },
+  {
+    "id": "current",
+    "title": "electric current",
+    "means": "current in a motor, a drive or a supply"
+  },
+  {
+    "id": "voltage",
+    "title": "voltage",
+    "means": "electric potential across a part or a supply"
+  },
+  {
+    "id": "power",
+    "title": "power",
+    "means": "electric or mechanical power made or drawn, at a moment or averaged over a period"
+  },
+  {
+    "id": "pressure",
+    "title": "pressure",
+    "means": "pressure of a gas or a liquid"
+  },
+  {
+    "id": "temperature",
+    "title": "temperature",
+    "means": "temperature of a part, a fluid or the air"
+  },
+  {
+    "id": "flow",
+    "title": "flow",
+    "means": "flow rate of a gas or a liquid"
+  },
+  {
+    "id": "speed",
+    "title": "rotational or linear speed",
+    "means": "how fast a shaft turns or a part moves"
+  },
+  {
+    "id": "position",
+    "title": "position or angle",
+    "means": "where a part is, or the angle it is turned to: a yaw angle, a pitch angle, an axis position"
+  },
+  {
+    "id": "wind-speed",
+    "title": "wind speed",
+    "means": "speed of the wind where it is measured"
+  },
+  {
+    "id": "wind-direction",
+    "title": "wind direction",
+    "means": "the direction the wind blows from"
+  },
+  {
+    "id": "force",
+    "title": "force or torque",
+    "means": "force or torque on a tool, a shaft or a part"
+  },
+  {
+    "id": "level",
+    "title": "level or amount held",
+    "means": "how much a tank, a cell or a store holds: a fill level, a charge, a capacity"
+  },
+  {
+    "id": "humidity",
+    "title": "humidity",
+    "means": "water vapour in the air"
+  },
+  {
+    "id": "chemistry",
+    "title": "chemical composition",
+    "means": "a concentration, a fraction or a pH of a process fluid"
+  },
+  {
+    "id": "setpoint",
+    "title": "set value",
+    "means": "a value set by an operator or a controller: a power reference, a target angle, a commanded offset"
+  },
+  {
+    "id": "state",
+    "title": "state or mode",
+    "means": "a state the machine is in or is switched to: running, stopped, on, off, a mode"
+  },
+  {
+    "id": "event-code",
+    "title": "event or alarm code",
+    "means": "a code the machine writes when something happens, with its time"
+  },
+  {
+    "id": "counter",
+    "title": "counter",
+    "means": "a running count or total: operating hours, cycles, energy"
+  },
+  {
+    "id": "duration",
+    "title": "duration",
+    "means": "a length of time within a period: downtime, time in a state"
+  },
+  {
+    "id": "time",
+    "title": "time stamp",
+    "means": "the time a row or an event belongs to"
+  },
+  {
+    "id": "unit-id",
+    "title": "unit identifier",
+    "means": "which machine, turbine, tool or unit a row belongs to"
+  },
+  {
+    "id": "label",
+    "title": "label",
+    "means": "a recorded outcome or class: a failure, a fault kind, a good or bad run"
+  },
+  {
+    "id": "product-measure",
+    "title": "product measurement",
+    "means": "a measurement of the product, not of the machine: a thickness, a removal rate, a yield"
+  },
+  {
+    "id": "quality-flag",
+    "title": "data-quality flag",
+    "means": "a flag the logger sets on a value it doubts"
+  }
+]

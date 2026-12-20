@@ -1,0 +1,47 @@
+{
+  "short": "MetroPT-3 compressor",
+  "data": "one metro compressor, 7 months, 4 reported leaks",
+  "questions": [
+    5
+  ],
+  "machine": "air-compressor",
+  "part": "air circuit of a metro train's air production unit",
+  "parts": [
+    "air-tanks",
+    "air-lines"
+  ],
+  "goes_wrong": [
+    "leak"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "outcomes-only"
+  ],
+  "methods": [
+    "repeated-event",
+    "own-baseline"
+  ],
+  "method_notes": {},
+  "hypotheses": {
+    "H1": "shows",
+    "H2": "shows",
+    "H3": "warns",
+    "H4": "warns"
+  },
+  "review": [
+    "H1 and H2 are close to one result, not two: on days under load nearly all day the rest is a single reading of 10 s, the sampling floor.",
+    "The daily grain dilutes short windows: failure 2's window is 6.5 hours overnight across two days, and failure 4's is 4.5 hours.",
+    "H3 is rejected on the warning part alone: it warned for 0 of 4; its false-alert share, 16.5%, is under the 20% rejection line.",
+    "The 'alerts in the 14 days before' in out/h3-warnings.csv are not warnings; they fall on or just after high days that have no report (F3).",
+    "The git history does not show that the hourly rule (H4) was written before its test ran; from now on a rule is committed before its test is run."
+  ],
+  "rules_added": [
+    "detect-is-not-predict",
+    "reports-are-not-the-full-record"
+  ],
+  "rules_extended": [
+    "fix-the-decision-rule"
+  ]
+}

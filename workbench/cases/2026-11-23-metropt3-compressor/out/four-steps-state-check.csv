@@ -1,0 +1,4 @@
+state,readings,no_air_intake_signal_off_share,outlet_valve_signal_on_share,outlet_pressure_median
+off,829000,0.008,0.002,-0.01
+running offloaded,457356,0.023,0.034,-0.01
+under load,230592,0.997,0.981,9.05

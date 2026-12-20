@@ -1,0 +1,51 @@
+method,file,month,usable_hours,judged_hours,alerting_share
+autoencoder blind,apr-jul,2022-04,59,59,0
+autoencoder blind,apr-jul,2022-05,673,673,0
+autoencoder blind,apr-jul,2022-06,645,645,0.014
+autoencoder blind,apr-jul,2022-07,578,578,0.112
+autoencoder blind,jan-jun,2022-01,618,618,1
+autoencoder blind,jan-jun,2022-02,560,560,1
+autoencoder blind,jan-jun,2022-03,565,565,1
+autoencoder blind,jan-jun,2022-04,600,600,1
+autoencoder blind,jan-jun,2022-05,620,620,1
+autoencoder blind,jan-jun,2022-06,32,32,1
+autoencoder state,apr-jul,2022-04,59,59,0
+autoencoder state,apr-jul,2022-05,673,673,0.015
+autoencoder state,apr-jul,2022-06,645,645,0.029
+autoencoder state,apr-jul,2022-07,578,578,0.125
+autoencoder state,jan-jun,2022-01,618,618,1
+autoencoder state,jan-jun,2022-02,560,560,1
+autoencoder state,jan-jun,2022-03,565,565,1
+autoencoder state,jan-jun,2022-04,600,600,1
+autoencoder state,jan-jun,2022-05,620,620,1
+autoencoder state,jan-jun,2022-06,32,32,1
+iforest blind,apr-jul,2022-04,59,59,0
+iforest blind,apr-jul,2022-05,673,673,0.003
+iforest blind,apr-jul,2022-06,645,645,0.014
+iforest blind,apr-jul,2022-07,578,578,0.081
+iforest blind,jan-jun,2022-01,618,618,1
+iforest blind,jan-jun,2022-02,560,560,1
+iforest blind,jan-jun,2022-03,565,565,1
+iforest blind,jan-jun,2022-04,600,600,1
+iforest blind,jan-jun,2022-05,620,620,1
+iforest blind,jan-jun,2022-06,32,32,1
+iforest state,apr-jul,2022-04,59,59,0
+iforest state,apr-jul,2022-05,673,673,0
+iforest state,apr-jul,2022-06,645,645,0.012
+iforest state,apr-jul,2022-07,578,578,0.112
+iforest state,jan-jun,2022-01,618,618,1
+iforest state,jan-jun,2022-02,560,560,1
+iforest state,jan-jun,2022-03,565,565,1
+iforest state,jan-jun,2022-04,600,600,1
+iforest state,jan-jun,2022-05,620,620,1
+iforest state,jan-jun,2022-06,32,32,1
+rule: hourly watch,apr-jul,2022-04,59,0,
+rule: hourly watch,apr-jul,2022-05,673,660,0.212
+rule: hourly watch,apr-jul,2022-06,645,645,0.062
+rule: hourly watch,apr-jul,2022-07,578,578,0.123
+rule: hourly watch,jan-jun,2022-01,618,546,0.02
+rule: hourly watch,jan-jun,2022-02,560,560,0.041
+rule: hourly watch,jan-jun,2022-03,565,565,0.037
+rule: hourly watch,jan-jun,2022-04,600,600,0.025
+rule: hourly watch,jan-jun,2022-05,620,620,0.026
+rule: hourly watch,jan-jun,2022-06,32,32,0.031

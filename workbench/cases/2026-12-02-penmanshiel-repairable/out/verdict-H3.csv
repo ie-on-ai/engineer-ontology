@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,cannot_tell,-0.675,"MAE powerlaw_own 4.58, own_last_year 5.26; difference -0.68, bootstrap over turbines -1.75 to 0.30 (33 turbine-years)"

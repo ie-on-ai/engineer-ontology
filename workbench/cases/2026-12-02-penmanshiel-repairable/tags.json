@@ -1,0 +1,51 @@
+{
+  "short": "Penmanshiel wind farm",
+  "data": "fourteen turbines' status logs and ten-minute data over eight or nine years",
+  "questions": [
+    5
+  ],
+  "machine": "wind-turbine",
+  "part": "each turbine's fault stops in its status log",
+  "goes_wrong": [
+    "stop-or-alarm"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "repairable-system"
+  ],
+  "method_notes": {
+    "repairable-system": "Nelson's mean cumulative function, a power law fitted from commercial operation and after teething, Lewis-Robinson over age; each turbine's held years forecast against its own and the farm's constant rate and last year's count"
+  },
+  "hypotheses": {
+    "H1": "changed",
+    "H2": "beats",
+    "H3": "beats",
+    "H4": "beats",
+    "H5": "carries",
+    "H6": "relates",
+    "H7": "carries"
+  },
+  "review": [
+    "H1 said the rate keeps rising and measured a level: the held years show a step in 2022 and no rise within them; without the anemometer code the ratio is 1.168 against a line of 1.15, and the rule had no guard against the year-to-year swing",
+    "'The power law leaned its way on every comparison' was wrong: from commercial operation or with one scale for the farm it erred more than the turbine's own constant rate, and its edge after teething was a level, matched by the own rate raised by a fifth",
+    "H5 judged a point estimate on fourteen turbines (permutation p 0.005 confirms it); the bootstrap of H2 to H4 resamples turbines that share the same years",
+    "The power law's interval assumed Poisson counts; allowing for their spread, beta 1.26 (1.04 to 1.47)",
+    "'Turbine 04's rise is mechanical' and 'across the fleet' said more than the counts"
+  ],
+  "rules_added": [
+    "fit-after-teething",
+    "whole-record-for-a-trend"
+  ],
+  "rules_extended": [
+    "fix-the-decision-rule",
+    "plain-rival-with-the-same-shape",
+    "a-stop-is-not-a-failure",
+    "check-the-log-against-a-counter",
+    "split-the-catch-all"
+  ]
+}

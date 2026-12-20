@@ -1,0 +1,11 @@
+method,file,alerting_24h_before,alerting_inside,alerting_quiet_days
+autoencoder blind,jan-jun,1,1,1
+autoencoder blind,apr-jul,0.103,1,0
+autoencoder state,jan-jun,1,1,1
+autoencoder state,apr-jul,0.103,1,0.012
+iforest blind,jan-jun,1,1,1
+iforest blind,apr-jul,0.077,0.727,0.002
+iforest state,jan-jun,1,1,1
+iforest state,apr-jul,0.103,1,0
+rule: hourly watch,jan-jun,0,0.065,0.036
+rule: hourly watch,apr-jul,0.051,0.515,0.146

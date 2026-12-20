@@ -1,0 +1,51 @@
+{
+  "short": "Kelmarsh wind farm",
+  "data": "six turbines, ten-minute data and status logs over nine years",
+  "questions": [
+    3
+  ],
+  "machine": "wind-turbine",
+  "part": "each turbine's power output against its peers",
+  "goes_wrong": [
+    "fade"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "change-points"
+  ],
+  "method_notes": {
+    "change-points": "PELT in base R on each turbine's output against its peers, against a monthly chart"
+  },
+  "hypotheses": {
+    "H1": "alike",
+    "H2": "carries",
+    "H3": "beats",
+    "H4": "quiet",
+    "H5": "alike",
+    "H6": "carries",
+    "H7": "beats",
+    "H8": "quiet"
+  },
+  "review": [
+    "The cap was recorded, with its reason: the held years' log holds 1,403 rows of technical curtailment on turbine 4 (my 'nothing recorded it as a cap' rested on the known years' census)",
+    "'A cap, not a loss of efficiency' was too strong: turbine 4 also fell short below 1 MW",
+    "The others' residuals rose by up to 0.046 while turbine 4 was down, because it is in their peers' median",
+    "H6 sits at its line: 0.633, redraws 0.600 to 0.667; 0.792 without turbines 4 and 6",
+    "The census of the known part was carried into findings about the held part; the rule census-the-events is extended"
+  ],
+  "rules_added": [
+    "where-the-shortfall-sits",
+    "names-from-what-was-read"
+  ],
+  "rules_extended": [
+    "one-series-check",
+    "compare-the-measures-before-judging-elsewhere",
+    "census-the-events",
+    "check-a-signal-the-part-cannot-move"
+  ]
+}

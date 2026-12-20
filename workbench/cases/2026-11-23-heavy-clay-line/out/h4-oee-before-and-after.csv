@@ -1,0 +1,3 @@
+days_used,days_before,days_after,median_oee_before,median_oee_after,difference,rank_sum_p
+planned time of 12 h or less,50,43,0.6642,0.6664,0.0022,0.52
+all days,62,43,0.6083,0.6664,0.0581,0.269

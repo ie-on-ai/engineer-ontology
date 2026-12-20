@@ -1,0 +1,3 @@
+file,rows,first_day,last_day,days,columns_in_header
+DowntimeDataset_afterLSS.csv,540,2026-01-30,2026-04-03,45,1011
+OEEdataset_afterLSS.csv,43,2026-01-30,2026-04-03,43,13

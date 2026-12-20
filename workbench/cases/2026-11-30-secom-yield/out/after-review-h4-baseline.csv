@@ -1,0 +1,4 @@
+what,passes,flagged,share
+"known passes, random ten folds (no drift)",967,68,0.07
+"known passes, scored by their own model",967,77,0.08
+held passes (H4),496,57,0.115

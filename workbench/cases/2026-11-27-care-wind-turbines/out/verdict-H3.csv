@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H3,supported,0.9237,"share of (normal file, part) pairs with |peer score| <= 2: 0.924 over 46 files and 2568 pairs (supported >= 0.90, rejected <= 0.85)"

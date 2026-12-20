@@ -1,0 +1,25 @@
+{
+  "short": "Made-up press-blank",
+  "data": "made-up data",
+  "questions": [
+    2
+  ],
+  "machine": "press",
+  "part": "a part",
+  "goes_wrong": [
+    "drift"
+  ],
+  "faults_from": [
+    "in-service"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "threshold"
+  ],
+  "method_notes": {},
+  "hypotheses": {},
+  "review": [],
+  "rules_added": []
+}

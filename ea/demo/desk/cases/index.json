@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "id": "pump-seal",
+      "title": "Pump 7: does the load show a seal leak before anyone reports it?",
+      "question": 2,
+      "dataset": "pump-a",
+      "status": "done",
+      "findings": [
+        {
+          "id": "F1",
+          "statement": "The 4 days with a reported leak lie above every ordinary day, and so do 6 days that nobody reported."
+        }
+      ]
+    }
+  ]
+}

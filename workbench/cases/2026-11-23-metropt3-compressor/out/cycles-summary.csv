@@ -1,0 +1,5 @@
+measure,1%,25%,50%,75%,99%
+"time under load, s",10,109,129,139,1349
+"rest before the next load, s",10,684,1050,1339,2319
+"panel pressure TP3 when the load starts, bar",4.44,8.06,8.1,8.14,10.06
+"highest TP3 while under load, bar",5.81,10.05,10.11,10.16,10.23

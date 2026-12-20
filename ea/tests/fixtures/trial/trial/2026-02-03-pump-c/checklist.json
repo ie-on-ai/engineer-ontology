@@ -1,0 +1,8 @@
+{
+  "items": [
+    {"id": "c1", "text": "The plan checks whether the peer shares a supply line.", "from": {"review": 1}}
+  ],
+  "dropped": [
+    {"from": {"review": 2}, "why": "a slip in a script, which no plan can foresee"}
+  ]
+}

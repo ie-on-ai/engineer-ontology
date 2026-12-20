@@ -1,0 +1,19 @@
+{
+  "domain": "rail-utilities",
+  "parts": {
+    "ko": [
+      "전동 스크류 압축기",
+      "공기 탱크·제동 공압계",
+      "윤활유 계통"
+    ],
+    "en": [
+      "electric screw compressor",
+      "air tanks and brake pneumatic circuit",
+      "oil lubrication circuit"
+    ]
+  },
+  "mechanism": {
+    "ko": "전동차 탑재 전동기와 스크류 압축기가 부하 충진, 일정 시간의 무부하 운전, 휴지 단계를 반복하며 제동·현가·출입문용 공기 탱크를 약 10 bar로 유지한다. 공기 누설과 윤활유 누설은 운전 단계별 압력 궤적, 오일 온도, 모터 전류 부하율을 변화시킨다.",
+    "en": "An onboard electric motor and screw compressor cycle through load, timed offloaded run-on, and rest phases to hold the train's brake, suspension, and door reservoirs near 10 bar. Air and oil leaks alter pressure trajectories, oil temperature, and motor-current duty within and across operating phases."
+  }
+}

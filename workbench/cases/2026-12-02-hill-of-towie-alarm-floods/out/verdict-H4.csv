@@ -1,0 +1,2 @@
+hypothesis,verdict,deciding_number,deciding_text
+H4,rejected,-0.0021,AUC episode 0.8497 against trigger 0.8518 over 7474 held stops (637 long); bootstrap of the difference -0.0067 to 0.0025

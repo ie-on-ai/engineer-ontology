@@ -1,0 +1,213 @@
+#+title: Metro train compressor: do the reported air leaks show beforehand, and what should the operator watch?
+#+date: 2026-11-23
+
+# Every number in this document comes from a file under out/, except facts quoted from the dataset's description.
+# The structured twin is case.json. Status: done.
+
+Data: Davari, N., Veloso, B., Ribeiro, R., & Gama, J. (2023). MetroPT-3 Dataset. UCI Machine Learning Repository. https://doi.org/10.24432/C5VW3R. CC BY 4.0.
+
+* 1. Context
+** The equipment and the question
+The air production unit of a metro train in service. Question 5 of the five: how do we keep it running as usual? Here: do the air leaks the operator reported show in the machine's own signals, do they show beforehand, and what should be watched.
+
+** Background: how a compressed-air unit works, in school physics
+Added after the case was finished. This is general knowledge about how such equipment works, not something this dataset showed, and no source was read for it here.
+
+- *A tank holds air under pressure.* The compressor pushes air into a reservoir. In a tank of fixed size at a steady temperature, the pressure goes up and down with the amount of air inside: more air in, higher pressure. In the record: the reservoir and line pressures.
+- *The train uses the air.* Brakes, doors and suspension take air out, so the pressure falls between fillings.
+- *The unit switches itself.* When the pressure falls to a lower level the compressor goes under load and pumps; when it reaches an upper level it stops pumping. So the record is a chain of load, rest, load, rest. In the record: motor current, which is higher when the motor works against the pressure than when it idles.
+- *A leak is a user that never stops.* With a leak, air leaves all the time. During a rest the pressure falls faster, so the rest is shorter. During a load part of what is pumped escapes, so the load is longer. If the leak takes air as fast as the compressor delivers it, the upper level is never reached and the compressor stays under load.
+- *Squeezing air warms it.* A bicycle pump gets warm for the same reason. More time under load means more heat to carry away. In the record: oil temperature.
+
+*What this background leads one to expect, and what the case found:*
+| Expectation | In the case |
+|---+---|
+| During a leak the compressor is under load for more of the time | Borne out: inside the reported windows it is under load 97% to 99% of the time (F1) |
+| During a leak the rests between loads are shorter | Borne out, though on the heavy days the rest sits at the shortest time the record can show (F1) |
+| A leak that grows slowly shows first as rests getting a little shorter, days ahead | Not borne out: neither a daily nor an hourly watch gave notice (F2, F4). Either these leaks opened quickly, or the measures were too coarse to see a small one |
+
+** Terms
+- *Limits.* The unit's own control levels: it goes under load when pressure falls to about 8.2 bar, and a low-pressure switch acts below 7 bar (data description). No limits are given for current or temperature.
+- *Under load.* Motor current of 5 A or more.
+- *Load cycle.* One stretch under load and the rest that follows, until the next load starts.
+- *Usable day.* A day with at least 12 hours of record.
+
+** How the data was collected
+Logged by a device on the train. The description says once a second; the file holds every tenth reading (=out/census-file.csv=).
+
+** What the file really holds (census)
+| Item | Value | File |
+|---+---+---|
+| Rows, signals | 1,516,948 rows, 15 signals | =out/census-file.csv= |
+| Period | 2020-02-01 00:00 to 2020-09-01 03:59 | =out/census-file.csv= |
+| Interval between rows | 10 s in 88.2%; shorter in 8.5%; longer in 3.1% | =out/census-file.csv= |
+| Backward steps in time | 0 | =out/census-file.csv= |
+| Hours of record / hours in the span | 4,206 / 5,116 | =out/census-file.csv= |
+| Gaps over an hour | 160, the longest 48 hours | =out/census-gaps.csv= |
+| State by motor current | off 54.65%, offloaded 30.15%, under load 15.20% | =out/census-state.csv= |
+| Days / usable days | 212 / 191 | =out/days-count.csv= |
+
+** Reach: what the file misses
+Whether the train was in service, where it was, and any maintenance other than the four notes. No time zone.
+
+** Event census
+| Source | Covered? |
+|---+---|
+| The operator's failure reports | covered: four air leaks, each with data inside its window (=out/census-events.csv=); transcribed into =events.csv= |
+| Maintenance | partly: a date for three of the four; one date is written inconsistently in the source and is read as 30 May |
+| Other events (service, inspections, part changes) | not covered |
+| Traces in the data itself | gaps in the record (=out/census-gaps.csv=) |
+
+** Inferred meanings (not documented)
+In =case.json= under =inferred=: the under-load threshold, the every-tenth-reading file, and the second failure's maintenance date.
+
+** Unit of analysis (proposal, for the author to confirm)
+The load cycle.
+
+[[file:figures/a-load-cycle.png]]
+
+Forty-five minutes on 2020-02-10, a day picked by a fixed rule and far from any reported failure. What a cycle is not: it is not a day, and it is not a compressor start (the motor also runs offloaded).
+
+| Measure, per cycle | 1% | 25% | median | 75% | 99% |
+|---+---+---+---+---+---|
+| Time under load, s | 10 | 109 | 129 | 139 | 1,349 |
+| Rest before the next load, s | 10 | 684 | 1,050 | 1,339 | 2,319 |
+| Panel pressure when the load starts, bar | 4.44 | 8.06 | 8.10 | 8.14 | 10.06 |
+| Highest panel pressure under load, bar | 5.81 | 10.05 | 10.11 | 10.16 | 10.23 |
+
+Source: =out/cycles-summary.csv=; 12,500 cycles (=out/cycles-count.csv=).
+
+** Checks of that definition
+- The under-load threshold was checked against two signals it does not use: in rows at 5 A or more the outlet-valve signal is active in 98.1%, and the compressor pressure has a median of 9.05 bar against about zero otherwise (=out/census-state.csv=).
+- Loads start at a median panel pressure of 8.10 bar, close to the 8.2 bar the description gives.
+
+* 2. Hypotheses, tests and verdicts
+Three hypotheses, agreed with the author (=checkpoint.md= §4 and §7). The rules were fixed before any failure window was looked at and are written at the top of =scripts/10-tests.R=. Verdicts are assembled from =out/verdict-H*.csv=.
+
+| # | Statement | Deciding number | Verdict | Evidence |
+|---+---+---+---+---|
+| H1 | During a reported leak the compressor works more | 3 of 4 failures at 1.5 times baseline or more (needs 3) | supported | =out/h1-h2-by-failure.csv= |
+| H2 | During a reported leak the rest between loads is shorter | 3 of 4 failures at two thirds of baseline or less (needs 3) | supported | =out/h1-h2-by-failure.csv= |
+| H3 | A daily watch would have warned beforehand without many false alerts | warned for 0 of 4 (rejected at 1 or fewer); fires on 16.5% of quiet days (needs 5% or less) | rejected | =out/h3-warnings.csv=, =out/h3-summary.csv= |
+
+** A finer grain, tested afterwards
+After the daily tests the author said to go on with a finer grain. H4's rule was written in =checkpoint.md= §8 before any hourly value was computed. It was amended once the same day, still before any hourly value, when a unit test on made-up numbers showed the first wording collapses (§8 records this). The git history cannot show that order: the rule and the test were not committed before the test was run, so this rests on the record in §8. From now on a rule is committed before its test runs.
+
+| # | Statement | Deciding number | Verdict | Evidence |
+|---+---+---+---+---|
+| H4 | An hourly watch would have warned in the 24 hours before the reported start, without many false alerts | warned for 1 of 4 (rejected at 1 or fewer); a sustained alert begins on 26.5% of quiet days (rejected above 20%) | rejected | =out/h4-by-failure.csv=, =out/h4-summary.csv= |
+
+Four failures is very few, and 3 of 4 is a low bar by count.
+
+How much these verdicts are worth, found in review after the run; no rule was changed:
+- *H1 and H2 are close to one result, not two.* On days with the compressor under load nearly all day, the "rest" is a single reading below 5 A between very long loads: 10 s, the sampling floor, where 12.8% of all rests lie (=out/rest-at-sampling-floor.csv=). Only failure 4 gives a resolved rest.
+- *The daily grain dilutes short windows.* The rule takes whole days. Failure 2's window is 6.5 hours overnight across two days, and failure 4's is 4.5 hours.
+- *H3 is rejected on the warning part alone.* It warned for 0 of 4. Its false-alert share, 16.5%, misses the 5% needed for support but is under the 20% rejection line.
+- *The "alerts in the 14 days before" in =out/h3-warnings.csv= are not warnings.* They fall on or just after high days that have no report (F3).
+
+* 3. Findings
+One compressor, four reported failures. Patterns, not causes.
+
+** F1. Three of four reported leaks pass the daily-grain test; inside the reported windows all four show
+| Failure | Under-load share, window days | Baseline | Times | Inside the reported window |
+|---+---+---+---+---|
+| 1 (2020-04-18, 24 h) | 0.987 | 0.088 | 11.24 | 0.986 |
+| 2 (2020-05-29 to 05-30, 6.5 h) | 0.242 | 0.174 | 1.39 | 0.991 |
+| 3 (2020-06-05 to 06-07, 52.5 h) | 0.988 | 0.166 | 5.96 | 0.991 |
+| 4 (2020-07-15, 4.5 h) | 0.467 | 0.126 | 3.70 | 0.967 |
+
+Source: =out/h1-h2-by-failure.csv= for the tested columns; =out/under-load-inside-windows.csv= for the last column, which was read after the tests. Inside the reported hours the compressor is under load 97% to 99% of the time in all four. The daily grain hid the second leak and understated the fourth.
+
+Median rest between loads, window days against baseline: 10 s against 1,376 s, 1,085 s against 753 s, 10 s against 753 s, 327 s against 957 s. The two values of 10 s are the sampling floor.
+
+[[file:figures/h2-rest-time-by-day.png]]
+
+** F2. This daily watch did not fire in the 3 days before any of the four reported leaks
+On those days the under-load share is between 0.00 and 0.16, like any other day; on the first reported day it is 0.99, 0.15, 0.63 and 0.47 (=out/h3-days-around-failures.csv=). The watch fires on 21 of 127 quiet days, 16.5% (=out/h3-summary.csv=), clustered in March (9 of 28), May (6 of 18) and June (5 of 13) (=out/h3-quiet-alerts-by-month.csv=). This is one rule on one measure at a daily grain. Whether anything moves within the day before a leak was not tested.
+
+[[file:figures/h1-h3-under-load-share-by-day.png]]
+
+** F3. Eight days look like the reported leaks but have no report (described, read after the tests)
+| Day | Under-load share |
+|---+---|
+| 2020-03-12 | 0.562 |
+| 2020-03-29 | 1.000 |
+| 2020-04-12 | 0.636 |
+| 2020-05-13 | 0.440 |
+| 2020-05-20 | 0.964 |
+| 2020-06-22 | 0.483 |
+| 2020-06-23 | 1.000 |
+| 2020-06-24 | 1.000 |
+
+Source: =out/days-under-load-40pct-or-more.csv=. The 0.4 line was drawn after seeing the data. The watch fired on all eight, and seven of them were counted as quiet days, so they are a third of its 21 false alerts. Whether these are leaks that were not reported or something else cannot be told from the file.
+
+** F4. An hourly watch does not give a day's notice either, and it is noisier
+| Failure | Sustained alert begins, relative to the reported start | Counted as a warning by the rule |
+|---+---+---|
+| 1 | in the hour of the start (the report gives a date only) | no |
+| 2 | half an hour before | no |
+| 3 | 1 hour before; not confirmed until after the start | no |
+| 4 | 14.5 hours before | yes |
+
+Source: =out/h4-sustained-alerts-around-failures.csv=, =out/h4-by-failure.csv=. A warning needs both hours of the sustained alert to end before the reported start, since a sustained alert is only known when its second hour closes.
+
+- *The count of 1 of 4 depends on that strict reading; the verdict does not.* Counting any sustained alert that begins before the start gives 3 of 4, but a sustained alert begins on 35 of 132 quiet days, 26.5%, which is above the rejection line by itself (=out/h4-looser-reading.csv=, =out/h4-summary.csv=). Without the high days that have no report it is 32 of 126, 25.4%.
+- *The one warning rests on a thin baseline.* Only 15 of the 24 hours before failure 4 could be judged, and 14 of them alert (=out/h4-by-failure.csv=). Whether those hours are an early sign or a late report cannot be told.
+- The median hour has an under-load share of 0.10 and the median threshold is 0.15 (=out/h4-hours-summary.csv=).
+
+* 4. Actions and advice
+| # | Advice | From |
+|---+---+---|
+| A1 | On this compressor the under-load share marks heavy loading that coincided with all four reported leaks. Use it as a sign that something is wrong now, and measure it over hours, not whole days. | F1 |
+| A2 | Neither the daily nor the hourly watch on the under-load share gave usable notice of these four leaks: the hourly one marks the start within about an hour for three, and 14.5 hours before for one. Plan for a fast response to a leak, not for a planned repair from a trend in this measure. | F4 |
+| A3 | Ask the operator about the eight high days with no report, starting with 2020-03-29, 05-20, 06-23 and 06-24. They were picked after seeing the data. | F3 |
+| A4 | A threshold built on the previous 14 days is pulled up by a run of elevated days (to 0.56 after 2020-05-13 to 05-20, from about 0.10). Leave flagged days out of the baseline. | F3 |
+| A5 | A watch that compares each hour with the recent past fires on about one quiet day in four here. The leaks are far outside the ordinary range, so a watch on a fixed high level held for some hours is the next thing to test, with its level fixed before looking at more data. | F4 |
+
+* 5. Open items
+In =case.json= under =open_items=: the eight high days, the second reported leak at the daily grain, whether the 14.5 hours before failure 4 are an early sign or a late report, whether a fixed-level watch would do better, whether the train was in service, what the maintenance did.
+
+* 6. About the data itself
+- Real operating equipment with named signals and the operator's own failure reports, CC BY 4.0.
+- The file is every tenth reading; the documentation says every reading.
+- 160 gaps of more than an hour; 191 of 212 days are usable.
+- The source's failure table has two inconsistencies; one maintenance date is read as 30 May.
+
+* 7. Reading one parameter in its context: the four steps
+Described after the tests (2026-11-28). Nothing here changes a rule, a verdict or a finding. The scripts are =scripts/39-four-steps-helpers.R=, =scripts/40-four-steps.R=, =scripts/41-four-steps-sensitivity.R= and =scripts/42-four-steps-figures.R=; they write new files only. The parameter is the pressure in the air tank (the panel pressure, TP3). The case never read it by steps, so here each step is checked against this data and where it does not hold the way it did for a power transistor, it says so.
+
+[[file:figures/four-steps.png]]
+
+*Step 1. Find the context that sets the parameter, and the stretches of time where it holds.* The unit works in three states and the pressure means something different in each: off, running without load, under load. The state is read from the motor current: under 1 A is off, 5 A or more is under load, between is running without load. The record falls into 10,401 off stretches, 18,841 running-without-load stretches and 12,500 under-load stretches (=out/four-steps-state-runs.csv=). A typical under-load stretch is 119 s long, 13 readings; the longest is 62.05 hours. The state was checked against two signals it does not use (=out/four-steps-state-check.csv=): while under load, the signal that says no air is being taken in is off in 0.997 of readings (the unit is taking in air), the signal that opens the compressor's outlet valve is on in 0.981, and the compressor's own outlet pressure has a median of 9.05 bar; off, that pressure is -0.01 bar. The state means what it says.
+
+*Step 2. Inside each stretch, find the steady part.* Here the step does not hold as it did for the transistor. The pressure is not flat in any state. While under load it climbs by about two bar in each stretch (median 8.27 bar at the start of a stretch, 10.12 at the end; =out/four-steps-stretch-fit.csv=), and the motor current creeps from 5.81 A to 6.18 A as it climbs. What is steady is the rate: a straight line through a stretch's pressure explains a median 0.99 of its movement (0.932 of 10,808 stretches above 0.95), with a median slope of 0.0167 bar per second (quartiles 0.0153 to 0.018). While off, pressure falls slowly at a median of 0.00153 bar per second over 10,230 stretches (=out/four-steps-off-fit.csv=). So for a parameter that is meant to ramp, the steady part is a straight stretch and the thing to read is its slope.
+
+*Step 3. Treat ramps and switching apart, and record how they were cut.* Every cut is in =out/four-steps-cuts.csv=; what each removed is in =out/four-steps-readings-kept.csv=:
+- The first reading of every under-load stretch is left out (12,500 readings). It is the unit still spinning up: the median motor current is 5.585 A at that reading and 5.81 A at the next, and the compressor's outlet pressure is 7.629 bar against 8.722 bar (=out/four-steps-switch-ramp.csv=).
+- Under-load stretches with fewer than 8 readings after that cut get no line of their own: 1,692 of 12,500. They still count in the pooled rate below.
+- Neighbouring readings more than 15 s apart are not paired: 4 pairs. The pooled rate uses 205,837 pairs.
+- Readings that are not under load are not used for the rise rate at all: 1,286,356 of 1,516,948.
+After the unit comes off load it keeps running without load, at about 3.8 A. The oil temperature does not settle in any state (59.65 C at the first reading under load, 64.55 C at the eighth, 70.225 C at the first reading after it); it was not read here, and what it would need is a step of its own.
+
+*Step 4. Only then look for the anomaly.* The pressure's rise rate while under load, pooled over each day, is 0.0164 bar per second on the middle quiet day, with half the quiet days between 0.0155 and 0.0176 (141 quiet days; =out/four-steps-ordinary-days.csv=). Inside the four reported leaks it is almost nothing (=out/four-steps-rise-rate-by-failure.csv=):
+| Failure | Rise rate in the reported window, bar per second | Median of the baseline days | Window over baseline |
+|---+---+---+---|
+| 1 | 0.00000776 | 0.0154 | 0.0005 |
+| 2 | 0.0000723 | 0.0135 | 0.0054 |
+| 3 | 0.000046 | 0.0146 | 0.0032 |
+| 4 | 0.000134 | 0.0159 | 0.0084 |
+The unit is under load and the tank pressure does not rise. In the picture, three hours inside the third reported leak sit near 8 bar while the ordinary day's pressure saws up and down (=out/four-steps-instance-summary.csv=, the series itself is raw data and is kept in the cache). This is a different thing from the under-load share of F1: the rate is measured only over the readings that are under load, so a unit that is under load all day can still show an ordinary rate, and these windows do not. It also did not give notice: on the four days before each reported leak the rate is between 0.0101 and 0.018 bar per second on the days that can be judged (=out/four-steps-days-before.csv=), as on any other day.
+
+On the eight high days with no report (F3), the daily rate is between 0 and 0.00206 bar per second, about 13% of the ordinary median at most (=out/four-steps-eight-days.csv=). Nine quiet days have a rate under 0.005, seven of them among those eight (=out/four-steps-ordinary-days.csv=). So these days look like the reported leaks in this second respect too. This is a description. It does not say they were leaks.
+
+*Do the cuts decide the answer?* Each cut moved alone (=out/four-steps-sensitivity.csv=, picture below). The unmoved row reproduces the main script's own files; the script stops if it does not.
+- First readings left out, 0, 2 or 3 instead of 1: the four window rates stay between 0.00000635 and 0.000141 bar per second, and the largest is 0.0082 to 0.0087 of the ordinary rate.
+- Readings needed for a line, 4 or 12: nothing changes in the windows. At 16 the median slope of the lines drops from 0.0167 to 0.0112, because only the 1,020 longest stretches are left and many of them lie in leaks; the line count is not a cut to push high.
+- Neighbour distance 11 s or 30 s: no change worth stating.
+- Under-load threshold: at 4.5 A the largest window rate is 0.0064 of the ordinary rate; at 5.5 A it rises to 0.058, because the median current under load inside the reported windows is 5.53 to 5.71 A against 5.86 A over the whole record (=out/four-steps-rise-rate-by-failure.csv=), and the threshold then breaks the long stretches into many short ones. Even so the windows stay under 6% of the ordinary rate. The threshold is the one cut in this case that is close to the data it is judging.
+
+[[file:figures/four-steps-cuts-moved.png]]
+
+*What this means for the committed findings, reported and not rewritten.* Nothing is contradicted. F1 stands (the unit works hard during all four reported leaks). New: in the same windows the pressure does not rise while under load, which is a stronger and different sign, and it shows on the eight high days of F3 as well. H3 and H4 are not reopened: the new measure does not give notice at the daily grain either (a first look only; an hourly watch on it is not tested and its rule would have to be fixed first).
+
+*Plain summary.* Reading the tank pressure in its context took four steps. The state of the unit comes first (off, running without load, under load, from the motor current, checked against two other signals). Inside the under-load stretches the pressure is not steady: it climbs about two bar in a straight line, so the steady thing is the rate of climb (0.0167 bar per second at the median). The first reading of each stretch, where the unit is still spinning up, is set apart, and the stretches too short for a line are kept out of the per-stretch fit. Only then the anomaly: in the four reported leaks the pressure hardly rises while the unit is under load (under 1% of the ordinary rate in all four, in the main reading), and the same shows on seven or eight of the high days nobody reported. Moving each cut leaves that picture, with one exception that matters: the under-load threshold sits close to the current seen during the leaks. What the steps could not do: find a flat level for the pressure, read the oil temperature (it does not settle in any state), say what the unreported high days were, or show the leaks beforehand.

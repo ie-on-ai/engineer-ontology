@@ -1,0 +1,7 @@
+item,value
+quiet days judged,141
+"median daily rise rate on quiet days, bar per second",0.0164
+25th percentile,0.0155
+75th percentile,0.0176
+quiet days with a rise rate under 0.005 bar per second,9
+"of those, days among the eight high days with no report",7

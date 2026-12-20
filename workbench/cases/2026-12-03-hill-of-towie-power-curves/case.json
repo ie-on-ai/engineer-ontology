@@ -1,0 +1,214 @@
+{
+  "id": "2026-12-03-hill-of-towie-power-curves",
+  "title": "Hill of Towie wind farm: is each turbine running the same as its peers? Each turbine-month's power curve taken as one curve, by its depth among the farm's curves of the same month",
+  "question": 3,
+  "status": "done",
+  "dataset": "hill-of-towie-wind-farm",
+  "context": {
+    "equipment": "21 Siemens SWT-2.3-82 wind turbines (2,300 kW rated) at Hill of Towie, Scotland",
+    "process": "Each turbine waits below about 3 to 4 m/s, climbs steeply in power to about 13 m/s and holds rated power above it; stopped or held down at times",
+    "data_reach": {
+      "collected": "Ten-minute power, wind speed and setpoint of all 21 turbines, January 2016 to December 2020 (2019 and 2020 held back), and the downtime file",
+      "how": "The SCADA system's ten-minute aggregates, published as monthly CSVs in yearly zips; 120 members fetched by range requests for this case",
+      "misses": "Why a curve changed: no maintenance or sensor record for these years; held-down output not marked by the setpoint"
+    },
+    "limits": [
+      {
+        "signal": "setpoint",
+        "kind": "none",
+        "note": "Rated power 2,300 kW marks a period as not curtailed; the fences (1.5 widths) and the boxplot's 1.5 interquartile ranges are the methods' standard rules."
+      }
+    ],
+    "events": [
+      {
+        "source": "downtime file",
+        "status": "covered both sides, read before by the alarm-floods case; used as a condition"
+      },
+      {
+        "source": "maintenance, part and sensor changes",
+        "status": "not in the data"
+      }
+    ]
+  },
+  "inferred": [
+    {
+      "meaning": "The setpoint under rated power marks curtailment",
+      "basis": "turbines 16 and 17 have it under 2,300 kW in 62.6% and 37.8% of periods, most turbines in 0.8% to 4.7% (out/census-turbines.csv)"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Most turbines keep their curve from month to month as their peers do: few turbine-months are flagged (E1).",
+      "prediction_if_true": "10% of judged turbine-months flagged or fewer.",
+      "prediction_if_false": "20% or more.",
+      "decision_rule": "Judged: January 2019 to December 2020, each turbine against its usual curve of 2016 to 2018, among the month's deviation curves (scripts/03-unit.R: bins of 0.5 m/s from 3 to 15 m/s, at least 10 counting periods a bin; a turbine missing more than 4 bins not judged that month; bins every judged turbine has). Flag: the functional boxplot's outlier rule (deepest half's band, fences at 1.5 times its width). Supported: the share flagged 0.10 or less. Rejected: 0.20 or more. Cannot tell otherwise. Rehearsal: 0.109 and 0.163.",
+      "status": "tested"
+    },
+    {
+      "id": "H2",
+      "statement": "A flag marks a lasting change, not noise: a flagged turbine is flagged again the next month far more often than turbine-months in general (E2).",
+      "prediction_if_true": "Repeat share 3 times the base rate or more, on 10 or more flagged pairs and 3 or more turbines.",
+      "prediction_if_false": "1.5 times or less.",
+      "decision_rule": "Judged: January 2019 to December 2020, each turbine against its usual curve of 2016 to 2018, among the month's deviation curves (scripts/03-unit.R: bins of 0.5 m/s from 3 to 15 m/s, at least 10 counting periods a bin; a turbine missing more than 4 bins not judged that month; bins every judged turbine has). Flag: the functional boxplot's outlier rule (deepest half's band, fences at 1.5 times its width). Of the flagged turbine-months with a judged next month on the same turbine, the share flagged again, over the share of all judged turbine-months flagged. Supported: 3 or more, with 10 or more such pairs and flags on 3 or more turbines. Rejected: 1.5 or less. Cannot tell otherwise. Rehearsal: 6.54 (21 pairs) and 5.05 (34 pairs), 7 turbines flagged in each.",
+      "status": "tested"
+    },
+    {
+      "id": "H3",
+      "statement": "The curve's shape catches changes a single number misses: a real share of the functional flags is not flagged by the plain rival (E3).",
+      "prediction_if_true": "A quarter or more of the functional flags missed by the plain rival.",
+      "prediction_if_false": "A tenth or less.",
+      "decision_rule": "Judged: January 2019 to December 2020, each turbine against its usual curve of 2016 to 2018, among the month's deviation curves (scripts/03-unit.R: bins of 0.5 m/s from 3 to 15 m/s, at least 10 counting periods a bin; a turbine missing more than 4 bins not judged that month; bins every judged turbine has). Flag: the functional boxplot's outlier rule (deepest half's band, fences at 1.5 times its width). The plain rival: each deviation curve's mean over the bins, flagged beyond 1.5 interquartile ranges among the month's means. Supported: the share of functional flags the rival does not flag 0.25 or more. Rejected: 0.10 or less. Cannot tell otherwise, or with fewer than 10 functional flags. Rehearsal: 0.32 (8 of 25) and 0.13 (5 of 38).",
+      "status": "tested"
+    },
+    {
+      "id": "H4",
+      "statement": "A deviation shows most at mid wind, 8 to 12 m/s, where the curve is steepest (E4).",
+      "prediction_if_true": "Two thirds of flags or more with the mid-wind deviation the largest.",
+      "prediction_if_false": "A third or less (what chance across three bands gives).",
+      "decision_rule": "Judged: January 2019 to December 2020, each turbine against its usual curve of 2016 to 2018, among the month's deviation curves (scripts/03-unit.R: bins of 0.5 m/s from 3 to 15 m/s, at least 10 counting periods a bin; a turbine missing more than 4 bins not judged that month; bins every judged turbine has). Flag: the functional boxplot's outlier rule (deepest half's band, fences at 1.5 times its width). For each flagged turbine-month, the mean absolute deviation below 8 m/s, from 8 to 12 and above 12 (over the bins used). Supported: the mid band's the largest in 0.667 of flags or more. Rejected: 0.333 or less. Cannot tell otherwise, or with fewer than 10 flags. Rehearsal: 0.84 and 0.63.",
+      "status": "tested"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "hypothesis": "H1",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T2",
+      "hypothesis": "H2",
+      "script": "scripts/20-test.R",
+      "output": "out/test-numbers.csv"
+    },
+    {
+      "id": "T3",
+      "hypothesis": "H3",
+      "script": "scripts/20-test.R",
+      "output": "out/test-turbine-months.csv"
+    },
+    {
+      "id": "T4",
+      "hypothesis": "H4",
+      "script": "scripts/20-test.R",
+      "output": "out/test-flagged-turbines.csv"
+    }
+  ],
+  "verdicts": [
+    {
+      "hypothesis": "H1",
+      "verdict": "cannot_tell",
+      "deciding_number": 0.1987,
+      "deciding_text": "90 of 453 judged turbine-months flagged",
+      "test": "T1"
+    },
+    {
+      "hypothesis": "H2",
+      "verdict": "supported",
+      "deciding_number": 3.666,
+      "deciding_text": "next month flagged too in 0.728 of 81 pairs against a base rate of 0.199; flags on 11 turbines",
+      "test": "T2"
+    },
+    {
+      "hypothesis": "H3",
+      "verdict": "supported",
+      "deciding_number": 0.3444,
+      "deciding_text": "31 of 90 functional flags not flagged by the plain rival",
+      "test": "T3"
+    },
+    {
+      "hypothesis": "H4",
+      "verdict": "supported",
+      "deciding_number": 0.8111,
+      "deciding_text": "73 of 90 flags with the mid-wind deviation the largest",
+      "test": "T4"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "statement": "Three turbines (11, 15 and 19) ran well below their own usual curve, against their peers, for many months from mid-2019 (H2 as ruled): over their judged months 55 to 82 kW below the farm's median deviation, up to 208 kW at mid wind in flagged months; each repeated its flags 1.28 to 1.41 times its own rate. Over the rest of the farm a flag did not mark a lasting change: shuffled within turbines, the pooled ratio is already about 3 (found in review).",
+      "tests": [
+        "T2"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/test-flagged-turbines.csv",
+        "out/review-h2.csv",
+        "out/review-h2-turbines.csv",
+        "out/review-net-of-farm.csv"
+      ]
+    },
+    {
+      "id": "F2",
+      "statement": "The curve's shape caught changes a monthly mean missed (H3 as ruled), but on two turbines and at the chosen fence and usual window only; against a rival that sees three bands of the curve it sits at its line (found in review).",
+      "tests": [
+        "T3"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-variants.csv",
+        "out/review-h3-h4.csv"
+      ]
+    },
+    {
+      "id": "F3",
+      "statement": "Deviations sat mostly at mid wind (H4), 8 to 12 m/s, where the curve is steepest and most changes would show; H4 says where, not why.",
+      "tests": [
+        "T4"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-h3-h4-turbines.csv"
+      ]
+    },
+    {
+      "id": "F4",
+      "statement": "Whether most turbines keep their curve could not be told (H1, 0.1987 against lines of 0.10 and 0.20); the whole farm ran about 29 kW below its 2016 to 2018 usual in 2019 and 2020.",
+      "tests": [
+        "T1"
+      ],
+      "evidence": [
+        "out/test-numbers.csv",
+        "out/review-farm-drift-summary.csv"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "finding": "F1",
+      "action": "Watch each turbine's monthly curve against its own usual one among its peers of the same month, and judge a repeat against the turbine's own flag rate, not the farm's."
+    },
+    {
+      "id": "A2",
+      "finding": "F2",
+      "action": "Judge the whole curve with a rival that sees its bands, and set the usual window so that it holds no known step."
+    },
+    {
+      "id": "A3",
+      "finding": "F4",
+      "action": "Re-centre the usual curve each year on the farm's own drift, or judge only among peers."
+    }
+  ],
+  "open_items": [
+    {
+      "item": "What changed on turbines 11, 15 and 19 in the summer of 2019.",
+      "why_data_cannot_answer": "No maintenance record. New hypothesis: their curves against a wind reading the change could not touch (a neighbour's anemometer, or a met mast) show no shortfall, which would put the change in the wind reading."
+    },
+    {
+      "item": "Whether a flag marks a lasting change within a turbine.",
+      "why_data_cannot_answer": "New hypothesis, judged against flags shuffled within each turbine, on a later period."
+    },
+    {
+      "item": "Whether shape adds to a banded rival.",
+      "why_data_cannot_answer": "New hypothesis: the functional boxplot against a boxplot on three band means, the fence and usual window fixed in advance and their neighbours reported."
+    },
+    {
+      "item": "Turbine 16's curve.",
+      "why_data_cannot_answer": "Curtailed by setpoint in 46% to 72% of periods a year; never judged in the held years."
+    }
+  ]
+}

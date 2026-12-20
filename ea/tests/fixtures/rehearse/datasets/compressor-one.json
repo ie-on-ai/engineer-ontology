@@ -1,0 +1,15 @@
+{
+  "name": "compressor-one",
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {
+    "decision": "yes",
+    "date": "2026-01-06",
+    "note": "made up"
+  },
+  "shape": [
+    "several-units",
+    "fast"
+  ],
+  "listing_holds_outcome": false
+}

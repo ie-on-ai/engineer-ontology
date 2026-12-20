@@ -1,0 +1,52 @@
+{
+  "short": "Hill of Towie lead-lag",
+  "data": "nine turbines' wind speed each second and the wind direction over four months",
+  "questions": [
+    3
+  ],
+  "machine": "wind-turbine",
+  "part": "pairs of turbines and the wind between them",
+  "parts": [
+    "wind-sensors"
+  ],
+  "goes_wrong": [
+    "none"
+  ],
+  "faults_from": [
+    "none"
+  ],
+  "hold_back": [
+    "by-time"
+  ],
+  "methods": [
+    "lead-lag"
+  ],
+  "method_notes": {
+    "lead-lag": "correlation of two turbines' one-second wind speeds at shifts of up to 300 s with 600 pairs at every shift; single-window peaks were a third chance, so the lead was read from the correlation at plus against minus the predicted lag and from the stack of many windows' curves, each in units of its own predicted lag (distance along the wind over wind speed); the lead lives in changes lasting minutes"
+  },
+  "hypotheses": {
+    "H1": "alike",
+    "H2": "relates",
+    "H3": "relates",
+    "H4": "relates",
+    "H5": "beats"
+  },
+  "review": [
+    "H1 hangs on the filter fixed in advance: 0.561, 0.526 and 0.510 under the 301, 121 and 61-second high-pass filters not chosen; the lead lives in changes lasting minutes, not second-scale gusts",
+    "H4's rule read the along-wind side at the lead lag and mostly restated H1: at shift 0, 24 of 36 pairs were weaker across the wind, at minus the lag 9",
+    "H2's rule asked for each pair's number and the test did not write it: 24 of 36 pairs peak within 0.8 to 1.25, 8 at 1.5 or more; the pooled curve's top is flat",
+    "H5's rival was weak: the downwind turbine's own 60-second mean had 0.907 of persistence's error; the rejection stands",
+    "The wind direction's convention is documented, not inferred; the checkpoint's basis was what H1 tested"
+  ],
+  "rules_added": [
+    "stack-curves-before-reading-a-peak"
+  ],
+  "rules_extended": [
+    "can-it-refute",
+    "fix-the-decision-rule",
+    "threshold-provenance",
+    "plain-rival-with-the-same-shape",
+    "check-what-a-code-means",
+    "a-pooled-number-hides-a-member"
+  ]
+}

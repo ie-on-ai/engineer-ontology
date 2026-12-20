@@ -1,0 +1,94 @@
+{
+  "rows": 927223,
+  "first": "2023-09-12 00:30:00",
+  "last": "2024-02-06 11:51:00",
+  "first_row_time": "2023-09-12 00:30:00",
+  "last_row_time": "2024-02-06 11:51:00",
+  "monotone": false,
+  "n_backward": 4,
+  "first_backward_rows": [424900, 745980, 777108, 785675],
+  "rows_per_stamp_block1": [
+    {
+      "rows": 1,
+      "n_stamps": 4522
+    },
+    {
+      "rows": 2,
+      "n_stamps": 11683
+    },
+    {
+      "rows": 3,
+      "n_stamps": 206
+    },
+    {
+      "rows": 4,
+      "n_stamps": 107
+    },
+    {
+      "rows": 5,
+      "n_stamps": 89
+    },
+    {
+      "rows": 6,
+      "n_stamps": 60
+    },
+    {
+      "rows": 7,
+      "n_stamps": 50
+    },
+    {
+      "rows": 8,
+      "n_stamps": 64
+    },
+    {
+      "rows": 9,
+      "n_stamps": 116
+    },
+    {
+      "rows": 10,
+      "n_stamps": 220
+    },
+    {
+      "rows": 11,
+      "n_stamps": 394
+    },
+    {
+      "rows": 12,
+      "n_stamps": 734
+    },
+    {
+      "rows": 13,
+      "n_stamps": 1402
+    },
+    {
+      "rows": 14,
+      "n_stamps": 2413
+    },
+    {
+      "rows": 15,
+      "n_stamps": 3627
+    },
+    {
+      "rows": 16,
+      "n_stamps": 4520
+    },
+    {
+      "rows": 17,
+      "n_stamps": 4715
+    },
+    {
+      "rows": 18,
+      "n_stamps": 3791
+    },
+    {
+      "rows": 19,
+      "n_stamps": 2053
+    },
+    {
+      "rows": 20,
+      "n_stamps": 589
+    }
+  ],
+  "distinct_minutes": 67622,
+  "minutes_in_span": 212362
+}

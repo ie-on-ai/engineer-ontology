@@ -1,0 +1,9 @@
+line,method,detected,warned_2h_ahead,oil_leaks_detected,quiet_days,false_alert_days,false_alert_share
+0.995,autoencoder blind,5,3,2,168,110,0.655
+0.995,autoencoder state,5,3,2,168,111,0.661
+0.995,iforest blind,5,3,2,168,110,0.655
+0.995,iforest state,5,3,2,168,110,0.655
+0.999,autoencoder blind,5,3,2,168,110,0.655
+0.999,autoencoder state,5,3,2,168,110,0.655
+0.999,iforest blind,2,0,0,168,3,0.018
+0.999,iforest state,2,0,0,168,8,0.048

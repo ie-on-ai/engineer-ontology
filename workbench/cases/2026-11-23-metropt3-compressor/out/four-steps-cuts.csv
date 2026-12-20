@@ -1,0 +1,7 @@
+item,value,why
+"under-load threshold, motor current, A",5,"the case's own definition of under load (scripts/02-cycles.R); the current is about 0.04 A off, about 3.7 A offloaded and 5.6 A or more under load (out/four-steps-switch-ramp.csv)"
+"off threshold, motor current, A",1,separates off from running offloaded; only used to describe the stretches
+"a hole in the record that ends a stretch, seconds",60,the case's definition of a hole
+first readings of a load stretch left out,1,the first reading after a switch shows the unit still spinning up: its current and outlet pressure sit below the next readings (out/four-steps-switch-ramp.csv)
+readings a stretch needs for its own line,8,a line through fewer points says little
+"neighbours counted as consecutive when this close, seconds",15,keeps pairs from straddling a missing reading

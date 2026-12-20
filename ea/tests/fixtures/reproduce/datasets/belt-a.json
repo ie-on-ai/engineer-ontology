@@ -1,0 +1,23 @@
+{
+  "name": "belt-a",
+  "title": "Belt wear, one value an hour",
+  "source_page": "https://example.org/belt-a",
+  "download_url": "https://example.org/files/belt-a.csv",
+  "rel_path": "files/example/belt-a/belt-a.csv",
+  "bytes": 24,
+  "sha256": "8fceaa7229e95317f50d45f842555f1ece664ea6cf46da928cb9df369f732e69",
+  "retrieved_at": "2026-03-02",
+  "citation": "Someone (2026). Belt wear. Example Archive.",
+  "terms": "CC BY 4.0",
+  "all_files": [
+    {"name": "belt-a.csv", "bytes": 24, "sha256": "8fceaa7229e95317f50d45f842555f1ece664ea6cf46da928cb9df369f732e69",
+     "source_url": "https://example.org/files/belt-a.csv"},
+    {"name": "docs/belt-a-notes.csv", "bytes": 13, "sha256": "4d753cf71f24da13507db20e070f623827e356311ab468a4d6b1395b3b008cc3",
+     "source_url": "https://example.org/files/belt-a-notes.csv"},
+    {"name": "belt-a-extra.csv", "folder": "belt-a-extra", "bytes": 14, "sha256": "4f528f12c7cf77eee168ca0a3a4f133ce8c886f748666afb16f7e38e97dc55ee",
+     "source_url": "https://example.org/files/belt-a-extra.csv"}
+  ],
+  "access": "open",
+  "licence": "CC-BY-4.0",
+  "publish": {"decision": "yes", "date": "2026-03-02", "note": "made up"}
+}
