@@ -4,6 +4,8 @@ A server-free, zero-LLM **file ontology, Data Catalog, and typed Knowledge Graph
 
 Built to plug straight into AI coding harnesses — **Claude Code**, **Codex**, **Gemini CLI**, and **Antigravity** — in under 5 minutes.
 
+**Questions or requests?** Ask in [Discussions](https://github.com/ie-on-ai/engineer-ontology/discussions/categories/q-a), or open an [issue](https://github.com/ie-on-ai/engineer-ontology/issues) for a bug or a feature you need. Korean or English, both are fine (한국어로 쓰셔도 됩니다).
+
 ## Start With One Question: What Do I Need to Do Today?
 
 An analysis often ends with a question the data cannot answer: is a strange day a fault, or did nobody write it down? Such questions usually sit at the end of a long report. Here the day starts with them. Ask your assistant *"What do I need to do today?"* or *"오늘 내가 할 일이 뭐지?"*, and a short list comes up in the conversation: what only you can answer, and what the agent decided for you, which you may overrule. Each has a button to answer, keep or overrule:
