@@ -1,0 +1,21 @@
+{
+  "example": {
+    "title": {
+      "en": "an air compressor that leaks",
+      "ko": "누설이 있는 공기 압축기"
+    },
+    "machine": "air-compressor",
+    "fails": [
+      "leak"
+    ],
+    "ticks": [
+      "one-unit",
+      "repeated-runs",
+      "unequal-runs",
+      "fault-times",
+      "maintenance-record",
+      "state-in-signal"
+    ]
+  },
+  "cases_at": "https://github.com/ie-on-ai/engineer-ontology/tree/main/workbench/cases/"
+}
