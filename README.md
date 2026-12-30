@@ -16,7 +16,7 @@ Need no terminal, no GitHub account, and no install. Pick your machine, what goe
 
 ### 2. One-click bundle for Claude Desktop (macOS & Windows)
 
-Download `engineer-ontology-v<version>.mcpb` from the [Releases page](https://github.com/ie-on-ai/engineer-ontology/releases) and double-click it to install in Claude Desktop (macOS on Apple silicon and Windows x86_64). Then ask *"오늘 내가 할 일이 뭐지?"* or *"what should I check on a leaking compressor?"*.
+Download `engineer-ontology-v0.7.0.mcpb` from the [Releases page](https://github.com/ie-on-ai/engineer-ontology/releases) and double-click it to install in Claude Desktop (macOS on Apple silicon and Windows x86_64). Then ask *"오늘 내가 할 일이 뭐지?"* or *"what should I check on a leaking compressor?"*.
 
 The bundle packs `ea`, the 20-case public workbench, and the bundled guides, and runs read-only (`ea mcp --root workbench`, without `--decide`). For saving decisions on a case desk or running `ea` on your own casebook, see [Install](#install) and [Ask in Plain Words](#ask-in-plain-words-claude-code-codex-gemini-cli-antigravity).
 
@@ -63,7 +63,7 @@ You do not need to memorize `ea` flags or hand-write JSON to use the casebook. C
 Unpack the release archive for your OS (see [Install](#install)) and print the config with `--root workbench` baked in as an absolute path, so the agent finds the casebook even when you open it inside your own equipment-data folder:
 
 ```sh
-cd engineer-ontology-v0.6.0-<your-os>
+cd engineer-ontology-v0.7.0-<your-os>
 ./ea mcp --root workbench --print-config        # Claude Code, Codex, and Antigravity
 ./ea mcp --root workbench --print-config json   # Gemini CLI (or any mcpServers JSON client)
 ```
@@ -78,7 +78,7 @@ cd engineer-ontology-v0.6.0-<your-os>
 **Or run it with Docker**, with nothing to unpack. The image holds `ea`, the casebook and the guides, for x86_64 and arm64:
 
 ```sh
-claude mcp add ea -- docker run -i --rm ghcr.io/ie-on-ai/engineer-ontology:0.6.0
+claude mcp add ea -- docker run -i --rm ghcr.io/ie-on-ai/engineer-ontology:0.7.0
 ```
 
 For a client that takes `mcpServers` JSON:
@@ -88,7 +88,7 @@ For a client that takes `mcpServers` JSON:
   "mcpServers": {
     "ea": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/ie-on-ai/engineer-ontology:0.6.0"]
+      "args": ["run", "-i", "--rm", "ghcr.io/ie-on-ai/engineer-ontology:0.7.0"]
     }
   }
 }
@@ -97,7 +97,7 @@ For a client that takes `mcpServers` JSON:
 To ask about your own casebook (a folder that holds `cases/` and `datasets/`), mount it read-only and start the server on it:
 
 ```sh
-docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engineer-ontology:0.6.0 --root /data
+docker run -i --rm -v /absolute/path/to/casebook:/data:ro ghcr.io/ie-on-ai/engineer-ontology:0.7.0 --root /data
 ```
 
 ### 2. Ask in normal words
@@ -390,11 +390,11 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 
 | System | Archive |
 |---|---|
-| macOS 11 or later, Apple silicon | `engineer-ontology-v0.6.0-aarch64-apple-darwin.tar.gz` |
-| Linux, x86_64 | `engineer-ontology-v0.6.0-x86_64-unknown-linux-musl.tar.gz` |
-| Linux, arm64 | `engineer-ontology-v0.6.0-aarch64-unknown-linux-musl.tar.gz` |
-| Windows, x86_64 | `engineer-ontology-v0.6.0-x86_64-pc-windows-msvc.zip` |
-| Claude Desktop (macOS Apple silicon & Windows x86_64, read-only) | `engineer-ontology-v<version>.mcpb` |
+| macOS 11 or later, Apple silicon | `engineer-ontology-v0.7.0-aarch64-apple-darwin.tar.gz` |
+| Linux, x86_64 | `engineer-ontology-v0.7.0-x86_64-unknown-linux-musl.tar.gz` |
+| Linux, arm64 | `engineer-ontology-v0.7.0-aarch64-unknown-linux-musl.tar.gz` |
+| Windows, x86_64 | `engineer-ontology-v0.7.0-x86_64-pc-windows-msvc.zip` |
+| Claude Desktop (macOS Apple silicon & Windows x86_64, read-only) | `engineer-ontology-v0.7.0.mcpb` |
 
 The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), `workbench/` (`docs/` + `rules/`), and `desk-demo/`, the made-up workbench for [the case desk](#start-with-one-question-what-do-i-need-to-do-today). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. The macOS archives since v0.5.0 are the exception: they were built on the maintainer's own Mac with the same steps. `SHA256SUMS` gives the SHA-256 of each archive.
 
@@ -402,8 +402,8 @@ On macOS and Linux, with the archive and `SHA256SUMS` in one folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing                     # macOS; on Linux: sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf engineer-ontology-v0.6.0-aarch64-apple-darwin.tar.gz
-cd engineer-ontology-v0.6.0-aarch64-apple-darwin
+tar -xzf engineer-ontology-v0.7.0-aarch64-apple-darwin.tar.gz
+cd engineer-ontology-v0.7.0-aarch64-apple-darwin
 ./ea --version
 ./ea check --root workbench
 ./ea methods --root workbench --for uci-secom
@@ -413,9 +413,9 @@ cd engineer-ontology-v0.6.0-aarch64-apple-darwin
 On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 engineer-ontology-v0.6.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
-Expand-Archive engineer-ontology-v0.6.0-x86_64-pc-windows-msvc.zip -DestinationPath .
-cd engineer-ontology-v0.6.0-x86_64-pc-windows-msvc
+Get-FileHash -Algorithm SHA256 engineer-ontology-v0.7.0-x86_64-pc-windows-msvc.zip   # compare with its line in SHA256SUMS
+Expand-Archive engineer-ontology-v0.7.0-x86_64-pc-windows-msvc.zip -DestinationPath .
+cd engineer-ontology-v0.7.0-x86_64-pc-windows-msvc
 .\ea.exe --version
 .\ea.exe check --root workbench
 .\ea.exe methods --root workbench --for uci-secom

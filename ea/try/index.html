@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>First checks</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <h1 id="title">First checks</h1>
+        <p id="lead" class="lead"></p>
+        <p id="privacy" class="privacy"></p>
+      </div>
+      <div class="switches">
+        <div class="switch" role="group" aria-label="Language">
+          <button type="button" data-lang="ko" lang="ko" aria-pressed="false">한국어</button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+        </div>
+        <div class="switch" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+      <div class="quick">
+        <button id="example" class="link" type="button" hidden></button>
+        <button id="reset" class="link" type="button" hidden></button>
+      </div>
+    </header>
+
+    <div id="stop" class="stop" role="status">
+      <noscript>
+        <p>This page needs JavaScript. It reads the casebook's files from its own folder and sends nothing anywhere.</p>
+        <p lang="ko">이 페이지는 JavaScript가 있어야 열립니다. 사례집 파일을 같은 폴더에서 읽기만 하고, 어디에도 보내지 않습니다.</p>
+      </noscript>
+    </div>
+
+    <main id="main" class="cols" hidden>
+      <div id="questions"></div>
+      <div class="answer-col">
+        <h2 id="answer-top" class="answer-title"></h2>
+        <div id="answer" aria-live="polite"></div>
+        <div id="actions" class="actions"></div>
+      </div>
+    </main>
+  </div>
+  <div id="bar" class="bar" hidden></div>
+  <script defer src="./model.js"></script>
+  <script defer src="./words.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

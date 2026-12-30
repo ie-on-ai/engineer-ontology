@@ -448,3 +448,303 @@ fn lists_json_is_byte_identical_while_no_item_has_a_same_as() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert_eq!(std::fs::read_to_string(s.root.join("export/lists.json")).unwrap(), before);
 }
+
+// ---- `--first-checks`: three more files, for the First checks page -------------------------
+
+/// The six files of the catalog.
+const SIX: [&str; 6] =
+    ["export/cases.json", "export/records.json", "export/methods.json", "export/hypotheses.json", "export/lists.json", "export/rules.json"];
+
+/// The three files that `--first-checks` adds.
+const THREE: [&str; 3] = ["export/data-shape.json", "export/like.json", "export/lessons.json"];
+
+/// Runs `ea export --first-checks` with any further arguments, and expects it to go well.
+fn export_first_checks(s: &Scratch, more: &[&str]) -> String {
+    let mut args = vec!["export", "--first-checks"];
+    args.extend(more);
+    let (code, out, err) = ea(&s.root, &args);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    out
+}
+
+/// Both press records are published, so nothing is left out.
+fn publish_everything(s: &Scratch) {
+    edit(&s.root, "datasets/press-a.json", |v| v["publish"] = json!({"decision": "yes", "date": "2026-01-13"}));
+    edit(&s.root, "datasets/press-b.json", |v| v["publish"] = json!({"decision": "yes", "date": "2026-01-13"}));
+}
+
+/// The press case gets lessons of its own: a review line, a rule only it adds, and a rule it extends.
+fn press_lessons(s: &Scratch) {
+    edit(&s.root, &format!("{PRESS}/tags.json"), |v| {
+        v["review"] = json!(["The quokkaword stroke was counted twice."]);
+        v["rules_added"] = json!(["name-the-unit"]);
+        v["rules_extended"] = json!(["count-first"]);
+    });
+}
+
+/// The text of every file under `export/`, joined.
+fn all_exported(s: &Scratch) -> String {
+    SIX.iter().chain(THREE.iter()).map(|rel| std::fs::read_to_string(s.root.join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))).collect()
+}
+
+/// The ids of the cases that a look-up lists under the band whose head begins with `head`: the
+/// lines from that head to the next one that begin with an id at the first column.
+fn listed_under(out: &str, head: &str) -> Vec<String> {
+    let is_head = |line: &str| line.starts_with("Same ") || line.starts_with("Like data");
+    out.lines()
+        .skip_while(|line| !line.starts_with(head))
+        .skip(1)
+        .take_while(|line| !is_head(line))
+        .filter(|line| line.chars().next().is_some_and(|first| !first.is_whitespace()))
+        .map(|line| line.split_whitespace().next().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn without_the_flag_the_export_is_what_it_was() {
+    let plain = copy_of("books");
+    let (code, out, err) = export(&plain);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    assert_eq!(out, DEFAULT_OUT);
+    for rel in THREE {
+        assert!(!plain.root.join(rel).exists(), "{rel} was written without the flag");
+    }
+
+    let flagged = copy_of("books");
+    let out = export_first_checks(&flagged, &[]);
+    for rel in SIX {
+        let read = |s: &Scratch| std::fs::read(s.root.join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"));
+        assert_eq!(read(&plain), read(&flagged), "{rel} differs with the flag");
+    }
+    for rel in THREE {
+        assert!(flagged.root.join(rel).exists(), "{rel} was not written");
+    }
+    assert_eq!(
+        out,
+        "\
+wrote export/cases.json
+wrote export/records.json
+wrote export/methods.json
+wrote export/hypotheses.json
+wrote export/lists.json
+wrote export/rules.json
+wrote export/data-shape.json
+wrote export/like.json
+wrote export/lessons.json
+exported 1 case (1 left out), 1 record, 3 methods, 2 hypotheses, 1 rule, 2 lessons
+"
+    );
+}
+
+#[test]
+fn first_checks_writes_the_data_shape_as_the_list_has_it() {
+    let s = copy_of("books");
+    export_first_checks(&s, &[]);
+    assert_eq!(read_json(&s.root, "export/data-shape.json"), read_json(&s.root, "lists/data-shape.json"));
+}
+
+#[test]
+fn the_like_table_is_what_ea_like_names() {
+    let s = copy_of("books");
+    publish_everything(&s);
+    export_first_checks(&s, &[]);
+    let table = read_json(&s.root, "export/like.json");
+    let equipment = read_json(&s.root, "lists/equipment.json");
+    let failures = read_json(&s.root, "lists/goes-wrong.json");
+    let ids = |values: &Value| -> Vec<String> { values.as_array().unwrap().iter().map(|id| id.as_str().unwrap().to_string()).collect() };
+    let looked_up = |option: &str, id: &str, head: &str| {
+        let (code, out, err) = ea(&s.root, &["like", option, id, "--all"]);
+        assert_eq!((code, err.as_str()), (0, ""), "{out}");
+        listed_under(&out, head)
+    };
+
+    let mut kinds = 0;
+    for group in equipment.as_array().unwrap() {
+        let id = group["id"].as_str().unwrap();
+        assert_eq!(ids(&table["groups"][id]), looked_up("--group", id, "Same group:"), "group {id}");
+        for kind in group["machines"].as_array().unwrap() {
+            let id = kind["id"].as_str().unwrap();
+            assert_eq!(ids(&table["machines"][id]), looked_up("--machine", id, "Same machine kind:"), "kind {id}");
+            kinds += 1;
+        }
+    }
+    for failure in failures.as_array().unwrap() {
+        let id = failure["id"].as_str().unwrap();
+        assert_eq!(ids(&table["fails"][id]), looked_up("--fails", id, "Same failure:"), "failure {id}");
+    }
+    // Every id of the lists is a key, with an empty list for a kind no case is on.
+    assert_eq!(table["machines"].as_object().unwrap().len(), kinds);
+    assert_eq!(table["groups"].as_object().unwrap().len(), equipment.as_array().unwrap().len());
+    assert_eq!(table["fails"].as_object().unwrap().len(), failures.as_array().unwrap().len());
+    assert_eq!(table["machines"]["compressor"], json!([]));
+    assert_eq!(table["machines"]["pump"], json!([PUMP_ID]));
+    assert_eq!(table["groups"]["forming-machines"], json!([PRESS_ID]));
+    assert_eq!(table["fails"]["drift"], json!([PRESS_ID]));
+}
+
+#[test]
+fn the_like_table_names_only_exported_cases() {
+    let s = copy_of("books");
+    export_first_checks(&s, &[]);
+    let table = read_json(&s.root, "export/like.json");
+    assert_eq!(
+        table,
+        json!({
+            "machines": {"pump": [PUMP_ID], "compressor": [], "press": []},
+            "groups": {"fluid-machines": [PUMP_ID], "forming-machines": []},
+            "fails": {"leak": [PUMP_ID], "drift": []}
+        })
+    );
+    assert!(!std::fs::read_to_string(s.root.join("export/like.json")).unwrap().contains(PRESS_ID));
+}
+
+#[test]
+fn first_checks_lessons_match_the_listing() {
+    let s = copy_of("books");
+    publish_everything(&s);
+    press_lessons(&s);
+    let out = export_first_checks(&s, &[]);
+    assert!(out.ends_with("exported 2 cases, 3 records, 3 methods, 5 hypotheses, 2 rules, 5 lessons\n"), "{out}");
+    let lessons = read_json(&s.root, "export/lessons.json");
+    assert_eq!(lessons, as_json(&s, &["lessons", "--json"]));
+    assert_eq!(lessons.as_array().unwrap().len(), 5);
+}
+
+#[test]
+fn a_left_out_case_keeps_its_lessons_with_the_flag() {
+    let s = copy_of("books");
+    press_lessons(&s);
+    let out = export_first_checks(&s, &[]);
+    assert!(out.ends_with("exported 1 case (1 left out), 1 record, 3 methods, 2 hypotheses, 1 rule, 2 lessons\n"), "{out}");
+    let lessons = read_json(&s.root, "export/lessons.json");
+    assert_eq!(lessons.as_array().unwrap().len(), 2, "{lessons}");
+    assert!(lessons.as_array().unwrap().iter().all(|lesson| lesson["case"] == PUMP_ID), "{lessons}");
+    let all = all_exported(&s);
+    // Its review line, the rule only it added, that rule's heading, and its own id.
+    for hidden in ["quokkaword", "name-the-unit", "Say what one row is", PRESS_ID, "Press drift"] {
+        assert!(!all.contains(hidden), "{hidden} is in the export");
+    }
+}
+
+#[test]
+fn a_rule_goes_out_as_its_heading_and_no_more() {
+    let s = copy_of("books");
+    let rules = std::fs::read_to_string(s.root.join("rules/measuring.md")).unwrap();
+    put(
+        &s.root,
+        "rules/measuring.md",
+        &rules.replace("How many machines, how many events", "How many numbatword machines, how many events"),
+    );
+    export_first_checks(&s, &[]);
+    let lessons = read_json(&s.root, "export/lessons.json");
+    assert_eq!(lessons[1]["rule"], json!("count-first"));
+    assert_eq!(lessons[1]["text"], json!("Count the units and the events before any statistics."));
+    let all = all_exported(&s);
+    for hidden in ["numbatword", "how many events", "Last used", "three seal changes"] {
+        assert!(!all.contains(hidden), "{hidden} is in the export");
+    }
+}
+
+#[test]
+fn without_lists_the_data_shape_and_the_like_table_are_empty_and_valid() {
+    let s = copy_of("books");
+    remove(&s.root, "lists");
+    export_first_checks(&s, &[]);
+    assert_eq!(std::fs::read_to_string(s.root.join("export/data-shape.json")).unwrap(), "[]\n");
+    assert_eq!(read_json(&s.root, "export/like.json"), json!({"machines": {}, "groups": {}, "fails": {}}));
+    // The lessons come from the cases and the rules, which need no list.
+    assert_eq!(read_json(&s.root, "export/lessons.json").as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn a_book_left_out_gives_none_of_its_rules() {
+    let s = copy_of("books");
+    publish_everything(&s);
+    press_lessons(&s);
+    edit(&s.root, &format!("{PUMP}/tags.json"), |v| v["rules_extended"] = json!(["ask-before-test"]));
+    export_first_checks(&s, &[]);
+    let with = read_json(&s.root, "export/lessons.json");
+    let rules_before = std::fs::read_to_string(s.root.join("export/rules.json")).unwrap();
+    assert!(with.as_array().unwrap().iter().any(|lesson| lesson["rule"] == "ask-before-test"), "{with}");
+
+    let out = export_first_checks(&s, &["--without-book", "working"]);
+    assert!(out.ends_with("5 lessons\n"), "{out}");
+    let without = read_json(&s.root, "export/lessons.json");
+    let kept: Vec<&Value> = with.as_array().unwrap().iter().filter(|lesson| lesson["rule"] != "ask-before-test").collect();
+    assert_eq!(without.as_array().unwrap().iter().collect::<Vec<_>>(), kept);
+    assert!(!std::fs::read_to_string(s.root.join("export/lessons.json")).unwrap().contains("Write the decision rule"));
+    assert_eq!(std::fs::read_to_string(s.root.join("export/rules.json")).unwrap(), rules_before);
+
+    // Both books left out: only the review lines are left.
+    export_first_checks(&s, &["--without-book", "working", "--without-book", "measuring"]);
+    let reviews = read_json(&s.root, "export/lessons.json");
+    assert!(reviews.as_array().unwrap().iter().all(|lesson| lesson["from"] == "review"), "{reviews}");
+    assert_eq!(reviews.as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn a_book_that_is_not_there_is_refused_by_name() {
+    let s = copy_of("books");
+    let (code, out, err) = ea(&s.root, &["export", "--first-checks", "--without-book", "nope"]);
+    assert_eq!((code, out.as_str()), (2, ""), "{err}");
+    assert_eq!(err, "ea: --without-book: there is no rules/nope.md\n");
+    assert!(!s.root.join("export").exists());
+    // The flag belongs to --first-checks.
+    let (code, _, err) = ea(&s.root, &["export", "--without-book", "working"]);
+    assert_eq!(code, 2, "{err}");
+    assert!(err.contains("--first-checks"), "{err}");
+}
+
+#[test]
+fn an_export_without_the_flag_takes_away_the_three_files_of_an_earlier_one() {
+    let s = copy_of("books");
+    publish_everything(&s);
+    press_lessons(&s);
+    export_first_checks(&s, &[]);
+    assert!(all_exported(&s).contains(PRESS_ID));
+
+    // The press case is left out again, and the next export is asked for without the flag: the
+    // three files of the earlier run would still name it.
+    edit(&s.root, "datasets/press-a.json", |v| v["publish"] = json!({"decision": "undecided"}));
+    let (code, out, err) = export(&s);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    assert_eq!(
+        out,
+        "\
+wrote export/cases.json
+wrote export/records.json
+wrote export/methods.json
+wrote export/hypotheses.json
+wrote export/lists.json
+wrote export/rules.json
+removed export/data-shape.json
+removed export/like.json
+removed export/lessons.json
+exported 1 case (1 left out), 1 record, 3 methods, 2 hypotheses, 1 rule
+"
+    );
+    for rel in THREE {
+        assert!(!s.root.join(rel).exists(), "{rel} is still there");
+    }
+    for entry in std::fs::read_dir(s.root.join("export")).unwrap() {
+        let path = entry.unwrap().path();
+        let text = std::fs::read_to_string(&path).unwrap();
+        for hidden in [PRESS_ID, "quokkaword", "name-the-unit"] {
+            assert!(!text.contains(hidden), "{hidden} is in {}", path.display());
+        }
+    }
+    // With nothing to take away, the export says what it always said.
+    let (_, out, _) = export(&s);
+    assert_eq!(out, DEFAULT_OUT);
+}
+
+#[test]
+fn a_book_named_in_another_letter_case_is_refused() {
+    // On a file system that takes MEASURING.md for measuring.md, the book would be found and
+    // none of its rules left out.
+    let s = copy_of("books");
+    let (code, out, err) = ea(&s.root, &["export", "--first-checks", "--without-book", "MEASURING"]);
+    assert_eq!((code, out.as_str()), (2, ""), "{err}");
+    assert_eq!(err, "ea: --without-book: there is no rules/MEASURING.md\n");
+    assert!(!s.root.join("export").exists());
+}

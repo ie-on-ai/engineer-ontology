@@ -282,7 +282,14 @@ enum Command {
         case: String,
     },
     /// Write the publishable catalog: `cases`, `records`, `methods`, `hypotheses`, `lists` and `rules` as JSON into `export/`.
-    Export,
+    Export {
+        /// Also write what the First checks page reads: the data-shape questions, the cases by machine kind, group and failure, and the lessons of the exported cases (a rule's heading, never its body).
+        #[arg(long)]
+        first_checks: bool,
+        /// With --first-checks: leave the rules of rules/BOOK.md out of the lessons. May be repeated.
+        #[arg(long, value_name = "BOOK", requires = "first_checks")]
+        without_book: Vec<String>,
+    },
     /// Check for a newer release of ea, and with --apply install it; needs no repository.
     Upgrade {
         /// Download the release for this system, check its SHA-256 against SHA256SUMS, and replace this program.
@@ -430,7 +437,10 @@ fn main() -> ExitCode {
         Command::Fetch { name, names, fill } => fetch::run(&root, &name, names, fill),
         Command::Reproduce { case } => reproduce::run(&root, &case),
         Command::Steps { case } => steps::run(&root, &case),
-        Command::Export => done(export::export_catalog(&root)),
+        Command::Export { first_checks, without_book } => {
+            let asked = first_checks.then_some(export::FirstChecks { without_books: without_book });
+            done(export::export_catalog(&root, asked.as_ref()))
+        }
         Command::Upgrade { .. } => unreachable!("ea upgrade is run before the root is sought"),
         Command::Mcp { .. } => unreachable!("ea mcp is run before the root is sought"),
     })

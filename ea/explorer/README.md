@@ -11,6 +11,7 @@ A self-contained static viewer for the publishable catalog written by `ea export
    ```
 
    This writes `export/cases.json`, `export/records.json`, `export/methods.json`, `export/hypotheses.json`, `export/lists.json`, and `export/rules.json`.
+   The Explorer reads these six only. The three more that `ea export --first-checks` writes are for the First checks page, and the Explorer needs none of them.
 
 2. Open the explorer in one of three ways:
 

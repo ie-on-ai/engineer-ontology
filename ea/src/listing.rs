@@ -407,6 +407,61 @@ impl Lesson<'_> {
     }
 }
 
+/// The lessons of one case with tags, in the order they are listed: its review lines, the rules it
+/// added, the rules it extended. A blank line or a blank rule id is no lesson.
+fn lessons_of<'a>(repo: &'a Repo, case: &'a Case) -> Option<(&'a Tags, Vec<Lesson<'a>>)> {
+    let tags = case.tags.as_ref()?;
+    let title_of_rule = |id: &str| -> &'a str { repo.rules.iter().find(|rule| rule.id == id).map_or("", |rule| rule.title.as_str()) };
+    let reviews = tags.review.iter().map(|line| Lesson::Review(line));
+    let added = tags.rules_added.iter().map(|id| Lesson::Rule { id: id.trim(), title: title_of_rule(id.trim()), extended: false });
+    let extended = tags.rules_extended.iter().map(|id| Lesson::Rule { id: id.trim(), title: title_of_rule(id.trim()), extended: true });
+    let kept = reviews
+        .chain(added)
+        .chain(extended)
+        .filter(|lesson| !lesson.words().trim().is_empty() && !matches!(lesson, Lesson::Rule { id, .. } if id.is_empty()))
+        .collect();
+    Some((tags, kept))
+}
+
+/// One lesson as `ea lessons --json` gives it: its case, the case's short name, machine kind and
+/// methods, where it comes from, and its text. Of a rule: its id and its heading, never its body.
+fn lesson_value(case: &Case, tags: &Tags, lesson: &Lesson) -> Value {
+    let mut entry = Map::new();
+    let mut put = |key: &str, value: Value| entry.insert(key.to_string(), value);
+    put("case", json!(case.id));
+    put("short", json!(tags.short));
+    put("machine", json!(tags.machine));
+    put("methods", json!(tags.methods));
+    match lesson {
+        Lesson::Review(line) => {
+            put("from", json!("review"));
+            put("text", json!(text::one_line(line)));
+        }
+        Lesson::Rule { id, title, .. } => {
+            put("from", json!(lesson.from()));
+            put("rule", json!(text::one_line(id)));
+            put("text", json!(text::one_line(title)));
+        }
+    }
+    Value::Object(entry)
+}
+
+/// The lessons of these cases, as `ea lessons --json` gives them, but for the rules of the rule
+/// files named in `without_books` (a file's name without `.md`), which are left out.
+pub fn lesson_values(repo: &Repo, cases: &[&Case], without_books: &[String]) -> Vec<Value> {
+    let left_out = |lesson: &Lesson| match lesson {
+        Lesson::Review(_) => false,
+        Lesson::Rule { id, .. } => repo.rules.iter().find(|rule| rule.id == *id).is_some_and(|rule| without_books.contains(&rule.file)),
+    };
+    cases
+        .iter()
+        .filter_map(|case| lessons_of(repo, case).map(|(tags, lessons)| (*case, tags, lessons)))
+        .flat_map(|(case, tags, lessons)| {
+            lessons.into_iter().filter(|lesson| !left_out(lesson)).map(move |lesson| lesson_value(case, tags, &lesson)).collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 /// `ea lessons`: the review lines, the rules added and the rules extended of the cases that
 /// pass, whatever the machine. Each case is a block: its head, its machine kind and methods, then a line for each
 /// lesson. Words are matched against the lessons themselves, and a case is listed when any of
@@ -415,21 +470,12 @@ pub fn lessons(repo: &Repo, filter: &Filter, form: Form, voice: &mut Voice) -> R
     of_done_cases(filter, voice)?;
     let words = filter.words(voice)?;
     let cases = filter.cases(repo)?;
-    let title_of_rule = |id: &str| repo.rules.iter().find(|rule| rule.id == id).map_or("", |rule| rule.title.as_str());
     let listed: Vec<(&Case, &Tags, Vec<Lesson>)> = cases
         .iter()
         .filter_map(|case| {
-            let tags = case.tags.as_ref()?;
-            let reviews = tags.review.iter().map(|line| Lesson::Review(line));
-            let added = tags.rules_added.iter().map(|id| Lesson::Rule { id: id.trim(), title: title_of_rule(id.trim()), extended: false });
-            let extended =
-                tags.rules_extended.iter().map(|id| Lesson::Rule { id: id.trim(), title: title_of_rule(id.trim()), extended: true });
-            let kept: Vec<Lesson> = reviews
-                .chain(added)
-                .chain(extended)
-                .filter(|lesson| !lesson.words().trim().is_empty() && !matches!(lesson, Lesson::Rule { id, .. } if id.is_empty()))
-                .filter(|lesson| words.is_none_or(|words| text::has_words(&lesson.words(), words)))
-                .collect();
+            let (tags, lessons) = lessons_of(repo, case)?;
+            let kept: Vec<Lesson> =
+                lessons.into_iter().filter(|lesson| words.is_none_or(|words| text::has_words(&lesson.words(), words))).collect();
             (!kept.is_empty()).then_some((*case, tags, kept))
         })
         .collect();
@@ -462,31 +508,7 @@ pub fn lessons(repo: &Repo, filter: &Filter, form: Form, voice: &mut Voice) -> R
             closed(&out, &closing)
         }
         Form::Json => as_json(
-            listed
-                .iter()
-                .flat_map(|(case, tags, lessons)| {
-                    lessons.iter().map(move |lesson| {
-                        let mut entry = Map::new();
-                        let mut put = |key: &str, value: Value| entry.insert(key.to_string(), value);
-                        put("case", json!(case.id));
-                        put("short", json!(tags.short));
-                        put("machine", json!(tags.machine));
-                        put("methods", json!(tags.methods));
-                        match lesson {
-                            Lesson::Review(line) => {
-                                put("from", json!("review"));
-                                put("text", json!(text::one_line(line)));
-                            }
-                            Lesson::Rule { id, title, .. } => {
-                                put("from", json!(lesson.from()));
-                                put("rule", json!(text::one_line(id)));
-                                put("text", json!(text::one_line(title)));
-                            }
-                        }
-                        Value::Object(entry)
-                    })
-                })
-                .collect(),
+            listed.iter().flat_map(|(case, tags, lessons)| lessons.iter().map(move |lesson| lesson_value(case, tags, lesson))).collect(),
         ),
         Form::Md => table(
             &["Case", "Machine", "Methods", "From", "Lesson"],
