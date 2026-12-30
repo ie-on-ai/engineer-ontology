@@ -71,7 +71,13 @@ def unpack(file, out):
         for info in z.infolist():
             name = Path(info.filename)
             mode = info.external_attr >> 16
-            if name.is_absolute() or ".." in name.parts or info.filename.startswith("\\") or (mode & 0o170000) == 0o120000:
+            if (
+                name.is_absolute()
+                or info.filename.startswith(("/", "\\"))
+                or bool(name.drive)
+                or ".." in name.parts
+                or (mode & 0o170000) == 0o120000
+            ):
                 raise CheckFailed("unpack", f"unsafe entry: {info.filename}")
         for info in z.infolist():
             path = Path(z.extract(info, out))

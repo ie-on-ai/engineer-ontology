@@ -52,6 +52,7 @@ class Unpack(Scratch):
 
     def test_an_entry_with_a_full_path_is_refused(self):
         self.refused("/tmp/outside.txt")
+        self.refused("\\outside.txt")
 
     def test_a_link_is_refused(self):
         self.refused("workbench/link", stat.S_IFLNK | 0o777)
@@ -88,11 +89,12 @@ class PlatformResolution(Scratch):
                 },
             }
         }
-        cmd_mac = self.verify.resolve_command(manifest, Path("/unpacked"), "darwin")
-        self.assertEqual(cmd_mac, ["/unpacked/server/ea", "mcp", "--root", "/unpacked/workbench"])
-        cmd_win = self.verify.resolve_command(manifest, Path("/unpacked"), "win32")
+        unpacked = self.root / "unpacked"
+        cmd_mac = self.verify.resolve_command(manifest, unpacked, "darwin")
+        self.assertEqual(cmd_mac, [f"{unpacked}/server/ea", "mcp", "--root", f"{unpacked}/workbench"])
+        cmd_win = self.verify.resolve_command(manifest, unpacked, "win32")
         self.assertEqual(cmd_win, [
-            "/unpacked/server/ea.exe", "mcp", "--root", "/unpacked/workbench", "--guides", "/unpacked"
+            f"{unpacked}/server/ea.exe", "mcp", "--root", f"{unpacked}/workbench", "--guides", str(unpacked)
         ])
 
     def test_decide_flag_in_manifest_is_refused(self):

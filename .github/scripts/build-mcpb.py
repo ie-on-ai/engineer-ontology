@@ -183,7 +183,7 @@ def verify_archive_checksum(archive, given_hex, sums_file):
 
 def _safe_relpath(name):
     p = Path(name)
-    if p.is_absolute() or ".." in p.parts or name.startswith("\\"):
+    if p.is_absolute() or name.startswith(("/", "\\")) or bool(p.drive) or ".." in p.parts:
         raise Failed(f"unsafe entry in archive: {name}")
     return p
 
