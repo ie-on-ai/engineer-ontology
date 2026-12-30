@@ -1,7 +1,8 @@
 # Builds ea and onto for four systems, each on a machine of its own system, after the tests pass
-# there, and packs each into a release archive. A push to the branch release-check is a test round:
-# the archives stay as the run's artifacts. A pushed tag v* does the same, then makes a draft
-# release with the archives and their SHA-256 sums.
+# there, packs each into a release archive, and packs the cross-platform Claude Desktop extension
+# (.mcpb) for macOS (Apple silicon) and Windows (x86_64) and verifies it on both systems. A push to
+# the branch release-check is a test round: the archives and bundle stay as the run's artifacts. A
+# pushed tag v* does the same, then makes a draft release with everything and its SHA-256 sums.
 name: release
 
 on:
@@ -125,9 +126,88 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  mcpb:
+    name: bundle (.mcpb)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: archive-*
+          merge-multiple: true
+          path: dist
+
+      - name: Script tests
+        run: |
+          python3 -I .github/scripts/test_build_mcpb.py
+          python3 -I .github/scripts/test_verify_mcpb.py
+
+      - name: Pack cross-platform Claude Desktop bundle
+        id: pack
+        run: |
+          set -euo pipefail
+          v=$(sed -n 's/^version = "\(.*\)"$/\1/p' ea/Cargo.toml | head -n 1)
+          (cd dist && sha256sum -- engineer-ontology-* > SHA256SUMS)
+          mkdir -p "$RUNNER_TEMP/host"
+          tar -xzf "dist/engineer-ontology-v$v-x86_64-unknown-linux-musl.tar.gz" -C "$RUNNER_TEMP/host"
+          python3 -I .github/scripts/build-mcpb.py \
+            --darwin-archive "dist/engineer-ontology-v$v-aarch64-apple-darwin.tar.gz" \
+            --windows-archive "dist/engineer-ontology-v$v-x86_64-pc-windows-msvc.zip" \
+            --sha256sums dist/SHA256SUMS \
+            --host-ea "$RUNNER_TEMP/host/engineer-ontology-v$v-x86_64-unknown-linux-musl/ea" \
+            --out-dir dist-mcpb
+          sum=$(awk '{print $1}' "dist-mcpb/engineer-ontology-v$v.mcpb.sha256")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "sha256=$sum" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mcpb
+          path: dist-mcpb/engineer-ontology-*.mcpb
+          if-no-files-found: error
+
+  verify-mcpb:
+    name: verify .mcpb (${{ matrix.os }})
+    needs: mcpb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, py: python3 }
+          - { os: windows-latest, py: python }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mcpb
+          path: dist
+
+      - name: Verify bundle on ${{ matrix.os }}
+        run: |
+          ${{ matrix.py }} -I .github/scripts/test_verify_mcpb.py
+          ${{ matrix.py }} -I .github/scripts/verify-mcpb.py \
+            "dist/engineer-ontology-v${{ needs.mcpb.outputs.version }}.mcpb" \
+            --sha256 "${{ needs.mcpb.outputs.sha256 }}"
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, verify-mcpb]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -137,6 +217,11 @@ jobs:
         with:
           pattern: archive-*
           merge-multiple: true
+          path: dist
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mcpb
           path: dist
 
       - name: Checksums

@@ -1,5 +1,6 @@
 # Builds the publishable catalog from the 20-case public workbench with `ea export` and
-# deploys the static Hanji Graph & Coverage Explorer (`ea/explorer/`) to GitHub Pages.
+# deploys two static pages to GitHub Pages: the Hanji Graph & Coverage Explorer
+# (`ea/explorer/`, at the site's root) and the First checks page (`ea/try/`, at `try/`).
 name: Deploy Graph & Coverage Explorer
 
 on:
@@ -7,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "ea/explorer/**"
+      - "ea/try/**"
       - "ea/src/export.rs"
       - "workbench/**"
       - ".github/workflows/pages.yml"
@@ -34,8 +36,22 @@ jobs:
           rustup toolchain install 1.89.0 --profile minimal
           rustup default 1.89.0
 
+      # `--first-checks` adds the three files the First checks page reads. The rules of
+      # `rules/r.md` are about this workbench's own tooling, not about a machine, so the page
+      # does not show them as mistakes to avoid.
       - name: Export public workbench catalog
-        run: cargo run --locked --quiet --bin ea -- export --root workbench
+        run: cargo run --locked --quiet --bin ea -- export --root workbench --first-checks --without-book r
+
+      # Both pages are held to the tool before they go out: what the First checks page allows
+      # and lists is what `ea methods --for` and `ea like` allow and list on this workbench,
+      # and every id it can show has a Korean label.
+      - name: Hold the pages to the tool
+        run: node --test ea/try/test.mjs ea/explorer/test.mjs
+        env:
+          EA_BIN: ${{ github.workspace }}/target/debug/ea
+          EA_TRY_ROOT: workbench
+          EA_TRY_LABELS: workbench/labels/ko.json
+          EA_TRY_SETUP: workbench/labels/first-checks.json
 
       - name: Assemble static site
         run: |
@@ -53,6 +69,14 @@ jobs:
           for name in os.listdir("workbench/export"):
               if name.endswith(".json"):
                   shutil.copy2(os.path.join("workbench/export", name), os.path.join("_site/export", name))
+
+          # The First checks page, at try/: it reads ../export/, with its Korean labels and
+          # the example it fills in.
+          os.makedirs("_site/try", exist_ok=True)
+          for name in ("index.html", "styles.css", "model.js", "words.js", "app.js"):
+              shutil.copy2(os.path.join("ea/try", name), os.path.join("_site/try", name))
+          shutil.copy2("workbench/labels/ko.json", "_site/export/labels.ko.json")
+          shutil.copy2("workbench/labels/first-checks.json", "_site/export/first-checks.json")
 
           figures = [
               (

@@ -6,6 +6,20 @@ Built to plug straight into AI coding harnesses — **Claude Code**, **Codex**, 
 
 **Questions or requests?** Ask in [Discussions](https://github.com/ie-on-ai/engineer-ontology/discussions/categories/q-a), or open an [issue](https://github.com/ie-on-ai/engineer-ontology/issues) for a bug or a feature you need. Korean or English, both are fine (한국어로 쓰셔도 됩니다).
 
+## Try It in One Minute (No Install)
+
+### 1. First checks in your browser (첫 점검)
+
+[**Open First checks (첫 점검) →**](https://ie-on-ai.github.io/engineer-ontology/try/)
+
+Need no terminal, no GitHub account, and no install. Pick your machine, what goes wrong, and what your data has — in Korean or English. The page answers from the 20 closed cases in this repository: which methods your data allows, what to record to unlock more, the nearest closed cases, and mistakes to avoid first. One button copies a short brief to paste into whatever AI assistant your plant allows; nothing you pick or type leaves your browser.
+
+### 2. One-click bundle for Claude Desktop (macOS & Windows)
+
+Download `engineer-ontology-v<version>.mcpb` from the [Releases page](https://github.com/ie-on-ai/engineer-ontology/releases) and double-click it to install in Claude Desktop (macOS on Apple silicon and Windows x86_64). Then ask *"오늘 내가 할 일이 뭐지?"* or *"what should I check on a leaking compressor?"*.
+
+The bundle packs `ea`, the 20-case public workbench, and the bundled guides, and runs read-only (`ea mcp --root workbench`, without `--decide`). For saving decisions on a case desk or running `ea` on your own casebook, see [Install](#install) and [Ask in Plain Words](#ask-in-plain-words-claude-code-codex-gemini-cli-antigravity).
+
 ## Start With One Question: What Do I Need to Do Today?
 
 An analysis often ends with a question the data cannot answer: is a strange day a fault, or did nobody write it down? Such questions usually sit at the end of a long report. Here the day starts with them. Ask your assistant *"What do I need to do today?"* or *"오늘 내가 할 일이 뭐지?"*, and a short list comes up in the conversation: what only you can answer, and what the agent decided for you, which you may overrule. Each has a button to answer, keep or overrule:
@@ -315,9 +329,11 @@ Since the 19th-century Industrial Revolution, **equipment** has been the physica
 |---|---|
 | `ea/`, `onto/`, `books/`, `frame/` | Zero-LLM Rust CLI tools (`ea`, `onto`) and shared libraries |
 | `ea/explorer/` | Static Hanji light Graph & Coverage Explorer consuming `ea export` JSON and optional `media.json` |
+| `ea/try/` | Static First checks (첫 점검) page consuming `ea export --first-checks` JSON, in Korean and English, with zero network requests after load |
 | `ea/demo/` | A made-up workbench and `loop.sh`, the loop in one minute; its printout is pinned in `loop.txt`. `desk/` is a made-up workbench with two decisions of the agent's to keep or overrule |
 | `ea/desk/` | The page of a case's desk, its tests (`node --test ea/desk/test.mjs`), and a stand-in host to see it in a browser |
 | `workbench/ontology.json` | Declarative Data Catalog & Knowledge Graph manifest (`lists` + `uses` edge rules) |
+| `workbench/labels/` | Korean labels (`ko.json`) and example setup (`first-checks.json`) for the First checks page |
 | `workbench/lists/` | 10 controlled vocabulary JSON files (12 typed lists: domains, equipment, machine parts, signals, data shapes, 40 methods, hypothesis kinds, hold-back rules, failure/pitfall tags) |
 | `workbench/datasets/` | 20 public dataset manifests (`shape` ticks, signal context, `publish.decision: "yes"`) |
 | `workbench/cases/` | 20 closed cases: 5 full cards with `case.json`, `tags.json`, `card.json`, scripts, and reports, and 15 carried as experience only (`case.json`, `tags.json`, verdicts; no data). How to read them: [`workbench/docs/casebook.md`](workbench/docs/casebook.md) |
@@ -325,7 +341,7 @@ Since the 19th-century Industrial Revolution, **equipment** has been the physica
 | `workbench/docs/five-questions.md` | The 5 shop-floor equipment questions |
 | `docs/workflow.md` | Onboarding FAQ ("Do I need `equipment-cards` or R?"), 4-step workflow, `same_as`, and Turtle export |
 | `skills/equipment-analysis/SKILL.md` | Agent skill wiring the 5 questions to algorithm selection and hypothesis verification |
-| `.github/` | The release workflow, and its two scripts: the archive for one system, and that system's third-party license notices |
+| `.github/` | The Pages and release workflows, plus their scripts: OS archives, third-party license notices, and the cross-platform Claude Desktop bundle (`build-mcpb.py`, `verify-mcpb.py`) |
 
 ## Included 5 Public Equipment Cards
 
@@ -378,6 +394,7 @@ Each release on the [Releases page](https://github.com/ie-on-ai/engineer-ontolog
 | Linux, x86_64 | `engineer-ontology-v0.6.0-x86_64-unknown-linux-musl.tar.gz` |
 | Linux, arm64 | `engineer-ontology-v0.6.0-aarch64-unknown-linux-musl.tar.gz` |
 | Windows, x86_64 | `engineer-ontology-v0.6.0-x86_64-pc-windows-msvc.zip` |
+| Claude Desktop (macOS Apple silicon & Windows x86_64, read-only) | `engineer-ontology-v<version>.mcpb` |
 
 The Linux programs are linked statically, so they run on any distribution, and the Windows programs carry the C runtime, so they need no Visual C++ Redistributable. Each archive holds the two programs, this README, the licenses, `THIRD-PARTY-LICENSES.md` (the notices of the crates built into the programs and, in the Linux archives, of musl, the C library linked in), [`docs/workflow.md`](docs/workflow.md), `skills/` (`equipment-analysis/SKILL.md`), `workbench/` (`docs/` + `rules/`), and `desk-demo/`, the made-up workbench for [the case desk](#start-with-one-question-what-do-i-need-to-do-today). The [release workflow](.github/workflows/release.yml) builds each one on a GitHub-hosted machine of its own system, after the tests have passed there, and runs it from the archive before the release. The macOS archives since v0.5.0 are the exception: they were built on the maintainer's own Mac with the same steps. `SHA256SUMS` gives the SHA-256 of each archive.
 
